@@ -1,0 +1,120 @@
+<div class="flex flex-col max-h-[80vh]">
+  <!-- Header -->
+  <div
+    class="flex items-center justify-between p-6 border-b dark:border-gray-700">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center">
+        <mat-icon
+          class="text-purple-600 dark:text-purple-400"
+          svgIcon="mat:shield"></mat-icon>
+      </div>
+      <div>
+        <h2 class="text-lg font-semibold dark:text-white">
+          {{ "CARNE_ASEGURADO" | translate }}
+        </h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          {{ data.length }} {{ "REGISTROS" | translate }}
+        </p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="close()">
+      <mat-icon svgIcon="mat:close"></mat-icon>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="flex-1 overflow-y-auto p-6">
+    <!-- Search Field -->
+    <div class="mb-4">
+      <mat-form-field class="w-full" subscriptSizing="dynamic">
+        <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+        <input
+          matInput
+          [formControl]="searchCtrl"
+          placeholder="{{ 'BUSCAR' | translate }}"
+          type="text" />
+      </mat-form-field>
+    </div>
+
+    <!-- Empty State -->
+    <div
+      *ngIf="data.length === 0"
+      class="flex flex-col items-center justify-center py-12 text-center">
+      <div
+        class="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center mb-4">
+        <mat-icon
+          class="text-green-600 dark:text-green-400 !w-8 !h-8 !text-3xl"
+          svgIcon="mat:check_circle"></mat-icon>
+      </div>
+      <h3 class="text-lg font-medium dark:text-white">
+        {{ "TODO_EN_ORDEN" | translate }}
+      </h3>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        {{ "SIN_SEGUROS_CADUCADOS" | translate }}
+      </p>
+    </div>
+
+    <!-- Data Table -->
+    <div *ngIf="data.length > 0" class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-800">
+          <tr>
+            <th
+              (click)="sortBy('nombre')"
+              class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+              {{ "ASEGURADO" | translate }} {{ getSortIcon("nombre") }}
+            </th>
+            <th
+              (click)="sortBy('caducidad')"
+              class="p-3 text-end font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+              {{ "CADUCIDAD" | translate }} {{ getSortIcon("caducidad") }}
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tr
+            *ngFor="let item of dataSource.filteredData"
+            class="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+            <td class="p-3 dark:text-white">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center">
+                  <mat-icon
+                    class="text-purple-600 dark:text-purple-400 !w-4 !h-4 !text-base"
+                    svgIcon="mat:person"></mat-icon>
+                </div>
+                <div>
+                  <p class="font-medium">{{ item.nombre }}</p>
+                  <p class="text-xs text-gray-500">
+                    {{ item.num_asegurado }}
+                    <ng-container *ngIf="item.tel">
+                      -
+                      <a
+                        [href]="'tel:' + item.tel"
+                        class="text-primary-600 dark:text-primary-400 hover:underline">
+                        {{ item.tel }}
+                      </a>
+                    </ng-container>
+                  </p>
+                </div>
+              </div>
+            </td>
+            <td class="p-3 text-end">
+              <span class="font-semibold text-amber-600 dark:text-amber-400">
+                {{ item.caducidad }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="flex justify-end gap-3 p-6 border-t dark:border-gray-700">
+    <button mat-flat-button (click)="close()">
+      {{ "CERRAR" | translate }}
+    </button>
+  </div>
+</div>

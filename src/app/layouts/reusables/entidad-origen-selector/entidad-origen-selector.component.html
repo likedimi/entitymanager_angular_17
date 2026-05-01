@@ -1,0 +1,22 @@
+<mat-form-field appearance="outline" class="w-full">
+    <mat-label>{{ 'ENTIDAD' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="entidadCtrl"
+      [matAutocomplete]="auto"
+      placeholder="{{ 'SELECCIONE_UNA_ENTIDAD' | translate }}"
+      class="w-full"
+      autocomplete="off"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayEntidad">
+      <mat-option *ngFor="let entidad of filteredEntidades$ | async" [value]="entidad">
+        <div class="flex items-center space-x-2">
+          <span>{{ entidad.codigo }}</span>
+        </div>
+      </mat-option>
+    </mat-autocomplete>
+  
+    <mat-error *ngIf="entidadCtrl.hasError('required') && entidadCtrl.touched" class="text-sm text-red-600">
+      {{ 'CAMPO_OBLIGATORIO' | translate }}
+    </mat-error>
+  </mat-form-field>

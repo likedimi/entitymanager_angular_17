@@ -1,0 +1,35 @@
+{
+  "environment": "{subdomain}",
+  "url": "https://likedimi.com/{subdomain}/api/v1/public/api/",
+
+  "publicToken": "hs#xDwxtF:=6q-:]fo,4xu5a)K/G)p.Lk#-Bgsdowe9iCk,oHBjuUmyz64-EvAc1H?feh:ug{CSrY?8d-!hLco?}!oCbH:m+bk/e+}Z2L*J.KGEDr[z-OG,w{;*GzpC",
+
+  "urlImageProfile": "https://likedimi.com/resources/{subdomain}/images/image_profile",
+  "dirImageProfile": "..\\..\\..\\..\\resources\\{subdomain}\\images\\image_profile\\",
+
+  "urlDniFile": "https://likedimi.com/resources/{subdomain}/files/dni",
+  "dirDniFile": "..\\..\\..\\..\\resources\\{subdomain}\\files\\dni\\",
+
+  "urlLogoCentro": "https://likedimi.com/resources/{subdomain}/images/logo_centro",
+  "dirLogoCentro": "..\\..\\..\\..\\resources\\{subdomain}\\images\\logo_centro\\",
+
+  "urlFilesIngresosYGastos": "https://likedimi.com/resources/{subdomain}/files/ingresos_gastos",
+  "dirFilesIngresosYGastos": "..\\..\\..\\..\\resources\\{subdomain}\\files\\ingresos_gastos\\",
+
+  "urlInsuredContract": "https://likedimi.com/resources/{subdomain}/files/insured_doc",
+  "dirInsuredContract": "..\\..\\..\\..\\resources\\{subdomain}\\files\\insured_doc\\",
+
+  "encryptionKey": "1@@4#6$#@$^@1ER~ZzKL_@TY$$Kh",
+  "static_token_db": "4HcUuwukTBUNMfelmms34",
+  "max_image_size_bytes": 100000000,
+
+  "firebaseConfig": {
+    "apiKey": "AIzaSyAU6POYMj4v9FTB-7csHGhrR9CLlpgWWFM",
+    "authDomain": "schoolmanager-d895e.firebaseapp.com",
+    "projectId": "schoolmanager-d895e",
+    "storageBucket": "schoolmanager-d895e.appspot.com",
+    "messagingSenderId": "512029936173",
+    "appId": "1:512029936173:web:7ea1fa63db8050647c06a4",
+    "measurementId": "G-M4BSFTGCL0"
+  }
+}

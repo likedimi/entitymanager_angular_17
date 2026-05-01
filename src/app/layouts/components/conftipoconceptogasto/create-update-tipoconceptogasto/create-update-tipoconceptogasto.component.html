@@ -1,0 +1,89 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'create'">
+      {{ "NUEVO_CONCEPTO" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'update'">
+      {{ "MODIFICAR_CONCEPTO" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <!-- Tipo de Gasto (Ingreso/Gasto) -->
+    <div class="flex flex-col sm:flex-row mt-4">
+      <mat-form-field class="flex-auto" *ngIf="mode === 'create'">
+        <mat-label>{{ "TIPO" | translate }}</mat-label>
+        <mat-select formControlName="id_tipogasto" required>
+          <mat-option *ngFor="let tipo of tiposGasto" [value]="tipo.value">
+            {{ tipo.label | translate }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.controls['id_tipogasto']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:category"></mat-icon>
+      </mat-form-field>
+
+      <!-- Campo de solo lectura para modo update -->
+      <mat-form-field class="flex-auto" *ngIf="mode === 'update'">
+        <mat-label>{{ "TIPO" | translate }}</mat-label>
+        <input
+          matInput
+          [value]="form.get('codigo')?.value"
+          readonly
+          autocomplete="off" />
+        <mat-icon matIconPrefix svgIcon="mat:category"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <!-- Concepto -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "CONCEPTO" | translate }}</mat-label>
+        <input
+          formControlName="concepto"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls['concepto']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:description"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <!-- Checkboxes para incluir en histogasto y previsión -->
+    <div class="flex flex-col gap-4 mt-2">
+      <div class="flex items-center">
+        <mat-checkbox
+          formControlName="incluir_en_histogastoBool"
+          color="primary"
+          (change)="onCheckboxChange()">
+          {{ "INCLUIR_EN_HISTOGASTO_INTERROGANTE" | translate }}
+        </mat-checkbox>
+      </div>
+
+      <div class="flex items-center">
+        <mat-checkbox
+          formControlName="incluir_en_previsionBool"
+          color="primary"
+          (change)="onCheckboxChange()">
+          {{ "INCLUIR_EN_PREVISIONES_INTERROGANTE" | translate }}
+        </mat-checkbox>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border mt-4"></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button (click)="save()" color="primary" mat-flat-button type="button">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

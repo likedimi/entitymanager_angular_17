@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep {
+  .mat-mdc-form-field .mat-mdc-button.mat-mdc-button-base.currency-btn {
+    --mdc-text-button-label-text-color: currentColor;
+    min-width: 0;
+    padding: 0 6px;
+    height: 32px;
+    line-height: 32px;
+    margin-right: 12px;
+  }
+
+  [dir="rtl"] .mat-mdc-form-field .mat-mdc-button.mat-mdc-button-base.currency-btn {
+    margin-right: 0;
+    margin-left: 12px;
+  }
+
+  .mat-mdc-form-field:has(.currency-btn) {
+    .mdc-floating-label:not(.mdc-floating-label--float-above) {
+      left: 0;
+    }
+  }
+}

@@ -1,0 +1,11 @@
+@import '../../../../styles.scss';
+
+.card {
+  @apply rounded-lg shadow-sm bg-white dark:bg-gray-800 overflow-hidden border border-gray-200 dark:border-gray-700;
+}
+
+// Override mat-paginator sticky style if needed
+.mat-mdc-paginator {
+  @apply sticky bottom-0 z-10;
+}
+

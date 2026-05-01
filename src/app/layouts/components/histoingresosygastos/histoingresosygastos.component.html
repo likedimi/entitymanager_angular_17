@@ -1,0 +1,392 @@
+<vex-page-layout>
+  <!-- HEADER -->
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "HISTORICO_INGRESOS_GASTOS" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <!-- CONTENT -->
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- FILTERS CARD -->
+    <div @fadeInUp class="mb-6">
+      <mat-expansion-panel
+        [(expanded)]="panelOpenState"
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+        <mat-expansion-panel-header>
+          <mat-panel-title
+            class="text-primary-600 dark:text-primary-300 font-semibold">
+            <mat-icon svgIcon="mat:filter_list" class="me-2"></mat-icon>
+            {{ "FILTROS" | translate }}
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <div class="p-4">
+          <form [formGroup]="filterForm">
+            <!-- Row 1: Date Range, Type, Concept, Period -->
+            <div
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+              <!-- Date Range Picker -->
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>{{ "PERIODO" | translate }}</mat-label>
+                <mat-date-range-input
+                  [rangePicker]="picker"
+                  formGroupName="dateRange">
+                  <input
+                    matStartDate
+                    formControlName="start"
+                    placeholder="{{ 'FECHA_INICIO' | translate }}" />
+                  <input
+                    matEndDate
+                    formControlName="end"
+                    placeholder="{{ 'FECHA_FIN' | translate }}" />
+                </mat-date-range-input>
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="picker"></mat-datepicker-toggle>
+                <mat-date-range-picker #picker></mat-date-range-picker>
+              </mat-form-field>
+
+              <!-- Tipo Gasto Selector -->
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>{{ "TIPO" | translate }}</mat-label>
+                <mat-select
+                  [formControl]="tipogastoCtrl"
+                  (selectionChange)="onTipogastoChange()">
+                  <mat-option *ngFor="let tipo of tiposgasto" [value]="tipo">
+                    {{ tipo.codigo }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <!-- Concepto Selector (tcg-selector) -->
+              <tcg-selector
+                [required]="false"
+                [optionToExecute]="tcgOptionToExecute"
+                [data]="tcgData"
+                [showAllOption]="true"
+                [formControl]="conceptoCtrl"
+                class="w-full">
+              </tcg-selector>
+
+              <!-- Periodo Agrupación Selector -->
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>{{ "AGRUPACION" | translate }}</mat-label>
+                <mat-select [formControl]="periodoCtrl">
+                  <mat-option
+                    *ngFor="let periodo of periodos"
+                    [value]="periodo">
+                    {{ periodo.codigo }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <mat-divider class="mb-4"></mat-divider>
+
+            <!-- Row 2: Grouping Options -->
+            <div class="mb-4">
+              <h3
+                class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                {{ "DETALLE" | translate }}
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <mat-checkbox
+                  [(ngModel)]="groupTipogasto"
+                  [ngModelOptions]="{ standalone: true }"
+                  (change)="updateDisplayedColumns()"
+                  color="primary"
+                  class="text-sm">
+                  {{ "TIPO_GASTO" | translate }}
+                </mat-checkbox>
+
+                <mat-checkbox
+                  [(ngModel)]="groupConcepto"
+                  [ngModelOptions]="{ standalone: true }"
+                  (change)="updateDisplayedColumns()"
+                  color="primary"
+                  class="text-sm">
+                  {{ "CONCEPTO" | translate }}
+                </mat-checkbox>
+
+                <mat-checkbox
+                  [(ngModel)]="groupDesc"
+                  [ngModelOptions]="{ standalone: true }"
+                  (change)="updateDisplayedColumns()"
+                  color="primary"
+                  class="text-sm">
+                  {{ "DESCRIPCION" | translate }}
+                </mat-checkbox>
+
+                <mat-checkbox
+                  [(ngModel)]="groupReference"
+                  [ngModelOptions]="{ standalone: true }"
+                  (change)="updateDisplayedColumns()"
+                  color="primary"
+                  class="text-sm">
+                  {{ "REFERENCIA" | translate }}
+                </mat-checkbox>
+
+                <mat-checkbox
+                  [(ngModel)]="incPrevisiones"
+                  [ngModelOptions]="{ standalone: true }"
+                  color="primary"
+                  class="text-sm">
+                  {{ "PREVISION" | translate }}
+                </mat-checkbox>
+              </div>
+            </div>
+
+            <!-- Row 3: Include Options -->
+            <div class="mb-6">
+              <h3
+                class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                {{ "INCLUIR" | translate }}
+              </h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <mat-checkbox
+                  [(ngModel)]="incAlumnos"
+                  [ngModelOptions]="{ standalone: true }"
+                  color="primary"
+                  class="text-sm">
+                  {{ "ALUMNOS" | translate }}
+                </mat-checkbox>
+
+                <mat-checkbox
+                  [(ngModel)]="incProfesores"
+                  [ngModelOptions]="{ standalone: true }"
+                  color="primary"
+                  class="text-sm">
+                  {{ "PROFESORES" | translate }}
+                </mat-checkbox>
+
+                <mat-checkbox
+                  [(ngModel)]="incSocios"
+                  [ngModelOptions]="{ standalone: true }"
+                  color="primary"
+                  class="text-sm">
+                  {{ "SOCIOS" | translate }}
+                </mat-checkbox>
+
+                <mat-checkbox
+                  [(ngModel)]="incAsegurados"
+                  [ngModelOptions]="{ standalone: true }"
+                  color="primary"
+                  class="text-sm">
+                  {{ "ASEGURADOS" | translate }}
+                </mat-checkbox>
+              </div>
+            </div>
+
+            <mat-divider class="mb-4"></mat-divider>
+
+            <!-- Submit Button -->
+            <div class="flex justify-end">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                [disabled]="!isFormValid()"
+                (click)="getFilteredHistoGasto()"
+                class="px-6">
+                <mat-icon svgIcon="mat:search" class="me-2"></mat-icon>
+                {{ "ACEPTAR" | translate }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-expansion-panel>
+    </div>
+
+    <!-- RESULTS TABLE -->
+    <div
+      @fadeInUp
+      class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+      [hidden]="!histogastos || histogastos.length <= 0">
+      <div class="p-4">
+        <!-- Header with search -->
+        <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+          <div class="flex-none w-full sm:w-auto">
+            <mat-form-field class="w-full sm:w-64" subscriptSizing="dynamic">
+              <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+              <input
+                matInput
+                [formControl]="searchCtrl"
+                placeholder="{{ 'BUSCAR' | translate }}"
+                type="text" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-divider class="mb-4"></mat-divider>
+
+        <!-- Table -->
+        <div class="overflow-auto">
+          <table
+            mat-table
+            [dataSource]="dataSource"
+            matSort
+            class="w-full whitespace-nowrap">
+            <!-- Fecha Column -->
+            <ng-container matColumnDef="fecha">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                class="text-center font-semibold">
+                {{ "FECHA" | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row" class="text-center">
+                {{ row?.fecha }}
+              </td>
+            </ng-container>
+
+            <!-- Concepto Column -->
+            <ng-container matColumnDef="concepto">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                class="text-start font-semibold">
+                {{ "CONCEPTO" | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row" class="text-start">
+                {{ row?.concepto | translate }}
+              </td>
+            </ng-container>
+
+            <!-- Descripción Column -->
+            <ng-container matColumnDef="descripcion">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                class="text-start font-semibold">
+                {{ "DESCRIPCION" | translate }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let row"
+                class="text-start whitespace-normal break-words max-w-xs">
+                {{ row?.descripcion | translate }}
+              </td>
+            </ng-container>
+
+            <!-- Tipo Gasto Column -->
+            <ng-container matColumnDef="tipogasto">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                class="text-center font-semibold">
+                {{ "TIPO" | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row" class="text-center">
+                <span
+                  [ngClass]="{
+                    'text-green-600 dark:text-green-400':
+                      row?.tipogasto === 'Ingreso' || row?.id_tipogasto === 2,
+                    'text-red-600 dark:text-red-400':
+                      row?.tipogasto === 'Gasto' || row?.id_tipogasto === 3
+                  }"
+                  class="font-medium">
+                  {{ row?.tipogasto | translate }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Referencia Column -->
+            <ng-container matColumnDef="referencia">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                class="text-center font-semibold">
+                {{ "REFERENCIA" | translate }}
+              </th>
+              <td mat-cell *matCellDef="let row" class="text-center">
+                {{ row?.referencia }}
+              </td>
+            </ng-container>
+
+            <!-- Cantidad Column -->
+            <ng-container matColumnDef="cantidad">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                class="text-end font-semibold">
+                {{ "CANTIDAD" | translate }} ({{ "" | currencySymbol }})
+              </th>
+              <td mat-cell *matCellDef="let row" class="text-end">
+                <span
+                  [ngClass]="{
+                    'text-green-600 dark:text-green-400':
+                      row?.cantidad > 0 &&
+                      (row?.tipogasto === 'Ingreso' || row?.id_tipogasto === 2),
+                    'text-red-600 dark:text-red-400':
+                      row?.tipogasto === 'Gasto' || row?.id_tipogasto === 3
+                  }"
+                  class="font-semibold">
+                  {{ row?.cantidad | number: "1.2-2" }}
+                </span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+
+          <mat-paginator
+            [pageSizeOptions]="[10, 25, 50, 100]"
+            [pageSize]="25"
+            showFirstLastButtons
+            class="sticky start-0">
+          </mat-paginator>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Data Template -->
+    <div
+      @fadeInUp
+      class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+      *ngIf="histogastos && histogastos.length === 0 && !panelOpenState">
+      <div class="w-full flex flex-col items-center justify-center py-12">
+        <img
+          src="assets/img/illustrations/no_data.svg"
+          class="w-full max-w-md h-auto"
+          style="min-height: 250px" />
+        <strong
+          class="mt-4 text-lg font-semibold text-center text-primary-600 dark:text-primary-300">
+          {{ "SIN_DATOS" | translate }}
+        </strong>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

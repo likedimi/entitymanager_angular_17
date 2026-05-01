@@ -1,0 +1,23 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ name ? name : ("TIPO" | translate) }}</mat-label>
+  <input
+    matInput
+    [formControl]="tcgCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_CONCEPTO' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayTcg">
+    <mat-option *ngFor="let tcg of filteredTcgs$ | async" [value]="tcg">
+      <div class="flex items-center space-x-2">
+        <span>{{ tcg.concepto }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="tcgCtrl.hasError('required') && tcgCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

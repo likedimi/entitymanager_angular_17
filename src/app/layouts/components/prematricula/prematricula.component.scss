@@ -1,0 +1,21 @@
+.prematricula-scroll {
+  // Altura máxima
+  max-height: calc(100vh - 200px);
+  
+  // Scroll siempre disponible pero invisible
+  overflow-y: auto;
+  
+  // Scroll suave
+  scroll-behavior: smooth;
+  
+  // Para Firefox - scroll completamente transparente
+  scrollbar-width: none; /* Oculta completamente */
+  
+  // Para Webkit (Chrome, Safari, Edge) - ocultar scroll
+  &::-webkit-scrollbar {
+    display: none; /* Oculta completamente */
+  }
+  
+  // Experiencia táctil mejorada para móviles
+  -webkit-overflow-scrolling: touch;
+}

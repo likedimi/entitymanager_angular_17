@@ -1,0 +1,168 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center relative">
+    <div class="w-full flex flex-col sm:flex-row items-center justify-between">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "CENTRO" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    class="flex justify-center py-12 px-4 sm:px-8 lg:px-16">
+    <mat-card class="w-full max-w-4xl">
+      <form [formGroup]="formCentro" class="space-y-6">
+        <mat-card-content>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <mat-form-field class="w-full">
+              <mat-label
+                >{{ "NOMBRE_CENTRO" | translate }} ({{
+                  "LINEA_1" | translate
+                }})</mat-label
+              >
+              <input
+                matInput
+                placeholder="{{ 'NOMBRE_CENTRO' | translate }}"
+                formControlName="nombre_centro"
+                required />
+              <mat-error
+                *ngIf="
+                  formCentro.get('nombre_centro').invalid &&
+                  formCentro.get('nombre_centro').touched
+                ">
+                {{ "CAMPO_OBLIGATORIO" | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="w-full">
+              <mat-label
+                >{{ "NOMBRE_CENTRO" | translate }} ({{
+                  "LINEA_2" | translate
+                }})</mat-label
+              >
+              <input
+                matInput
+                formControlName="nombre_centro2"
+                placeholder="{{ 'NOMBRE_CENTRO' | translate }}" />
+            </mat-form-field>
+
+            <mat-form-field class="w-full">
+              <mat-label>{{ "EMAIL" | translate }}</mat-label>
+              <input
+                matInput
+                type="email"
+                formControlName="email"
+                placeholder="{{ 'EMAIL' | translate }}" />
+            </mat-form-field>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <mat-form-field class="w-full">
+              <mat-label>{{ "DIRECCION" | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="direccion"
+                required
+                placeholder="{{ 'DIRECCION' | translate }}" />
+              <mat-error
+                *ngIf="
+                  formCentro.get('direccion').invalid &&
+                  formCentro.get('direccion').touched
+                ">
+                {{ "CAMPO_OBLIGATORIO" | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field class="w-full">
+              <mat-label>{{ "POBLACION" | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="poblacion"
+                placeholder="{{ 'POBLACION' | translate }}" />
+            </mat-form-field>
+
+            <mat-form-field class="w-full">
+              <mat-label>{{ "CODIGO_POSTAL" | translate }}</mat-label>
+              <input
+                matInput
+                type="number"
+                formControlName="cod_post"
+                required
+                placeholder="{{ 'CODIGO_POSTAL' | translate }}" />
+              <mat-error
+                *ngIf="
+                  formCentro.get('cod_post').invalid &&
+                  formCentro.get('cod_post').touched
+                ">
+                {{ "CAMPO_OBLIGATORIO" | translate }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <mat-form-field class="w-full">
+              <mat-label>{{ "PROVINCIA" | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="provincia"
+                required
+                placeholder="{{ 'PROVINCIA' | translate }}" />
+              <mat-error
+                *ngIf="
+                  formCentro.get('provincia').invalid &&
+                  formCentro.get('provincia').touched
+                ">
+                {{ "CAMPO_OBLIGATORIO" | translate }}
+              </mat-error>
+            </mat-form-field>
+
+            <app-phone-input
+              class="w-full"
+              [label]="'TEL_1' | translate"
+              [required]="true"
+              formControlName="tel">
+            </app-phone-input>
+
+            <app-phone-input
+              class="w-full"
+              [label]="'TEL_2' | translate"
+              [required]="true"
+              formControlName="fax">
+            </app-phone-input>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <app-currency-selector
+              class="w-full"
+              [label]="'DIVISA' | translate"
+              formControlName="divisa">
+            </app-currency-selector>
+          </div>
+
+          <div class="grid grid-cols-1">
+            <mat-form-field class="w-full">
+              <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+              <textarea
+                matInput
+                formControlName="observaciones"
+                rows="6"
+                placeholder="{{ 'OBSERVACIONES' | translate }}"></textarea>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+
+        <mat-divider></mat-divider>
+
+        <mat-card-actions class="flex justify-end">
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="insertOrUpdateCentro()">
+            {{ "ACEPTAR" | translate }}
+          </button>
+        </mat-card-actions>
+      </form>
+    </mat-card>
+  </vex-page-layout-content>
+</vex-page-layout>

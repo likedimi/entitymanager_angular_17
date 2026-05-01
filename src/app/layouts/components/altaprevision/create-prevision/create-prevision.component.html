@@ -1,0 +1,151 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <!-- HEADER -->
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto">
+      {{ "NUEVA_PREVISION" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <!-- CONTENT -->
+  <mat-dialog-content class="flex flex-col gap-4 py-4">
+    <!-- ROW 1: Tipo + Concepto -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Tipo -->
+      <div>
+        <tipoig-selector
+          [required]="true"
+          formControlName="tipo"
+          class="w-full">
+        </tipoig-selector>
+      </div>
+
+      <!-- Concepto -->
+      <div>
+        <tcg-selector
+          [required]="true"
+          [optionToExecute]="tcgOptionToExecute"
+          [data]="tcgData"
+          [showAllOption]="false"
+          formControlName="concepto"
+          class="w-full">
+        </tcg-selector>
+      </div>
+    </div>
+
+    <!-- ROW 2: Tipo de Persona (Radio Buttons) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Persona Anónima -->
+      <div class="flex flex-col">
+        <mat-radio-group formControlName="tipoPersona" class="flex gap-4 mb-2">
+          <mat-radio-button value="anonima" class="text-sm">
+            {{ "PERSONA_ANONIMA" | translate }}
+          </mat-radio-button>
+          <mat-radio-button value="registrada" class="text-sm">
+            {{ "PERSONA_REGISTRADA" | translate }}
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+    </div>
+
+    <!-- ROW 3: Nombre Anónimo o Selector de Persona -->
+    <div class="grid grid-cols-1 gap-4">
+      <!-- Input Nombre Anónimo -->
+      <mat-form-field
+        appearance="outline"
+        class="w-full"
+        *ngIf="form.get('tipoPersona')?.value === 'anonima'">
+        <mat-label>{{ "NOMBRE" | translate }}</mat-label>
+        <input matInput type="text" formControlName="nombreAnonimo" required />
+        <mat-icon matIconPrefix svgIcon="mat:person"></mat-icon>
+        <mat-error *ngIf="form.get('nombreAnonimo')?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Selector de Persona Registrada -->
+      <div *ngIf="form.get('tipoPersona')?.value === 'registrada'">
+        <persona-selector
+          [required]="true"
+          [optionToExecute]="personaOptionToExecute"
+          formControlName="persona"
+          class="w-full">
+        </persona-selector>
+      </div>
+    </div>
+
+    <!-- ROW 4: Cantidad + Año Fin -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Cantidad -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label
+          >{{ "COMPROMISO" | translate }} ({{ "" | currencySymbol }})</mat-label
+        >
+        <input
+          matInput
+          type="number"
+          formControlName="qtt_pagar"
+          min="0.01"
+          step="0.01"
+          required />
+        <mat-icon matIconPrefix svgIcon="mat:euro"></mat-icon>
+        <mat-error *ngIf="form.get('qtt_pagar')?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-error *ngIf="form.get('qtt_pagar')?.hasError('min')">
+          {{ "CANTIDAD_MINIMA" | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Año Fin (obligatorio) -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "ANYO_FIN" | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="anyo_fin"
+          min="2000"
+          max="2100"
+          step="1"
+          required />
+        <mat-icon matIconPrefix svgIcon="mat:date_range"></mat-icon>
+        <mat-error *ngIf="form.get('anyo_fin')?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- ROW 5: Descripción -->
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "DESCRIPCION" | translate }}</mat-label>
+      <textarea matInput formControlName="descripcion" rows="3"></textarea>
+      <mat-icon matIconPrefix svgIcon="mat:notes"></mat-icon>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <!-- ACTIONS -->
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <div
+      class="ms-2"
+      [matTooltip]="
+        (_permissionService.hasPermission('e', 'u') | async)
+          ? ''
+          : ('SIN_PERMISOS' | translate)
+      ">
+      <button
+        (click)="save()"
+        [disabled]="!(_permissionService.hasPermission('e', 'u') | async)"
+        color="primary"
+        mat-flat-button
+        type="button">
+        {{ "ACEPTAR" | translate }}
+      </button>
+    </div>
+  </mat-dialog-actions>
+</form>

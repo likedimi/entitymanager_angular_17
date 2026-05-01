@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>
+  {{
+    mode === "create"
+      ? ("NUEVA_CLASE" | translate)
+      : ("EDITAR_CLASE" | translate)
+  }}
+</h2>
+
+<mat-divider></mat-divider>
+
+<form [formGroup]="form" (ngSubmit)="save()" class="p-2 space-y-2">
+  <nivel-selector
+    [optionToExecute]="'onlyactiveniveles'"
+    formControlName="nivel"
+    class="w-full"></nivel-selector>
+
+  <mat-form-field class="w-full">
+    <mat-label>{{ "CODIGO" | translate }}</mat-label>
+    <input matInput formControlName="codigo" />
+  </mat-form-field>
+
+  <div class="flex flex-col sm:flex-row mt-4">
+    <mat-form-field class="flex-auto">
+      <mat-label>{{ "ORDEN" | translate }}</mat-label>
+      <input
+        formControlName="orden"
+        matInput
+        type="number"
+        autocomplete="off"
+        required
+        [step]="1"
+        [min]="0" />
+      <mat-error *ngIf="form.controls['orden']?.hasError('required')">
+        {{ "CAMPO_OBLIGATORIO" | translate }}
+      </mat-error>
+      <mat-error *ngIf="form.controls['orden']?.hasError('pattern')">
+        {{ "NUMERO_ENTERO" | translate }}
+      </mat-error>
+      <mat-icon matIconPrefix svgIcon="mat:sort"></mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="flex justify-between m-2">
+    <button mat-flat-button color="warn" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button mat-flat-button color="primary" type="submit">
+      {{ "GUARDAR" | translate }}
+    </button>
+  </div>
+</form>

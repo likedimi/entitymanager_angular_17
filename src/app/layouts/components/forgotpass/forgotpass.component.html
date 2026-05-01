@@ -1,0 +1,81 @@
+<div class="w-full h-full bg-pattern flex flex-col items-center justify-center">
+  <div @fadeInUp class="card overflow-hidden w-full max-w-md">
+    <div class="p-6 pb-0 flex flex-col items-center justify-center">
+      <div class="fill-current text-center">
+        <img
+          class="w-16"
+          src="assets/img/avatars/icon-64x64.png"
+          loading="lazy" />
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <h2 class="title m-0">ENTITY <strong>MANAGER</strong></h2>
+      <h4 class="body-2 text-secondary m-0">
+        {{ "RECUPERACION_DE_CREDENCIALES" | translate }}
+      </h4>
+    </div>
+
+    <form
+      [formGroup]="form"
+      class="p-6 flex flex-col gap-4"
+      *ngIf="!showInfoDialog">
+      <mat-form-field class="flex-1">
+        <mat-label>{{ "EMAIL" | translate }}</mat-label>
+        <input formControlName="email" matInput type="email" required />
+        <mat-icon matIconPrefix svgIcon="mat:mail"></mat-icon>
+        <mat-error *ngIf="form.controls.email.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-error
+          *ngIf="
+            form.controls.email.hasError('email') &&
+            !form.controls.email.hasError('required')
+          ">
+          {{ "EMAIL_INVALIDO" | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <div class="flex items-center justify-between gap-4">
+        <a [routerLink]="['/auth/login']" class="text-primary hover:underline">
+          {{ "INICIAR_SESION" | translate }}
+        </a>
+        <button
+          (click)="sendRecoverPassEmail()"
+          color="primary"
+          mat-raised-button
+          type="button"
+          [disabled]="form.invalid">
+          {{ "ACEPTAR" | translate }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Info dialog after email sent -->
+    <div *ngIf="showInfoDialog" class="p-6 flex flex-col gap-4">
+      <div
+        class="flex items-start gap-3 p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+        <mat-icon
+          class="text-blue-600 dark:text-blue-400 flex-shrink-0"
+          svgIcon="mat:info">
+        </mat-icon>
+        <div class="flex flex-col gap-1">
+          <span class="font-medium text-blue-800 dark:text-blue-200">
+            {{ "INFORMACION" | translate }}
+          </span>
+          <span class="text-sm text-blue-700 dark:text-blue-300">
+            {{ "EMAIL_RECUPERACION_CREDENCIALES" | translate }}
+          </span>
+        </div>
+      </div>
+
+      <a
+        [routerLink]="['/auth/login']"
+        mat-raised-button
+        color="primary"
+        class="w-full">
+        {{ "INICIAR_SESION" | translate }}
+      </a>
+    </div>
+  </div>
+</div>

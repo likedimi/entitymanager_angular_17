@@ -1,0 +1,495 @@
+<vex-page-layout class="mt-24">
+  <!-- Filters Panel -->
+  <div
+    class="w-full flex flex-col md:flex-row items-center justify-center mt-8 px-6">
+    <div
+      class="w-full max-w-4xl flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 rtl:space-x-reverse">
+      <!-- Curso Selector -->
+      <curso-selector
+        class="w-full md:w-1/2 min-w-0"
+        [optionToExecute]="'onlyactivecourses'"
+        (selected)="onCursoSelected($event)">
+      </curso-selector>
+
+      <!-- Clase Selector -->
+      <clase-selector
+        class="w-full md:w-1/2 min-w-0"
+        [showAllOption]="true"
+        (selected)="onClaseSelected($event)">
+      </clase-selector>
+    </div>
+  </div>
+
+  <vex-page-layout-content [class.container]="true" class="mt-6">
+    <!-- Students Table -->
+    <div
+      *ngIf="!isLoading && alumnos.length > 0; else noDataTemplate"
+      class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden"
+      @fadeInUp>
+      <!-- Table Header with Search - Always visible when there are students -->
+      <div
+        class="bg-gray-50 dark:bg-gray-800 px-6 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-4">
+        <!-- Search Input -->
+        <mat-form-field
+          class="vex-flex-form-field flex-auto max-w-xs"
+          subscriptSizing="dynamic">
+          <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+          <input
+            matInput
+            [placeholder]="'BUSCAR' | translate"
+            (input)="onSearchChange($event)"
+            [value]="searchTerm"
+            type="text" />
+        </mat-form-field>
+        <div class="flex items-center gap-3">
+          <!-- Download All PDFs Button -->
+          <button
+            mat-icon-button
+            color="primary"
+            class="!rounded-lg"
+            (click)="descargarTodosBoletines()"
+            [disabled]="!selectedCurso || alumnos.length === 0"
+            [matTooltip]="'DESCARGAR_TODOS_BOLETINES' | translate">
+            <mat-icon svgIcon="mat:download"></mat-icon>
+          </button>
+          <!-- Send All Button -->
+          <button
+            mat-icon-button
+            color="primary"
+            class="!rounded-lg"
+            (click)="enviarBoletinesMasivo()"
+            [disabled]="!selectedCurso || alumnos.length === 0"
+            [matTooltip]="'ENVIAR_BOLETINES' | translate">
+            <mat-icon svgIcon="mat:send"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Table Container -->
+      <div class="overflow-x-auto">
+        <!-- Students List -->
+        <div
+          class="divide-y divide-gray-100 dark:divide-gray-700/50 min-w-[600px]">
+          <!-- No results message -->
+          <div
+            *ngIf="paginatedAlumnos.length === 0"
+            class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+            {{ "SIN_RESULTADOS_BUSQUEDA" | translate }}
+          </div>
+          <ng-container *ngFor="let alumno of paginatedAlumnos; let i = index">
+            <!-- Alumno Row -->
+            <div
+              class="hover:bg-gray-50/50 dark:hover:bg-gray-700/30 transition-all duration-200">
+              <div
+                class="flex items-center px-6 py-3 cursor-pointer"
+                (click)="toggleAlumno(alumno)">
+                <!-- Expand Icon +/- -->
+                <div
+                  class="ltr:mr-3 rtl:ml-3 w-6 flex items-center justify-center">
+                  <span
+                    class="text-gray-400 dark:text-gray-500 text-lg font-light transition-transform duration-300"
+                    [class.rotate-0]="!alumno.expanded"
+                    [class.rotate-180]="alumno.expanded">
+                    {{ alumno.expanded ? "−" : "+" }}
+                  </span>
+                </div>
+
+                <!-- Photo -->
+                <div class="ltr:mr-3 rtl:ml-3">
+                  <img
+                    [src]="getImageUrl(alumno.foto)"
+                    [alt]="alumno.nombre"
+                    (error)="setImageOnError($event)"
+                    (mouseenter)="
+                      openImageDialog(
+                        $event,
+                        getImageUrl(alumno.foto),
+                        alumno.id_alumno,
+                        alumno.nombre
+                      )
+                    "
+                    (mouseleave)="closeImageDialog()"
+                    class="w-10 h-10 rounded-full object-cover cursor-pointer ring-2 ring-gray-200 dark:ring-gray-600 hover:ring-primary-400 transition-all" />
+                </div>
+
+                <!-- Name -->
+                <div class="flex-1 min-w-0">
+                  <h3
+                    class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                    {{ alumno.nombre }}
+                  </h3>
+                  <p class="text-xs text-gray-400 dark:text-gray-500">
+                    {{ alumno.codigo_clase }}
+                  </p>
+                </div>
+
+                <!-- Final Grade -->
+                <div class="ltr:mr-4 rtl:ml-4 text-center">
+                  <div
+                    class="text-xl font-semibold"
+                    [ngClass]="getNotaClass(alumno.nota_final_curso)">
+                    {{ alumno.nota_final_curso | number: "1.2-2" }}
+                  </div>
+                </div>
+
+                <!-- PDF Button -->
+                <button
+                  mat-icon-button
+                  [matTooltip]="'DESCARGAR_BOLETIN' | translate"
+                  class="text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors"
+                  (click)="
+                    generateBoletinPDF(alumno); $event.stopPropagation()
+                  ">
+                  <fa-icon [icon]="faFilePdf" class="text-lg"></fa-icon>
+                </button>
+
+                <!-- Send Individual Button -->
+                <button
+                  mat-icon-button
+                  [matTooltip]="'ENVIAR_BOLETIN' | translate"
+                  class="text-gray-400 hover:text-primary-500 dark:text-gray-500 dark:hover:text-primary-400 transition-colors"
+                  (click)="
+                    enviarBoletinIndividual(alumno); $event.stopPropagation()
+                  ">
+                  <mat-icon svgIcon="mat:send" class="text-lg"></mat-icon>
+                </button>
+              </div>
+
+              <!-- Evaluaciones (Expanded) -->
+              <div
+                [@expandCollapse]="alumno.expanded ? 'expanded' : 'collapsed'">
+                <div
+                  *ngIf="alumno.expanded"
+                  class="bg-gray-50/50 dark:bg-gray-800/30 ltr:border-l-2 rtl:border-r-2 border-primary-300 dark:border-primary-600 ltr:ml-6 rtl:mr-6">
+                  <ng-container
+                    *ngFor="
+                      let evaluacion of alumno.evaluaciones;
+                      let j = index
+                    ">
+                    <!-- Evaluacion Row -->
+                    <div
+                      class="border-b border-gray-100 dark:border-gray-700/50 last:border-b-0">
+                      <div
+                        class="flex items-center px-5 py-2.5 cursor-pointer hover:bg-gray-100/50 dark:hover:bg-gray-700/30 transition-all duration-200"
+                        (click)="toggleEvaluacion(evaluacion)">
+                        <!-- Expand Icon +/- -->
+                        <div
+                          class="ltr:mr-2 rtl:ml-2 w-5 flex items-center justify-center">
+                          <span
+                            class="text-gray-400 dark:text-gray-500 text-sm transition-transform duration-300">
+                            {{ evaluacion.expanded ? "−" : "+" }}
+                          </span>
+                        </div>
+
+                        <!-- Icon -->
+                        <fa-icon
+                          [icon]="faClipboardList"
+                          class="text-blue-400 dark:text-blue-500 ltr:mr-2 rtl:ml-2 text-sm">
+                        </fa-icon>
+
+                        <!-- Evaluacion Info -->
+                        <div class="flex-1">
+                          <span
+                            class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                            {{ evaluacion.codigo }}
+                          </span>
+                          <span
+                            class="text-gray-400 dark:text-gray-500 text-xs ltr:ml-1 rtl:mr-1">
+                            ({{ evaluacion.peso }}%)
+                          </span>
+                        </div>
+
+                        <!-- Nota Evaluacion -->
+                        <div
+                          class="text-base font-medium"
+                          [ngClass]="getNotaClass(evaluacion.nota_eval)">
+                          {{ evaluacion.nota_eval | number: "1.2-2" }}
+                        </div>
+                      </div>
+
+                      <!-- Materias (Expanded) -->
+                      <div
+                        [@expandCollapse]="
+                          evaluacion.expanded ? 'expanded' : 'collapsed'
+                        ">
+                        <div
+                          *ngIf="evaluacion.expanded"
+                          class="bg-gray-100/50 dark:bg-gray-800/20 ltr:ml-6 rtl:mr-6 ltr:border-l-2 rtl:border-r-2 border-blue-200 dark:border-blue-700">
+                          <ng-container
+                            *ngFor="
+                              let materia of evaluacion.materias;
+                              let k = index
+                            ">
+                            <!-- Materia Row -->
+                            <div
+                              class="border-b border-gray-100 dark:border-gray-700/30 last:border-b-0">
+                              <div
+                                class="flex items-center px-4 py-2 cursor-pointer hover:bg-gray-100/70 dark:hover:bg-gray-700/20 transition-all duration-200"
+                                (click)="toggleMateria(materia)">
+                                <!-- Expand Icon +/- -->
+                                <div
+                                  class="ltr:mr-2 rtl:ml-2 w-4 flex items-center justify-center">
+                                  <span
+                                    class="text-gray-400 dark:text-gray-500 text-xs transition-transform duration-300">
+                                    {{ materia.expanded ? "−" : "+" }}
+                                  </span>
+                                </div>
+
+                                <!-- Icon -->
+                                <fa-icon
+                                  [icon]="faBook"
+                                  class="text-green-400 dark:text-green-500 ltr:mr-2 rtl:ml-2 text-sm">
+                                </fa-icon>
+
+                                <!-- Materia Info -->
+                                <div class="flex-1">
+                                  <span
+                                    class="text-sm text-gray-600 dark:text-gray-400">
+                                    {{ materia.codigo }}
+                                  </span>
+                                </div>
+
+                                <!-- Valoracion Button -->
+                                <button
+                                  mat-icon-button
+                                  [matTooltip]="'VER_OBSERVACIONES' | translate"
+                                  class="text-gray-400 hover:text-purple-500 dark:text-gray-500 dark:hover:text-purple-400 ltr:mr-2 rtl:ml-2 transition-colors"
+                                  (click)="
+                                    openObservacionesDialog(
+                                      alumno,
+                                      evaluacion,
+                                      materia
+                                    );
+                                    $event.stopPropagation()
+                                  ">
+                                  <mat-icon
+                                    matIconPrefix
+                                    svgIcon="mat:article"></mat-icon>
+                                </button>
+
+                                <!-- Nota Materia -->
+                                <div
+                                  class="text-sm font-medium"
+                                  [ngClass]="
+                                    getNotaClass(
+                                      materia.nota_materia_peso_seguimiento
+                                    )
+                                  ">
+                                  {{
+                                    materia.nota_materia_peso_seguimiento
+                                      | number: "1.2-2"
+                                  }}
+                                </div>
+                              </div>
+
+                              <!-- Temas (Expanded) -->
+                              <div
+                                [@expandCollapse]="
+                                  materia.expanded ? 'expanded' : 'collapsed'
+                                ">
+                                <div
+                                  *ngIf="materia.expanded"
+                                  class="bg-gray-50/50 dark:bg-gray-800/10 ltr:ml-5 rtl:mr-5 ltr:border-l-2 rtl:border-r-2 border-green-200 dark:border-green-800">
+                                  <ng-container
+                                    *ngFor="
+                                      let tema of materia.temas;
+                                      let l = index
+                                    ">
+                                    <!-- Tema Row -->
+                                    <div
+                                      class="border-b border-gray-100 dark:border-gray-700/20 last:border-b-0">
+                                      <div
+                                        class="flex items-center px-4 py-1.5 cursor-pointer hover:bg-gray-100/50 dark:hover:bg-gray-700/10 transition-all duration-200"
+                                        (click)="toggleTema(tema)">
+                                        <!-- Expand Icon +/- -->
+                                        <div
+                                          class="ltr:mr-2 rtl:ml-2 w-4 flex items-center justify-center">
+                                          <span
+                                            class="text-gray-400 dark:text-gray-500 text-xs transition-transform duration-300">
+                                            {{ tema.expanded ? "−" : "+" }}
+                                          </span>
+                                        </div>
+
+                                        <!-- Icon -->
+                                        <fa-icon
+                                          [icon]="faFileAlt"
+                                          class="text-amber-400 dark:text-amber-500 ltr:mr-2 rtl:ml-2 text-xs">
+                                        </fa-icon>
+
+                                        <!-- Tema Info -->
+                                        <div class="flex-1">
+                                          <span
+                                            class="text-xs text-gray-500 dark:text-gray-400">
+                                            {{ tema.codigo }}
+                                          </span>
+                                        </div>
+
+                                        <!-- Nota Tema -->
+                                        <div
+                                          class="text-xs font-medium"
+                                          [ngClass]="
+                                            getNotaClass(tema.nota_tema)
+                                          ">
+                                          {{ tema.nota_tema | number: "1.2-2" }}
+                                        </div>
+                                      </div>
+
+                                      <!-- Examenes (Expanded) -->
+                                      <div
+                                        [@expandCollapse]="
+                                          tema.expanded
+                                            ? 'expanded'
+                                            : 'collapsed'
+                                        ">
+                                        <div
+                                          *ngIf="tema.expanded"
+                                          class="bg-white/50 dark:bg-gray-900/20 ltr:ml-5 rtl:mr-5 ltr:border-l-2 rtl:border-r-2 border-amber-200 dark:border-amber-800 py-1">
+                                          <div
+                                            *ngFor="let examen of tema.examenes"
+                                            class="flex items-center px-4 py-1">
+                                            <!-- Date -->
+                                            <div
+                                              class="flex items-center gap-1 flex-1 text-xs text-gray-500 dark:text-gray-400">
+                                              <mat-icon
+                                                class="text-sm"
+                                                svgIcon="mat:event"></mat-icon>
+                                              {{ examen.fecha }}
+                                            </div>
+
+                                            <!-- Nota Examen -->
+                                            <div
+                                              class="text-xs font-medium"
+                                              [ngClass]="
+                                                getNotaClass(
+                                                  examen.nota_numerica
+                                                )
+                                              ">
+                                              {{
+                                                examen.nota_numerica
+                                                  | number: "1.2-2"
+                                              }}
+                                            </div>
+                                          </div>
+
+                                          <!-- No exams message -->
+                                          <div
+                                            *ngIf="
+                                              !tema.examenes ||
+                                              tema.examenes.length === 0
+                                            "
+                                            class="px-4 py-1 text-xs text-gray-400 dark:text-gray-500 italic">
+                                            {{ "SIN_EXAMENES" | translate }}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </ng-container>
+
+                                  <!-- No temas message -->
+                                  <div
+                                    *ngIf="
+                                      !materia.temas ||
+                                      materia.temas.length === 0
+                                    "
+                                    class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400 italic">
+                                    {{ "SIN_TEMAS" | translate }}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </ng-container>
+
+                          <!-- No materias message -->
+                          <div
+                            *ngIf="
+                              !evaluacion.materias ||
+                              evaluacion.materias.length === 0
+                            "
+                            class="px-6 py-3 text-sm text-gray-500 dark:text-gray-400 italic">
+                            {{ "SIN_MATERIAS" | translate }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- No evaluaciones message -->
+                  <div
+                    *ngIf="
+                      !alumno.evaluaciones || alumno.evaluaciones.length === 0
+                    "
+                    class="px-6 py-4 text-sm text-gray-500 dark:text-gray-400 italic">
+                    {{ "SIN_EVALUACIONES" | translate }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+      <!-- End Scrollable Container -->
+
+      <!-- Paginator -->
+      <mat-paginator
+        [length]="filteredAlumnos.length"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageSize]="pageSize"
+        (page)="onPageChange($event)"
+        class="sticky left-0 border-t border-gray-200 dark:border-gray-700"
+        showFirstLastButtons>
+      </mat-paginator>
+    </div>
+
+    <!-- No Data Template -->
+    <ng-template #noDataTemplate>
+      <div class="w-full flex flex-col items-center justify-center py-12">
+        <img
+          src="assets/img/illustrations/no_data.svg"
+          class="w-full max-w-md h-auto"
+          style="min-height: 300px" />
+        <strong
+          class="mt-4 text-lg font-semibold text-center text-primary-600 dark:text-primary-300">
+          {{ "SIN_DATOS" | translate }}
+        </strong>
+      </div>
+    </ng-template>
+
+    <!-- Legend Card -->
+    <!--
+    <div
+      *ngIf="!isLoading && alumnos.length > 0"
+      class="mt-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-4"
+      @fadeInUp>
+      <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+        {{ "LEYENDA_COLORES" | translate }}
+      </h3>
+      <div class="flex flex-wrap gap-4 text-sm">
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-emerald-500"></span>
+          <span class="text-gray-600 dark:text-gray-400"
+            >{{ "EXCELENTE" | translate }} (≥9)</span
+          >
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-green-500"></span>
+          <span class="text-gray-600 dark:text-gray-400"
+            >{{ "NOTABLE" | translate }} (7-8.9)</span
+          >
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-yellow-500"></span>
+          <span class="text-gray-600 dark:text-gray-400"
+            >{{ "APROBADO" | translate }} (5-6.9)</span
+          >
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-red-500"></span>
+          <span class="text-gray-600 dark:text-gray-400"
+            >{{ "SUSPENDIDO" | translate }} (&lt;5)</span
+          >
+        </div>
+      </div>
+    </div>
+  -->
+  </vex-page-layout-content>
+</vex-page-layout>

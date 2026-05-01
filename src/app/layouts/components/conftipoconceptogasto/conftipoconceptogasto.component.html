@@ -1,0 +1,181 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "CONCEPTOS_CONFIGURADOS" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div class="card overflow-auto -mt-16">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky start-0 flex items-center">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+          <input
+            matInput
+            [formControl]="searchCtrl"
+            placeholder="{{ 'BUSCAR' | translate }}"
+            type="text" />
+        </mat-form-field>
+
+        <span class="flex-1"></span>
+
+        <div
+          [matTooltip]="
+            (_permissionService.hasPermission('i', 'w') | async)
+              ? ('NUEVO_CONCEPTO' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            class="ms-4 flex-none"
+            color="primary"
+            (click)="createTipoConceptoGasto()"
+            [disabled]="!(_permissionService.hasPermission('i', 'w') | async)"
+            mat-mini-fab
+            type="button">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSource"
+        class="w-full whitespace-nowrap text-center align-middle"
+        mat-table
+        matSort>
+        <!-- Código/Tipo Column -->
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "TIPO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.codigo }}
+          </td>
+        </ng-container>
+
+        <!-- Concepto Column -->
+        <ng-container matColumnDef="concepto">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CONCEPTO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-start">
+            {{ row.concepto }}
+          </td>
+        </ng-container>
+
+        <!-- Incluir en Histogasto Column -->
+        <ng-container matColumnDef="incluir_en_histogasto">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "INCLUIR_EN_HISTOGASTO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            <mat-checkbox
+              class="pointer-events-none"
+              color="primary"
+              [checked]="row.incluir_en_histogastoBool === 'true'"
+              disabled>
+            </mat-checkbox>
+          </td>
+        </ng-container>
+
+        <!-- Incluir en Previsión Column -->
+        <ng-container matColumnDef="incluir_en_prevision">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "INCLUIR_EN_PREVISIONES" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            <mat-checkbox
+              class="pointer-events-none"
+              color="primary"
+              [checked]="row.incluir_en_previsionBool === 'true'"
+              disabled>
+            </mat-checkbox>
+          </td>
+        </ng-container>
+
+        <!-- Activo Column -->
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "ACTIVO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            <div
+              [matTooltip]="
+                (_permissionService.hasPermission('i', 'd') | async)
+                  ? ''
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <mat-slide-toggle
+                [checked]="row.activoBool === 'true'"
+                color="primary"
+                (change)="activateDisactivateTCG(row, $event)"
+                [disabled]="
+                  !(_permissionService.hasPermission('i', 'd') | async)
+                "
+                labelPosition="before"></mat-slide-toggle>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "EDITAR" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            <div
+              class="flex items-center justify-center text-center"
+              [matTooltip]="
+                (_permissionService.hasPermission('i', 'u') | async)
+                  ? ('EDITAR' | translate)
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <a
+                (click)="updateTipoConceptoGasto(row)"
+                [disabled]="
+                  !(_permissionService.hasPermission('i', 'u') | async)
+                "
+                class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-accent-600 bg-accent-600/10"
+                mat-icon-button>
+                <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+
+      <mat-paginator
+        [pageSizeOptions]="[10, 25, 50]"
+        showFirstLastButtons></mat-paginator>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

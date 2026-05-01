@@ -1,0 +1,28 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "SOCIO" | translate }}</mat-label>
+  <input
+    matInput
+    [formControl]="socioCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_SOCIO' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displaySocio">
+    <mat-option *ngFor="let socio of filteredSocios$ | async" [value]="socio">
+      <div class="flex items-center space-x-2">
+        <img
+          [src]="getImageUrl(socio.foto)"
+          (error)="setImageOnError($event)"
+          class="avatar w-8 h-8 align-middle"
+          loading="lazy" />
+        <span>{{ socio.nombre }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="socioCtrl.hasError('required') && socioCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

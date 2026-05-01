@@ -1,0 +1,601 @@
+<vex-page-layout>
+  <!-- HEADER -->
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "ALTA_PREVISIONES" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <h1
+        class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-primary-600 to-primary-600 text-center mt-4">
+        <div
+          [matTooltip]="
+            (_permissionService.hasPermission('i', 'w') | async)
+              ? ('NUEVA_PREVISION' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            (click)="openCreateDialog()"
+            [disabled]="!(_permissionService.hasPermission('i', 'w') | async)"
+            class="ms-4 flex-none"
+            color="primary"
+            mat-mini-fab
+            type="button">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </div>
+      </h1>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <!-- CONTENT -->
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- YEAR SELECTOR CARD -->
+    <div
+      @fadeInUp
+      class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 mb-6 overflow-hidden">
+      <div class="px-6 py-4">
+        <anyo-selector
+          [optionToExecute]="anyoOptionToExecute"
+          [anyoASeleccionar]="anyoASeleccionar"
+          [required]="true"
+          (selected)="onAnyoSelected($event)">
+        </anyo-selector>
+      </div>
+    </div>
+
+    <!-- TABS: PREVISIONES INGRESO Y GASTO -->
+    <div
+      @fadeInUp
+      class="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+      [hidden]="!selectedYear">
+      <mat-tab-group>
+        <!-- TAB PREVISIONES INGRESO -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="flex items-center gap-2">
+              <mat-icon
+                svgIcon="mat:trending_up"
+                class="text-green-600"></mat-icon>
+              <span class="text-green-600 font-medium">{{
+                "PREVISION_INGRESOS" | translate
+              }}</span>
+            </div>
+          </ng-template>
+
+          <div class="p-4">
+            <!-- Header con buscador -->
+            <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+              <div class="flex-none w-full sm:w-auto">
+                <mat-form-field
+                  class="w-full sm:w-48"
+                  subscriptSizing="dynamic">
+                  <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+                  <input
+                    matInput
+                    [formControl]="searchCtrlPrevisionesIngreso"
+                    placeholder="{{ 'BUSCAR' | translate }}"
+                    type="text" />
+                </mat-form-field>
+              </div>
+              <h2 class="m-0 title text-lg text-green-600 dark:text-green-300">
+                {{ "PREVISION_INGRESOS_DE" | translate }}
+                {{ selectedYear?.anyo }}
+              </h2>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Tabla Previsiones Ingreso -->
+            <div
+              class="overflow-auto"
+              *ngIf="
+                dataSourcePrevisionesIngreso?.data?.length > 0;
+                else noDataTemplateIngreso
+              ">
+              <table
+                mat-table
+                [dataSource]="dataSourcePrevisionesIngreso"
+                #sortPrevisionesIngreso="matSort"
+                matSort
+                class="w-full whitespace-nowrap">
+                <!-- Nombre Column -->
+                <ng-container matColumnDef="nombre">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "NOMBRE" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.nombre_completo || row?.nombre }}
+                  </td>
+                </ng-container>
+
+                <!-- Concepto Column -->
+                <ng-container matColumnDef="concepto">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "CONCEPTO" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.concepto_completo || row?.concepto }}
+                  </td>
+                </ng-container>
+
+                <!-- Descripción Column -->
+                <ng-container matColumnDef="descripcion">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "DESCRIPCION" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row"
+                    class="text-start whitespace-normal break-words w-64">
+                    {{ row?.descripcion }}
+                  </td>
+                </ng-container>
+
+                <!-- Año Fin Column -->
+                <ng-container matColumnDef="anyo_fin">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "ANYO_FIN" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.anyo_fin || "-" }}
+                  </td>
+                </ng-container>
+
+                <!-- Compromiso Column -->
+                <ng-container matColumnDef="qtt_pagar">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "COMPROMISO" | translate }} ({{ "" | currencySymbol }})
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.qtt_pagar | number: "1.2-2" }}
+                  </td>
+                </ng-container>
+
+                <!-- Cumplimiento Column -->
+                <ng-container matColumnDef="cumplimiento">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "CUMPLIMIENTO" | translate }} (%)
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    <span
+                      [ngClass]="{
+                        'text-red-600': row?.auxnum1 < 50,
+                        'text-orange-500':
+                          row?.auxnum1 >= 50 && row?.auxnum1 < 100,
+                        'text-green-600': row?.auxnum1 >= 100
+                      }"
+                      class="font-medium">
+                      {{ row?.auxnum1 | number: "1.2-2" }}%
+                    </span>
+                  </td>
+                </ng-container>
+
+                <!-- Pagar Column -->
+                <ng-container matColumnDef="pagar">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "PAGAR" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'w') | async)
+                          ? ('PAGAR' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="openPagarDialog(row)"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'w') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-green-600 bg-green-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:payment"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Pagos Column -->
+                <ng-container matColumnDef="pagos">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "PAGOS" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'r') | async)
+                          ? ('PAGOS' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="openPagosDialog(row)"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'r') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-primary-600 bg-primary-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:list_alt"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="[
+                    'nombre',
+                    'concepto',
+                    'descripcion',
+                    'anyo_fin',
+                    'qtt_pagar',
+                    'cumplimiento',
+                    'pagar',
+                    'pagos'
+                  ]"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="
+                    let row;
+                    columns: [
+                      'nombre',
+                      'concepto',
+                      'descripcion',
+                      'anyo_fin',
+                      'qtt_pagar',
+                      'cumplimiento',
+                      'pagar',
+                      'pagos'
+                    ]
+                  "></tr>
+              </table>
+
+              <mat-paginator
+                #paginatorPrevisionesIngreso
+                [pageSizeOptions]="[10, 25, 50, 100]"
+                [pageSize]="10"
+                showFirstLastButtons
+                class="sticky start-0">
+              </mat-paginator>
+            </div>
+
+            <!-- No Data Template Ingreso -->
+            <ng-template #noDataTemplateIngreso>
+              <div
+                class="w-full flex flex-col items-center justify-center py-8">
+                <img
+                  src="assets/img/illustrations/no_data.svg"
+                  class="w-full max-w-md h-auto"
+                  style="min-height: 300px" />
+                <strong
+                  class="mt-4 text-lg font-semibold text-center text-primary-600 dark:text-primary-300">
+                  {{ "SIN_DATOS" | translate }}
+                </strong>
+              </div>
+            </ng-template>
+          </div>
+        </mat-tab>
+
+        <!-- TAB PREVISIONES GASTO -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="flex items-center gap-2">
+              <mat-icon
+                svgIcon="mat:trending_down"
+                class="text-red-600"></mat-icon>
+              <span class="text-red-600 font-medium">{{
+                "PREVISION_GASTOS" | translate
+              }}</span>
+            </div>
+          </ng-template>
+
+          <div class="p-4">
+            <!-- Header con buscador -->
+            <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+              <div class="flex-none w-full sm:w-auto">
+                <mat-form-field
+                  class="w-full sm:w-48"
+                  subscriptSizing="dynamic">
+                  <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+                  <input
+                    matInput
+                    [formControl]="searchCtrlPrevisionesGasto"
+                    placeholder="{{ 'BUSCAR' | translate }}"
+                    type="text" />
+                </mat-form-field>
+              </div>
+              <h2 class="m-0 title text-lg text-red-600 dark:text-red-300">
+                {{ "PREVISION_GASTOS_DE" | translate }}
+                {{ selectedYear?.anyo }}
+              </h2>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Tabla Previsiones Gasto -->
+            <div
+              class="overflow-auto"
+              *ngIf="
+                dataSourcePrevisionesGasto?.data?.length > 0;
+                else noDataTemplateGasto
+              ">
+              <table
+                mat-table
+                [dataSource]="dataSourcePrevisionesGasto"
+                #sortPrevisionesGasto="matSort"
+                matSort
+                class="w-full whitespace-nowrap">
+                <!-- Nombre Column -->
+                <ng-container matColumnDef="nombre">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "NOMBRE" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.nombre_completo || row?.nombre }}
+                  </td>
+                </ng-container>
+
+                <!-- Concepto Column -->
+                <ng-container matColumnDef="concepto">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "CONCEPTO" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.concepto_completo || row?.concepto }}
+                  </td>
+                </ng-container>
+
+                <!-- Descripción Column -->
+                <ng-container matColumnDef="descripcion">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "DESCRIPCION" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row"
+                    class="text-start whitespace-normal break-words w-64">
+                    {{ row?.descripcion }}
+                  </td>
+                </ng-container>
+
+                <!-- Año Fin Column -->
+                <ng-container matColumnDef="anyo_fin">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "ANYO_FIN" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.anyo_fin || "-" }}
+                  </td>
+                </ng-container>
+
+                <!-- Compromiso Column -->
+                <ng-container matColumnDef="qtt_pagar">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "COMPROMISO" | translate }} ({{ "" | currencySymbol }})
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.qtt_pagar | number: "1.2-2" }}
+                  </td>
+                </ng-container>
+
+                <!-- Cumplimiento Column -->
+                <ng-container matColumnDef="cumplimiento">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "CUMPLIMIENTO" | translate }} (%)
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    <span
+                      [ngClass]="{
+                        'text-red-600': row?.auxnum1 < 50,
+                        'text-orange-500':
+                          row?.auxnum1 >= 50 && row?.auxnum1 < 100,
+                        'text-green-600': row?.auxnum1 >= 100
+                      }"
+                      class="font-medium">
+                      {{ row?.auxnum1 | number: "1.2-2" }}%
+                    </span>
+                  </td>
+                </ng-container>
+
+                <!-- Pagar Column -->
+                <ng-container matColumnDef="pagar">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "PAGAR" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'w') | async)
+                          ? ('PAGAR' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="openPagarDialog(row)"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'w') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-green-600 bg-green-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:payment"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Pagos Column -->
+                <ng-container matColumnDef="pagos">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "PAGOS" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'r') | async)
+                          ? ('PAGOS' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="openPagosDialog(row)"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'r') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-primary-600 bg-primary-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:list_alt"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="[
+                    'nombre',
+                    'concepto',
+                    'descripcion',
+                    'anyo_fin',
+                    'qtt_pagar',
+                    'cumplimiento',
+                    'pagar',
+                    'pagos'
+                  ]"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="
+                    let row;
+                    columns: [
+                      'nombre',
+                      'concepto',
+                      'descripcion',
+                      'anyo_fin',
+                      'qtt_pagar',
+                      'cumplimiento',
+                      'pagar',
+                      'pagos'
+                    ]
+                  "></tr>
+              </table>
+
+              <mat-paginator
+                #paginatorPrevisionesGasto
+                [pageSizeOptions]="[10, 25, 50, 100]"
+                [pageSize]="10"
+                showFirstLastButtons>
+              </mat-paginator>
+            </div>
+
+            <!-- No Data Template Gasto -->
+            <ng-template #noDataTemplateGasto>
+              <div
+                class="w-full flex flex-col items-center justify-center py-8">
+                <img
+                  src="assets/img/illustrations/no_data.svg"
+                  class="w-full max-w-md h-auto"
+                  style="min-height: 300px" />
+                <strong
+                  class="mt-4 text-lg font-semibold text-center text-primary-600 dark:text-primary-300">
+                  {{ "SIN_DATOS" | translate }}
+                </strong>
+              </div>
+            </ng-template>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

@@ -1,0 +1,59 @@
+# === Compiled output ===
+dist/
+tmp/
+out-tsc/
+bazel-out/
+
+# === Dependencies ===
+node_modules/
+
+# === Profiling ===
+chrome-profiler-events.json
+speed-measure-plugin.json
+
+# === IDEs and editors ===
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+.history/
+
+# === Angular specific ===
+.angular/
+.angular/cache/
+
+# === Sass cache ===
+.sass-cache/
+
+# === Logs and debug ===
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+testem.log
+libpeerconnection.log
+
+# === Coverage ===
+coverage/
+
+# === Typings ===
+typings/
+
+# === System files ===
+.DS_Store
+Thumbs.db
+
+# === Archivos personales o backups ===
+ARCHIVE/
+
+# === Configuración del entorno ===
+.env
+.env.local
+.env.*.local

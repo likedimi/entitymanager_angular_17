@@ -1,0 +1,458 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "ELEMENTOS_ARCHIVADOS" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-5">
+    <!-- Filters Card -->
+    <div class="card overflow-visible -mt-16 mb-6">
+      <div class="bg-app-bar px-6 py-4 border-b">
+        <h2 class="title my-0 flex items-center gap-2">
+          <mat-icon
+            svgIcon="mat:filter_list"
+            class="text-primary-600"></mat-icon>
+          {{ "FILTROS" | translate }}
+        </h2>
+      </div>
+
+      <div class="p-6">
+        <form [formGroup]="form" class="flex flex-col md:flex-row gap-4">
+          <!-- Tipo Selector -->
+          <div class="w-full md:w-1/2">
+            <tipo-archivado-selector formControlName="tipo" [required]="true">
+            </tipo-archivado-selector>
+          </div>
+
+          <!-- Date Range Picker -->
+          <div class="w-full md:w-1/2" formGroupName="dateRange">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ "PERIODO" | translate }}</mat-label>
+              <mat-date-range-input [rangePicker]="picker">
+                <input
+                  matStartDate
+                  formControlName="start"
+                  placeholder="{{ 'INICIO_FECHA' | translate }}" />
+                <input
+                  matEndDate
+                  formControlName="end"
+                  placeholder="{{ 'FIN' | translate }}" />
+              </mat-date-range-input>
+              <mat-datepicker-toggle
+                matIconSuffix
+                [for]="picker"></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+              <mat-error
+                *ngIf="
+                  form.get('dateRange.start')?.hasError('required') ||
+                  form.get('dateRange.end')?.hasError('required')
+                ">
+                {{ "CAMPO_OBLIGATORIO" | translate }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Asistencias Archivadas Table -->
+    <div class="card overflow-auto mb-6" [hidden]="!showAsistencias">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky start-0 flex items-center">
+        <h2
+          class="title my-0 ltr:pr-4 rtl:pl-4 ltr:mr-4 rtl:ml-4 ltr:border-r rtl:border-l flex-none flex items-center gap-2">
+          <mat-icon
+            svgIcon="mat:event_available"
+            class="text-green-600"></mat-icon>
+          {{ "ASISTENCIAS_ARCHIVADAS" | translate }}
+        </h2>
+
+        <mat-form-field subscriptSizing="dynamic" class="ltr:ml-4 rtl:mr-4">
+          <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+          <input
+            matInput
+            [formControl]="searchCtrlAsistencias"
+            placeholder="{{ 'BUSCAR' | translate }}"
+            type="text" />
+        </mat-form-field>
+
+        <span class="flex-1"></span>
+
+        <span
+          class="px-3 py-1 rounded-full text-sm font-medium bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200">
+          {{ asistencias.length }} {{ "REGISTROS" | translate }}
+        </span>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSourceAsistencias"
+        class="w-full whitespace-nowrap text-center align-middle"
+        mat-table
+        matSort
+        #sortAsistencias="matSort">
+        <!-- Curso Column -->
+        <ng-container matColumnDef="codigo_curso">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CURSO" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span
+              class="px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-sm font-medium">
+              {{ row.codigo_curso }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Evaluacion Column -->
+        <ng-container matColumnDef="codigo_eval">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "EVALUACION" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            {{ row.codigo_eval }}
+          </td>
+        </ng-container>
+
+        <!-- Clase Column -->
+        <ng-container matColumnDef="codigo_clase">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CLASE" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            {{ row.codigo_clase }}
+          </td>
+        </ng-container>
+
+        <!-- Materia Column -->
+        <ng-container matColumnDef="codigo_materia">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "MATERIA" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            {{ row.codigo_materia }}
+          </td>
+        </ng-container>
+
+        <!-- Fecha Column -->
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "FECHA" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span class="flex items-center justify-center gap-1">
+              <mat-icon
+                svgIcon="mat:calendar_today"
+                class="icon-sm text-gray-500"></mat-icon>
+              {{ row.fecha }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ "DESARCHIVAR" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span
+              [matTooltip]="
+                (_permissionService.hasPermission('e', 'u') | async)
+                  ? ('DESARCHIVAR' | translate)
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <button
+                mat-icon-button
+                (click)="disarchiveAttendance(row)"
+                [disabled]="
+                  !(_permissionService.hasPermission('e', 'u') | async)
+                "
+                class="text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-900 transition-colors">
+                <mat-icon svgIcon="mat:unarchive"></mat-icon>
+              </button>
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="visibleColumnsAsistencias"></tr>
+        <tr
+          mat-row
+          @fadeInUp
+          *matRowDef="let row; columns: visibleColumnsAsistencias"
+          class="hover:bg-hover transition-colors"></tr>
+      </table>
+
+      <mat-paginator
+        #paginatorAsistencias
+        [pageSizeOptions]="[10, 25, 50]"
+        showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Renovaciones Archivadas Table -->
+    <div class="card overflow-auto mb-6" [hidden]="!showRenovaciones">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky start-0 flex items-center">
+        <h2
+          class="title my-0 ltr:pr-4 rtl:pl-4 ltr:mr-4 rtl:ml-4 ltr:border-r rtl:border-l flex-none flex items-center gap-2">
+          <mat-icon
+            svgIcon="mat:card_membership"
+            class="text-amber-600"></mat-icon>
+          {{ "RENOVACIONES_SEGURO_ARCHIVADAS" | translate }}
+        </h2>
+
+        <mat-form-field subscriptSizing="dynamic" class="ltr:ml-4 rtl:mr-4">
+          <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+          <input
+            matInput
+            [formControl]="searchCtrlRenovaciones"
+            placeholder="{{ 'BUSCAR' | translate }}"
+            type="text" />
+        </mat-form-field>
+
+        <span class="flex-1"></span>
+
+        <span
+          class="px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+          {{ renovaciones.length }} {{ "REGISTROS" | translate }}
+        </span>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSourceRenovaciones"
+        class="w-full whitespace-nowrap text-center align-middle"
+        mat-table
+        matSort
+        #sortRenovaciones="matSort">
+        <!-- Foto Column -->
+        <ng-container matColumnDef="foto">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ "IMAGEN" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <img
+              class="w-12 h-12 rounded-full object-cover mx-auto ring-2 ring-gray-200 dark:ring-gray-700"
+              [src]="getImageUrl(row.foto)"
+              (error)="setImageOnError($event)"
+              loading="lazy"
+              alt="Profile" />
+          </td>
+        </ng-container>
+
+        <!-- DNI Column -->
+        <ng-container matColumnDef="dni">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "NUM_DOC" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span class="font-mono text-sm">{{ row.dni }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Num Asegurado Column -->
+        <ng-container matColumnDef="num_asegurado">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CODIGO" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span
+              class="px-2 py-1 rounded bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 text-sm font-medium">
+              {{ row.num_asegurado }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Nombre Column -->
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "NOMBRE_COMPLETO" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3 font-medium">
+            {{ row.nombre }}
+          </td>
+        </ng-container>
+
+        <!-- Tel Column -->
+        <ng-container matColumnDef="tel">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "TEL" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span class="flex items-center justify-center gap-1 text-sm">
+              <mat-icon
+                svgIcon="mat:phone"
+                class="icon-sm text-gray-500"></mat-icon>
+              {{ row.tel || "-" }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Tel2 Column -->
+        <ng-container matColumnDef="tel2">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "TEL" | translate }} 2
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span class="text-sm">{{ row.tel2 || "-" }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Caducidad Column -->
+        <ng-container matColumnDef="caducidad">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CADUCIDAD" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span
+              class="flex items-center justify-center gap-1 px-2 py-1 rounded bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 text-sm">
+              <mat-icon svgIcon="mat:event_busy" class="icon-sm"></mat-icon>
+              {{ row.caducidad }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ "DESARCHIVAR" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row"
+            class="align-middle text-center py-3">
+            <span
+              [matTooltip]="
+                (_permissionService.hasPermission('a', 'u') | async)
+                  ? ('DESARCHIVAR' | translate)
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <button
+                mat-icon-button
+                (click)="disarchiveRenovacion(row)"
+                [disabled]="
+                  !(_permissionService.hasPermission('a', 'u') | async)
+                "
+                class="text-amber-600 hover:bg-amber-100 dark:hover:bg-amber-900 transition-colors">
+                <mat-icon svgIcon="mat:unarchive"></mat-icon>
+              </button>
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="visibleColumnsRenovaciones"></tr>
+        <tr
+          mat-row
+          @fadeInUp
+          *matRowDef="let row; columns: visibleColumnsRenovaciones"
+          class="hover:bg-hover transition-colors"></tr>
+      </table>
+
+      <mat-paginator
+        #paginatorRenovaciones
+        [pageSizeOptions]="[10, 25, 50]"
+        showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- No Data Template -->
+    <div
+      *ngIf="
+        selectedTipo && !showAsistencias && !showRenovaciones && form.valid
+      "
+      class="card p-8 -mt-16 flex flex-col items-center justify-center">
+      <img
+        src="assets/img/illustrations/no_data.svg"
+        class="w-full max-w-md h-auto"
+        style="min-height: 250px"
+        alt="No data" />
+      <strong
+        class="mt-4 text-lg font-semibold text-center text-primary-600 dark:text-primary-300">
+        {{ "SIN_DATOS" | translate }}
+      </strong>
+      <p class="mt-2 text-gray-500 dark:text-gray-400 text-center">
+        {{ "NO_ENCONTRADO_DATOS" | translate }}
+      </p>
+    </div>
+
+    <!-- Initial State -->
+    <div
+      *ngIf="!selectedTipo || !form.valid"
+      class="card p-8 -mt-16 flex flex-col items-center justify-center">
+      <mat-icon
+        svgIcon="mat:inventory_2"
+        class="text-gray-300 dark:text-gray-600"
+        style="font-size: 96px; width: 96px; height: 96px"></mat-icon>
+      <strong
+        class="mt-4 text-lg font-semibold text-center text-gray-500 dark:text-gray-400">
+        {{ "SELECCIONE_FILTROS" | translate }}
+      </strong>
+      <p class="mt-2 text-gray-400 dark:text-gray-500 text-center max-w-md">
+        {{ "INDICACIONES_ELEMENTOS_ARCHIVADOS" | translate }}
+      </p>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

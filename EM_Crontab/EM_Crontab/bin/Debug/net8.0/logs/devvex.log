@@ -1,0 +1,825 @@
+[2025-12-13 22:55:22] [INFO] === EM Crontab Service Started ===
+[2025-12-13 22:55:22] [INFO] === EM Crontab Service Started ===
+[2025-12-13 22:55:22] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 22:55:22] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 22:55:23] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 22:55:23] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 22:55:23] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 22:55:23] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 22:55:23] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 22:55:23] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 22:55:24] [ERROR] whatsapp/insertstudientsdlyattendancewhatsapp -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [ERROR] whatsapp/insertstudientsdlyattendancewhatsapp -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 22:55:24] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 22:55:24] [ERROR] whatsapp/insertstudientsinfringementswhatsapp -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 22:55:24] [ERROR] whatsapp/insertstudientsinfringementswhatsapp -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 22:55:24] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 22:55:24] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 22:55:24] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 22:55:24] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 22:55:24] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 22:55:24] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 22:55:24] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 22:55:24] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 22:55:24] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 22:55:24] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 22:55:24] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 22:55:24] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 22:55:24] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:00:35] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:00:35] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:00:36] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:00:36] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:00:36] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:00:36] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:00:37] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:00:37] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:00:37] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:00:37] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:00:37] [ERROR] whatsapp/insertstudientsdlyattendancewhatsapp -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [ERROR] whatsapp/insertstudientsdlyattendancewhatsapp -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:00:37] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:00:37] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:00:37] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:00:37] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:00:37] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:00:37] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:00:37] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:00:37] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:00:37] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:00:37] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:00:37] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:00:37] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:00:37] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:00:37] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:00:37] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:37] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:00:38] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:38] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:00:38] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:00:38] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:01:38] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:01:38] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:01:38] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:01:38] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:01:38] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:01:38] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:01:39] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:01:39] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:01:39] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:01:39] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:01:39] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:01:39] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:01:39] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:01:39] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:01:39] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:01:39] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:01:39] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:01:39] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:01:39] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:01:39] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:01:39] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:01:39] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:01:39] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:01:39] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:01:39] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:01:39] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:39] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:01:40] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:40] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:01:40] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:40] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:01:40] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:40] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:01:40] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:01:40] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:06:11] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:06:12] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:06:12] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:06:12] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:06:12] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:06:12] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:06:12] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:06:12] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:06:12] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:06:12] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:06:13] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:06:13] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:06:13] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:06:13] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:06:13] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:06:13] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:06:13] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:06:13] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:06:13] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [ERROR] pushnotif/insertstudientsabsencepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:06:13] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:06:13] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:06:13] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:06:13] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:06:13] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:06:13] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:06:13] [ERROR] mail/insertstudientsabsencemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:06:13] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [ERROR] mail/insertstudientsdlyattendancemail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:13] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:06:13] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:06:14] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:14] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:06:14] [ERROR] mail/insertstudientsinfringementsmail -> [401] Unauthorized: Unauthorized
+[2025-12-13 23:06:14] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:12:03] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:12:03] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:12:03] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:12:03] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:12:03] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:12:03] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:12:04] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:12:04] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:12:04] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:12:04] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:12:04] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:12:04] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:12:04] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:12:04] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:12:05] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:12:05] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:12:05] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:12:05] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:12:05] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:12:05] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:12:05] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:12:05] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:12:05] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:12:06] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:12:06] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:12:06] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:12:06] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:12:06] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:12:06] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:12:06] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:12:06] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:12:06] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:12:06] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:12:06] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:12:06] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:18:25] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:18:25] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:18:25] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:18:25] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:18:25] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:18:25] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:18:27] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:18:27] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:18:27] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:18:27] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:18:27] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:18:27] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:18:27] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:18:27] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:18:27] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:18:27] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:18:27] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:18:27] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:18:27] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:18:27] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:18:27] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:18:27] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:18:27] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:18:27] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:18:27] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:18:27] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:18:28] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:18:28] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:18:28] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:18:28] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:18:28] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:18:28] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:18:28] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:18:28] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:18:28] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:18:28] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:18:28] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:18:28] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:18:28] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:18:28] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:18:28] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:18:28] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:19:15] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:19:15] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:19:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:19:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:19:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:19:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:19:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:19:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:19:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:19:16] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:19:16] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:19:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:19:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:19:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:19:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:19:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:19:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:19:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:19:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:19:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:19:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:19:16] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:19:16] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:19:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:19:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:19:17] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:19:17] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:19:17] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:19:17] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:19:17] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:19:17] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:19:17] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:19:17] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:27:32] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:27:32] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:27:32] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:27:32] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:27:33] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:27:33] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:27:33] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:27:33] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:27:33] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:27:33] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:27:33] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:27:33] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:27:33] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:27:33] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:27:34] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:27:34] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:27:34] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:27:34] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:27:34] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:27:34] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:27:34] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:27:34] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:27:34] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:27:34] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S22]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de columna 'asunto_email' no es válido.. Path 'error', line 1, position 185.
+[2025-12-13 23:27:34] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:27:34] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:27:34] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:27:34] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:27:34] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:27:34] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:27:34] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:27:34] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:27:34] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:37:32] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:40:53] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:40:53] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:40:53] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:40:53] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:40:53] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:40:53] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:40:54] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:40:54] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:40:54] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:40:54] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:40:54] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:40:54] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:40:54] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:40:54] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:40:54] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:40:54] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:40:54] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:40:54] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:40:54] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:40:54] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:40:54] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:40:54] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:40:55] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[07002]: [Microsoft][ODBC Driver 17 for SQL Server]COUNT field incorrect or syntax error. Path 'error', line 1, position 156.
+[2025-12-13 23:40:55] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[07002]: [Microsoft][ODBC Driver 17 for SQL Server]COUNT field incorrect or syntax error. Path 'error', line 1, position 156.
+[2025-12-13 23:40:55] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:40:55] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:40:55] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:40:55] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:40:55] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:40:55] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:40:55] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:40:55] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:40:55] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:40:55] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:42:15] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:42:15] [INFO] === EM Crontab Service Started ===
+[2025-12-13 23:42:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:42:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:42:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:42:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:42:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:42:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:42:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:42:16] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:42:16] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:42:16] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:42:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:42:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:42:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:42:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:42:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:42:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:42:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:42:17] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:42:17] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:42:17] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:42:17] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:42:17] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-13 23:42:17] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-13 23:42:17] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:42:17] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:42:17] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:42:17] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:42:17] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:42:17] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:42:17] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:42:17] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:42:17] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:42:17] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:52:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:52:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-13 23:52:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:52:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-13 23:52:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:52:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-13 23:52:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:52:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-13 23:52:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:52:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-13 23:52:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:52:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-13 23:52:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:52:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:52:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-13 23:52:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:52:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-13 23:52:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:52:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-13 23:52:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:52:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-13 23:52:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:52:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-13 23:52:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:52:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-13 23:52:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-13 23:52:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:52:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-13 23:52:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-13 23:52:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:02:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:02:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:02:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:02:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:02:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:02:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:02:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:02:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:02:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:02:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:02:16] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:02:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:02:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:02:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:02:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:02:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:02:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:02:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:02:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:02:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:02:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:02:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:02:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:02:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:02:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:02:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:02:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:02:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:02:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:02:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:12:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:12:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:12:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:12:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:12:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:12:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:12:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:12:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:12:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:12:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:12:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:12:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:12:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:12:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:12:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:12:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:12:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:12:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:12:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:12:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:12:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:12:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:12:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:12:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:12:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:12:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:12:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:12:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:12:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:22:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:22:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:22:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:22:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:22:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:22:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:22:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:22:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:22:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:22:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:22:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:22:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:22:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:22:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:22:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:22:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:22:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:22:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:22:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:22:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:22:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:22:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:22:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:22:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:22:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:22:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:22:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:22:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:22:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:22:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:22:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:32:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:32:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:32:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:32:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:32:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:32:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:32:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:32:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:32:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:32:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:32:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:32:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:32:15] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:32:15] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:32:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:32:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:32:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:32:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:32:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:32:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:32:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:32:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:32:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:32:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:32:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:32:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:32:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:32:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:32:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:32:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:32:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:42:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:42:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:42:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:42:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:42:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:42:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:42:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:42:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:42:17] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:42:17] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:42:17] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:42:17] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:42:17] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:42:17] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:42:17] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:42:17] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:42:17] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:42:17] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:42:17] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:42:17] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:42:17] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:42:18] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:42:18] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:42:18] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:42:18] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:42:18] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:42:18] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:42:18] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:42:18] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:52:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:52:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 00:52:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:52:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 00:52:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:52:15] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 00:52:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:52:15] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 00:52:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:52:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:52:15] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 00:52:15] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 00:52:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:52:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 00:52:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:52:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 00:52:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:52:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 00:52:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:52:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 00:52:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:52:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:52:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 00:52:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 00:52:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:52:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 00:52:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:52:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 00:52:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:52:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 00:52:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:52:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 00:52:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:52:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 00:52:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:52:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 00:52:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:52:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 00:52:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 00:52:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 01:02:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 01:02:15] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 01:02:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 01:02:15] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 01:02:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 01:02:16] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 01:02:16] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 01:02:16] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 01:02:16] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 01:02:16] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 01:02:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 01:02:16] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 01:02:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 01:02:16] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 01:02:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 01:02:16] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 01:02:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 01:02:16] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 01:02:16] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 01:02:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 01:02:16] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 01:02:16] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 01:02:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 01:02:16] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 01:02:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 01:02:16] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 01:02:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 01:02:16] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 01:02:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 01:02:16] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 01:10:51] [INFO] === EM Crontab Service Started ===
+[2025-12-14 01:10:51] [INFO] === EM Crontab Service Started ===
+[2025-12-14 01:10:51] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 01:10:51] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-14 01:10:51] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 01:10:51] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-14 01:10:52] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 01:10:52] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 01:10:52] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-14 01:10:52] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 01:10:52] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-14 01:10:52] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 01:10:52] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 01:10:52] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-14 01:10:52] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 01:10:52] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-14 01:10:52] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 01:10:52] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-14 01:10:52] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 01:10:52] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 01:10:52] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-14 01:10:52] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 01:10:52] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 01:10:52] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-14 01:10:52] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 01:10:52] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-14 01:10:52] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-14 01:10:52] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 01:10:52] [INFO] --- MINUTELY jobs completed ---
+[2025-12-14 01:10:52] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-14 01:10:52] [INFO] --- MINUTELY jobs completed ---
+[2025-12-19 01:00:34] [INFO] === EM Crontab Service Started ===
+[2025-12-19 01:00:34] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-19 01:00:35] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-19 01:00:36] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-19 01:00:36] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-19 01:00:36] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-19 01:00:36] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-19 01:00:36] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-19 01:00:36] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-19 01:00:36] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-19 01:00:36] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-19 01:00:36] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-19 01:00:36] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-19 01:00:37] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-19 01:00:37] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-19 01:00:37] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-19 01:00:37] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-19 01:00:37] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-19 01:00:37] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-19 01:00:37] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-19 01:00:37] [INFO] --- MINUTELY jobs completed ---
+[2025-12-19 01:03:21] [INFO] === EM Crontab Service Started ===
+[2025-12-19 01:03:21] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-19 01:03:21] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-19 01:03:22] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-19 01:03:22] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-19 01:03:22] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-19 01:03:22] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-19 01:03:22] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-19 01:03:22] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-19 01:03:22] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-19 01:03:22] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-19 01:03:23] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-19 01:03:23] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-19 01:03:23] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-19 01:03:23] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-19 01:03:23] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-19 01:03:23] [INFO] --- MINUTELY jobs completed ---

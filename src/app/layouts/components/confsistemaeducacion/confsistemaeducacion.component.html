@@ -1,0 +1,203 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "SISTEMA_CONFIGURACION_PUNTOS_PREMATRICULA_ESCOLAR" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div class="card overflow-auto -mt-16">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky left-0 flex items-center">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+          <input
+            matInput
+            [formControl]="searchCtrl"
+            placeholder="{{ 'BUSCAR' | translate }}"
+            type="text" />
+        </mat-form-field>
+
+        <span class="flex-1"></span>
+
+        <div
+          [matTooltip]="
+            (_permissionService.hasPermission('e', 'w') | async)
+              ? ('NUEVA_CONFIGURACION' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            class="ml-4 flex-none"
+            color="primary"
+            (click)="createConfig()"
+            mat-mini-fab
+            [disabled]="!(_permissionService.hasPermission('e', 'w') | async)"
+            type="button">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSource"
+        class="w-full whitespace-nowrap text-center align-middle"
+        mat-table
+        matSort>
+        <ng-container matColumnDef="id_curso_matricula">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CURSO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.codigo_curso }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha_ini">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "FECHA_INICIO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.fecha_ini || "-" }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha_fin">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "FECHA_FIN" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.fecha_fin || "-" }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="puntos_socio">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "SOCIO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.puntos_socio }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="puntos_asegurado">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "ASEGURADO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.puntos_asegurado }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="puntos_por_hermano">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "POR_HERMANO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.puntos_por_hermano }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="factor_nota">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "FACTOR_NOTA" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.factor_nota }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="anyos_antiguedad">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "ANTIGUEDAD" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.anyos_antiguedad }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="asistencia">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "ASISTENCIA" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.asistencia }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="residencia_local">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "RESIDENCIA_LOCAL" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.residencia_local }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="penalizacion_deuda">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "PENALIZACION_DEUDA" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.penalizacion_deuda }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ "EDITAR" | translate }}</th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            <div
+              class="flex justify-center"
+              [matTooltip]="
+                (_permissionService.hasPermission('e', 'u') | async)
+                  ? ('EDITAR' | translate)
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <a
+                (click)="updateConfig(row)"
+                [disabled]="
+                  !(_permissionService.hasPermission('e', 'u') | async)
+                "
+                class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-accent-600 bg-accent-600/10"
+                mat-icon-button>
+                <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+
+      <mat-paginator
+        [pageSizeOptions]="[10, 25, 50, 75, 100]"
+        showFirstLastButtons />
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

@@ -1,0 +1,72 @@
+<h2 mat-dialog-title class="text-xl font-medium">
+  {{ "DETALLE_MATERIA" | translate }}
+</h2>
+
+<mat-divider></mat-divider>
+
+<div class="p-6 space-y-4">
+  <!-- Student Info -->
+  <div
+    class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+    <img
+      [src]="getImageUrl(data.alumno.foto)"
+      (error)="setImageOnError($event)"
+      class="h-14 w-14 rounded-full object-cover"
+      loading="lazy" />
+    <div>
+      <p class="font-semibold text-gray-800 dark:text-gray-200">
+        {{ data.alumno.nombre }}
+      </p>
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        {{ data.materia.codigo }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Grades Grid -->
+  <div class="grid grid-cols-2 gap-4">
+    <!-- Nota Seguimiento -->
+    <div class="text-center p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+      <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">
+        {{ "SEGUIMIENTO" | translate }}
+      </p>
+      <p
+        class="text-2xl font-bold"
+        [ngClass]="getNotaClass(data.materia.nota_seguimiento)">
+        {{ data.materia.nota_seguimiento | number: "1.2-2" }}
+      </p>
+    </div>
+
+    <!-- Nota Total -->
+    <div
+      class="text-center p-4 bg-primary-50 dark:bg-primary-900/30 rounded-lg border-2 border-primary-200 dark:border-primary-700">
+      <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">
+        {{ "NOTA_MATERIA" | translate }}
+      </p>
+      <p
+        class="text-2xl font-bold"
+        [ngClass]="getNotaClass(data.materia.nota_materia_peso_seguimiento)">
+        {{ data.materia.nota_materia_peso_seguimiento | number: "1.2-2" }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Observaciones -->
+  <div>
+    <p class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
+      {{ "OBSERVACIONES" | translate }}
+    </p>
+    <div
+      class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-gray-700 dark:text-gray-300 text-sm min-h-[80px] max-h-[150px] overflow-y-auto">
+      {{ data.materia.observaciones || ("SIN_OBSERVACIONES" | translate) }}
+    </div>
+  </div>
+</div>
+
+<mat-divider></mat-divider>
+
+<mat-dialog-actions class="flex justify-end m-2">
+  <button mat-flat-button color="primary" (click)="close()" type="button">
+    {{ "VOLVER" | translate }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,101 @@
+<h2 mat-dialog-title>
+  {{
+    mode === "create"
+      ? ("NUEVA_MATERIA" | translate)
+      : ("MODIFICAR_MATERIA" | translate)
+  }}
+</h2>
+
+<mat-divider></mat-divider>
+
+<form [formGroup]="form" class="h-full overflow-auto p-4 space-y-4">
+  <!-- Selector de Curso -->
+  <curso-selector
+    [required]="true"
+    [optionToExecute]="'onlyactivecourses'"
+    formControlName="curso"
+    class="w-full">
+  </curso-selector>
+
+  <!-- Selector de Evaluación -->
+  <div [class.hidden]="!form.get('curso')?.value">
+    <evaluacion-selector
+      [required]="true"
+      [optionToExecute]="'getevalsbycourse'"
+      formControlName="evaluacion"
+      class="w-full">
+    </evaluacion-selector>
+  </div>
+
+  <!-- Selector de Clase -->
+  <div [class.hidden]="!form.get('evaluacion')?.value">
+    <clase-selector
+      [required]="true"
+      [optionToExecute]="'onlyactiveclases'"
+      formControlName="clase"
+      class="w-full">
+    </clase-selector>
+  </div>
+
+  <!-- Campo Código -->
+  <div [class.hidden]="!form.get('clase')?.value">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "CODIGO" | translate }}</mat-label>
+      <input matInput formControlName="codigo" />
+    </mat-form-field>
+  </div>
+
+  <!-- Campo Peso -->
+  <div [class.hidden]="!form.get('codigo')?.value">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "PESO" | translate }} (%)</mat-label>
+      <input
+        matInput
+        formControlName="peso"
+        type="number"
+        step="0.01"
+        min="0"
+        max="100" />
+    </mat-form-field>
+  </div>
+
+  <!-- Campo Seguimiento -->
+  <div [class.hidden]="!form.get('peso')?.value">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "SEGUIMIENTO" | translate }} (%)</mat-label>
+      <input
+        matInput
+        formControlName="seguimiento"
+        type="number"
+        step="0.01"
+        min="0"
+        max="100" />
+    </mat-form-field>
+  </div>
+
+  <!-- Campo Nota Mínima -->
+  <div [class.hidden]="!form.get('seguimiento')?.value">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "NOTA_MINIMA" | translate }}</mat-label>
+      <input
+        matInput
+        formControlName="nota_minima"
+        type="number"
+        step="0.01"
+        min="0"
+        max="10" />
+    </mat-form-field>
+  </div>
+</form>
+
+<mat-divider></mat-divider>
+
+<!-- Botones -->
+<mat-dialog-actions class="flex justify-between m-2">
+  <button mat-flat-button mat-dialog-close color="warn" type="button">
+    {{ "VOLVER" | translate }}
+  </button>
+  <button (click)="save()" color="primary" mat-flat-button type="button">
+    {{ "ACEPTAR" | translate }}
+  </button>
+</mat-dialog-actions>

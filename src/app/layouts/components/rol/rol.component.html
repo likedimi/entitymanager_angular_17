@@ -1,0 +1,47 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">{{"ROLES" | translate}}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+    
+      <h1 class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-primary-600 to-primary-600 text-center">
+        {{'GESTION_ROLES' | translate}}
+      </h1> 
+    
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{'CAJA' | translate}}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{'COMPLETO' | translate}}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+ 
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div> 
+      <div
+        *ngIf="personas?.length > 0"
+        @stagger
+        class="w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
+        <vex-rols-card
+          class="mt-8"
+          *ngFor="let persona of personas; trackBy: trackByProperty"
+          @fadeInUp
+          [persona]="persona" 
+          (openPersona)="getPersonaRolById()">
+        </vex-rols-card>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

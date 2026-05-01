@@ -1,0 +1,106 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <!-- HEADER -->
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto">
+      {{ "NUEVO_PAGO" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <!-- CONTENT -->
+  <mat-dialog-content class="flex flex-col gap-4 py-4">
+    <!-- Info de la previsión -->
+    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-2">
+      <div class="flex justify-between">
+        <span class="text-gray-500 dark:text-gray-400 text-sm"
+          >{{ "CONCEPTO" | translate }}:</span
+        >
+        <span class="font-medium text-sm">{{
+          prevision?.concepto_completo || prevision?.concepto
+        }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-500 dark:text-gray-400 text-sm"
+          >{{ "NOMBRE" | translate }}:</span
+        >
+        <span class="font-medium text-sm">{{
+          prevision?.nombre_completo || prevision?.nombre
+        }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-500 dark:text-gray-400 text-sm"
+          >{{ "COMPROMISO" | translate }}:</span
+        >
+        <span class="font-medium text-sm"
+          >{{ prevision?.qtt_pagar | number: "1.2-2" }}
+          {{ "" | currencySymbol }}</span
+        >
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-500 dark:text-gray-400 text-sm"
+          >{{ "PAGADO" | translate }}:</span
+        >
+        <span class="font-medium text-sm text-green-600"
+          >{{ prevision?.qtt_pagada | number: "1.2-2" }}
+          {{ "" | currencySymbol }}</span
+        >
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-500 dark:text-gray-400 text-sm"
+          >{{ "PENDIENTE" | translate }}:</span
+        >
+        <span class="font-medium text-sm text-orange-600"
+          >{{ prevision?.qtt_pagar - prevision?.qtt_pagada | number: "1.2-2" }}
+          {{ "" | currencySymbol }}</span
+        >
+      </div>
+    </div>
+
+    <!-- Cantidad a pagar -->
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label
+        >{{ "CANTIDAD" | translate }} ({{ "" | currencySymbol }})</mat-label
+      >
+      <input
+        matInput
+        type="number"
+        formControlName="cantidad"
+        min="0.01"
+        step="0.01"
+        required />
+      <mat-icon matIconPrefix svgIcon="mat:euro"></mat-icon>
+      <mat-error *ngIf="form.get('cantidad')?.hasError('required')">
+        {{ "CAMPO_OBLIGATORIO" | translate }}
+      </mat-error>
+      <mat-error *ngIf="form.get('cantidad')?.hasError('min')">
+        {{ "CANTIDAD_MINIMA" | translate }}
+      </mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <!-- ACTIONS -->
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <div
+      class="ms-2"
+      [matTooltip]="
+        (_permissionService.hasPermission('e', 'w') | async)
+          ? ''
+          : ('SIN_PERMISOS' | translate)
+      ">
+      <button
+        (click)="save()"
+        [disabled]="!(_permissionService.hasPermission('e', 'w') | async)"
+        color="primary"
+        mat-flat-button
+        type="button">
+        {{ "ACEPTAR" | translate }}
+      </button>
+    </div>
+  </mat-dialog-actions>
+</form>

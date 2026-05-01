@@ -1,0 +1,23 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "TIPO" | translate }}</mat-label>
+  <input
+    matInput
+    [formControl]="tipoigCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_TIPO' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayTipoig">
+    <mat-option
+      *ngFor="let tipoig of filteredTipoigs$ | async"
+      [value]="tipoig">
+      <span>{{ tipoig.nombre }}</span>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="tipoigCtrl.hasError('required') && tipoigCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

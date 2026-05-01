@@ -1,0 +1,16 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ name ? name : ("ANYO" | translate) }}</mat-label>
+  <mat-select
+    [formControl]="anyoCtrl"
+    placeholder="{{ 'SELECCIONE_UN_ANYO' | translate }}">
+    <mat-option *ngFor="let anyo of anyos" [value]="anyo">
+      {{ anyo.anyo }}
+    </mat-option>
+  </mat-select>
+
+  <mat-error
+    *ngIf="anyoCtrl.hasError('required') && anyoCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

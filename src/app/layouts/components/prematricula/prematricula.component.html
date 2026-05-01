@@ -1,0 +1,2516 @@
+<div class="min-h-screen bg-background">
+  <!-- Header -->
+  <div class="bg-primary text-primary-contrast py-8 px-4">
+    <div class="container mx-auto max-w-4xl">
+      <div class="flex items-center gap-4">
+        <mat-icon class="text-4xl" svgIcon="mat:school"></mat-icon>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold m-0">
+            {{ "PREMATRICULA.TITULO" | translate }}
+          </h1>
+          <p class="text-sm opacity-80 mt-1" *ngIf="codigoCurso">
+            {{ "PREMATRICULA.CURSO" | translate }}:
+            {{ codigoCurso }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar (no mostrar en estado_solicitud cuando está resuelta, ni en modo consulta) -->
+  <div
+    class="bg-card border-b"
+    *ngIf="
+      pasoNumero > 0 &&
+      periodoAbierto &&
+      !modoConsulta &&
+      !(
+        pasoActual === 'estado_solicitud' && getEstadoSolicitud() === 'resuelta'
+      )
+    ">
+    <div class="container mx-auto max-w-4xl px-4 py-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm text-secondary">
+          {{ "PREMATRICULA.PASO" | translate }} {{ pasoNumero }}
+        </span>
+        <span class="text-sm text-secondary">{{ getProgresoWizard() }}%</span>
+      </div>
+      <mat-progress-bar
+        mode="determinate"
+        [value]="getProgresoWizard()"
+        class="rounded"></mat-progress-bar>
+    </div>
+  </div>
+
+  <!-- Content Container -->
+  <div class="container mx-auto max-w-4xl px-6 py-10 pb-32 prematricula-scroll">
+    <!-- ========================================= -->
+    <!-- PASO: SELECCIÓN DE IDIOMA -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'seleccion_idioma'" @fadeInUp>
+      <mat-card class="text-center">
+        <mat-card-content class="py-8">
+          <div
+            class="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
+            <mat-icon
+              class="text-4xl text-primary"
+              svgIcon="mat:translate"></mat-icon>
+          </div>
+          <h2 class="text-2xl font-bold mb-2">
+            {{ "PREMATRICULA.SELECCIONAR_IDIOMA" | translate }}
+          </h2>
+          <p class="text-secondary mb-8">
+            {{ "PREMATRICULA.DESC_SELECCIONAR_IDIOMA" | translate }}
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto">
+            <button
+              *ngFor="let idioma of idiomasDisponibles"
+              (click)="seleccionarIdioma(idioma.codigo)"
+              class="flex flex-col items-center p-4 border-2 rounded-xl transition-all hover:border-primary hover:bg-primary/5 hover:shadow-md"
+              [class.border-primary]="idiomaSeleccionado === idioma.codigo"
+              [class.bg-primary]="idiomaSeleccionado === idioma.codigo"
+              [class.border-border]="idiomaSeleccionado !== idioma.codigo">
+              <div
+                class="w-14 h-14 overflow-hidden flex items-center justify-center mb-3 shadow-s">
+                <mat-icon
+                  [svgIcon]="idioma.bandera"
+                  class="!w-14 !h-12"></mat-icon>
+              </div>
+              <span class="font-medium text-sm">{{ idioma.nombre }}</span>
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Período Cerrado -->
+    <div *ngIf="pasoActual === 'inicio' && !periodoAbierto" @fadeInUp>
+      <mat-card class="text-center py-12 mb-6">
+        <div class="flex flex-col items-center justify-center">
+          <div
+            class="w-24 h-24 rounded-full bg-amber-100 flex items-center justify-center mb-6">
+            <mat-icon
+              class="!w-12 !h-12 text-amber-600"
+              svgIcon="mat:event_busy"></mat-icon>
+          </div>
+          <h2 class="text-xl font-semibold mb-2">
+            {{ "PREMATRICULA.PERIODO_CERRADO" | translate }}
+          </h2>
+          <p class="text-secondary">
+            {{ "PREMATRICULA.PERIODO_NO_DISPONIBLE" | translate }}
+          </p>
+        </div>
+      </mat-card>
+
+      <!-- Opciones de consulta cuando el período está cerrado -->
+      <mat-card class="mb-6">
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.CONSULTAR_SOLICITUD" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{ "PREMATRICULA.CONSULTAR_SOLICITUD_DESC" | translate }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Opción: Ya tengo localizador -->
+            <button
+              (click)="seleccionarModo('localizador')"
+              class="p-6 border-2 border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all group shadow-sm hover:shadow-md flex flex-col items-center text-center h-full">
+              <div
+                class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mb-4 flex-shrink-0">
+                <mat-icon
+                  class="text-purple-600 !w-6 !h-6"
+                  svgIcon="mat:qr_code_2"></mat-icon>
+              </div>
+              <h3 class="font-semibold mb-2">
+                {{ "PREMATRICULA.TENGO_LOCALIZADOR" | translate }}
+              </h3>
+              <p class="text-sm text-secondary flex-grow">
+                {{ "PREMATRICULA.DESC_LOCALIZADOR" | translate }}
+              </p>
+            </button>
+
+            <!-- Opción: Ya soy tutor registrado -->
+            <button
+              (click)="seleccionarModo('identificacion')"
+              class="p-6 border-2 border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all group shadow-sm hover:shadow-md flex flex-col items-center text-center h-full">
+              <div
+                class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4 flex-shrink-0">
+                <mat-icon
+                  class="text-green-600 !w-6 !h-6"
+                  svgIcon="mat:person_search"></mat-icon>
+              </div>
+              <h3 class="font-semibold mb-2">
+                {{ "PREMATRICULA.SOY_TUTOR_EXISTENTE" | translate }}
+              </h3>
+              <p class="text-sm text-secondary flex-grow">
+                {{ "PREMATRICULA.DESC_TUTOR_EXISTENTE" | translate }}
+              </p>
+            </button>
+          </div>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-start px-4 pb-4">
+          <button
+            mat-stroked-button
+            color="primary"
+            (click)="volverASeleccionIdioma()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "PREMATRICULA.CAMBIAR_IDIOMA" | translate }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: INICIO -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'inicio' && periodoAbierto" @fadeInUp>
+      <mat-card class="mb-6">
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.BIENVENIDO" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{ "PREMATRICULA.SELECCIONE_OPCION" | translate }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Opción: Ya tengo localizador -->
+            <button
+              (click)="seleccionarModo('localizador')"
+              class="p-6 border-2 border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all group shadow-sm hover:shadow-md flex flex-col items-center text-center h-full">
+              <div
+                class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mb-4 flex-shrink-0">
+                <mat-icon
+                  class="text-purple-600 !w-6 !h-6"
+                  svgIcon="mat:qr_code_2"></mat-icon>
+              </div>
+              <h3 class="font-semibold mb-2">
+                {{ "PREMATRICULA.TENGO_LOCALIZADOR" | translate }}
+              </h3>
+              <p class="text-sm text-secondary flex-grow">
+                {{ "PREMATRICULA.DESC_LOCALIZADOR" | translate }}
+              </p>
+            </button>
+
+            <!-- Opción: Ya soy tutor registrado -->
+            <button
+              (click)="seleccionarModo('identificacion')"
+              class="p-6 border-2 border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all group shadow-sm hover:shadow-md flex flex-col items-center text-center h-full">
+              <div
+                class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4 flex-shrink-0">
+                <mat-icon
+                  class="text-green-600 !w-6 !h-6"
+                  svgIcon="mat:person_search"></mat-icon>
+              </div>
+              <h3 class="font-semibold mb-2">
+                {{ "PREMATRICULA.SOY_TUTOR_EXISTENTE" | translate }}
+              </h3>
+              <p class="text-sm text-secondary flex-grow">
+                {{ "PREMATRICULA.DESC_TUTOR_EXISTENTE" | translate }}
+              </p>
+            </button>
+
+            <!-- Opción: Nueva prematrícula -->
+            <button
+              (click)="seleccionarModo('nuevo')"
+              class="p-6 border-2 border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all group shadow-sm hover:shadow-md flex flex-col items-center text-center h-full">
+              <div
+                class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-4 flex-shrink-0">
+                <mat-icon
+                  class="text-blue-600 !w-6 !h-6"
+                  svgIcon="mat:person_add"></mat-icon>
+              </div>
+              <h3 class="font-semibold mb-2">
+                {{ "PREMATRICULA.NUEVA_PREMATRICULA" | translate }}
+              </h3>
+              <p class="text-sm text-secondary flex-grow">
+                {{ "PREMATRICULA.DESC_NUEVA" | translate }}
+              </p>
+            </button>
+          </div>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-start px-4 pb-4">
+          <button
+            mat-stroked-button
+            color="primary"
+            (click)="volverASeleccionIdioma()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "PREMATRICULA.CAMBIAR_IDIOMA" | translate }}
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <!-- Información del período -->
+      <mat-card *ngIf="fechaIniPrematricula && fechaFinPrematricula">
+        <mat-card-content class="py-4">
+          <div class="flex items-center gap-3 justify-center mb-3">
+            <mat-icon svgIcon="mat:event" class="text-primary"></mat-icon>
+            <span class="font-semibold text-primary">{{
+              "PREMATRICULA.PERIODO_PREMATRICULA" | translate
+            }}</span>
+          </div>
+          <p class="text-sm text-secondary text-center mb-4 max-w-lg mx-auto">
+            {{ "PREMATRICULA.INFO_PERIODO" | translate }}
+          </p>
+          <div class="flex flex-wrap gap-6 justify-center text-center">
+            <div class="border border-foreground/10 rounded-lg px-4 py-2">
+              <span
+                class="text-xs text-secondary block uppercase tracking-wide"
+                >{{ "PREMATRICULA.FECHA_INICIO" | translate }}</span
+              >
+              <span class="font-semibold text-lg">{{
+                fechaIniPrematricula | dateFormatter: "tostring"
+              }}</span>
+            </div>
+            <div class="border border-foreground/10 rounded-lg px-4 py-2">
+              <span
+                class="text-xs text-secondary block uppercase tracking-wide"
+                >{{ "PREMATRICULA.FECHA_FIN" | translate }}</span
+              >
+              <span class="font-semibold text-lg">{{
+                fechaFinPrematricula | dateFormatter: "tostring"
+              }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: BÚSQUEDA POR LOCALIZADOR -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'busqueda_localizador'" @fadeInUp>
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.INTRODUCIR_LOCALIZADOR" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{ "PREMATRICULA.DESC_BUSCAR_LOCALIZADOR" | translate }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-4 px-4">
+          <form
+            [formGroup]="localizadorForm"
+            (ngSubmit)="buscarPorLocalizador()">
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{
+                "PREMATRICULA.LOCALIZADOR" | translate
+              }}</mat-label>
+              <input
+                matInput
+                formControlName="localizador"
+                placeholder="XXXXXXXX"
+                class="uppercase"
+                maxlength="20" />
+              <mat-icon
+                matSuffix
+                svgIcon="mat:qr_code"
+                class="text-primary"></mat-icon>
+              <mat-error
+                *ngIf="
+                  localizadorForm.get('localizador')?.hasError('required')
+                ">
+                {{ "CAMPO_REQUERIDO" | translate }}
+              </mat-error>
+              <mat-error
+                *ngIf="
+                  localizadorForm.get('localizador')?.hasError('minlength')
+                ">
+                {{ "MINIMO_CARACTERES" | translate: { min: 6 } }}
+              </mat-error>
+            </mat-form-field>
+          </form>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-between px-4 pb-4">
+          <button mat-stroked-button color="primary" (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="buscarPorLocalizador()"
+            [disabled]="localizadorForm.invalid">
+            {{ "BUSCAR" | translate }}
+            <mat-icon svgIcon="mat:search" class="ltr:ml-2 rtl:mr-2"></mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: IDENTIFICACIÓN DE TUTOR -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'identificacion_tutor'" @fadeInUp>
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.IDENTIFICAR_TUTOR" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{ "PREMATRICULA.DESC_IDENTIFICAR" | translate }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-4 px-4">
+          <div
+            class="border border-foreground/20 rounded-lg p-4 mb-6 flex items-start gap-3">
+            <mat-icon
+              class="text-info flex-shrink-0"
+              svgIcon="mat:info"></mat-icon>
+            <p class="text-sm m-0">
+              {{ "PREMATRICULA.INFO_IDENTIFICACION" | translate }}
+            </p>
+          </div>
+
+          <form [formGroup]="identificacionForm" class="grid grid-cols-1 gap-4">
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "NUM_DOC" | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="dni"
+                placeholder="12345678A"
+                class="uppercase"
+                maxlength="9" />
+              <mat-icon
+                matPrefix
+                svgIcon="mat:badge"
+                class="me-2 text-primary"></mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "TEL_1" | translate }}</mat-label>
+              <input matInput formControlName="telefono" />
+              <mat-icon
+                matPrefix
+                svgIcon="mat:phone"
+                class="me-2 text-primary"></mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "EMAIL" | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="email"
+                type="email"
+                placeholder="correo@ejemplo.com" />
+              <mat-icon
+                matPrefix
+                svgIcon="mat:email"
+                class="ltr:mr-2 rtl:ml-2 text-primary"></mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "FECHA_NACIMIENTO" | translate }}</mat-label>
+              <input
+                matInput
+                [matDatepicker]="pickerIdentificacion"
+                formControlName="fecha_nacimiento" />
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="pickerIdentificacion"></mat-datepicker-toggle>
+              <mat-datepicker #pickerIdentificacion></mat-datepicker>
+            </mat-form-field>
+          </form>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-between px-4 pb-4">
+          <button mat-stroked-button color="primary" (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <button mat-flat-button color="primary" (click)="identificarTutor()">
+            {{ "BUSCAR" | translate }}
+            <mat-icon svgIcon="mat:search" class="ltr:ml-2 rtl:mr-2"></mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: ESTADO DE LA SOLICITUD -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'estado_solicitud'" @fadeInUp>
+      <mat-card class="text-center">
+        <mat-card-content class="py-10 px-6">
+          <!-- Icono de estado -->
+          <div
+            class="w-24 h-24 rounded-full mx-auto mb-6 flex items-center justify-center"
+            [ngClass]="{
+              'bg-amber-100': getEstadoSolicitud() === 'pendiente',
+              'bg-green-100': getEstadoSolicitud() === 'resuelta'
+            }">
+            <mat-icon
+              class="!w-12 !h-12"
+              [ngClass]="{
+                'text-amber-500': getEstadoSolicitud() === 'pendiente',
+                'text-green-500': getEstadoSolicitud() === 'resuelta'
+              }"
+              [svgIcon]="getIconoEstado()"></mat-icon>
+          </div>
+
+          <!-- Título del estado -->
+          <h2
+            class="text-2xl font-bold mb-3"
+            [ngClass]="{
+              'text-amber-700': getEstadoSolicitud() === 'pendiente',
+              'text-green-700': getEstadoSolicitud() === 'resuelta'
+            }">
+            {{ getTituloEstado() | translate }}
+          </h2>
+
+          <!-- Descripción del estado -->
+          <p class="text-secondary mb-6 max-w-lg mx-auto">
+            {{ getDescripcionEstado() | translate }}
+          </p>
+
+          <!-- Información del localizador -->
+          <div
+            class="bg-gray-50 border border-gray-200 rounded-xl p-5 max-w-md mx-auto mb-6">
+            <div class="flex items-center justify-center gap-3 mb-3">
+              <mat-icon
+                svgIcon="mat:confirmation_number"
+                class="text-primary"></mat-icon>
+              <span class="text-sm text-secondary uppercase tracking-wide">{{
+                "PREMATRICULA.LOCALIZADOR" | translate
+              }}</span>
+            </div>
+            <p class="text-2xl font-mono font-bold text-primary m-0">
+              {{ localizadorExistente }}
+            </p>
+            <p
+              class="text-sm text-secondary mt-3"
+              *ngIf="prematriculaExistenteInfo?.fecha_solicitud">
+              {{ "PREMATRICULA.FECHA_SOLICITUD" | translate }}:
+              {{ prematriculaExistenteInfo?.fecha_solicitud }}
+            </p>
+          </div>
+
+          <!-- Card resumen del tutor -->
+          <div
+            class="border border-foreground/10 rounded-xl p-5 max-w-lg mx-auto mb-6 text-start">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                <mat-icon
+                  svgIcon="mat:person"
+                  class="text-purple-600 !w-7 !h-7"></mat-icon>
+              </div>
+              <div class="flex-1 min-w-0">
+                <span class="text-xs text-secondary uppercase tracking-wide">{{
+                  "TUTOR" | translate
+                }}</span>
+                <h4 class="font-semibold text-lg m-0 truncate">
+                  {{ tutorForm.get("nombre")?.value }}
+                  {{ tutorForm.get("apellido1")?.value }}
+                  {{ tutorForm.get("apellido2")?.value }}
+                </h4>
+                <span class="text-sm text-secondary">{{
+                  tutorForm.get("dni")?.value
+                }}</span>
+              </div>
+              <span
+                class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-700">
+                {{ "PREMATRICULA.VERIFICADO" | translate }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Resumen de alumnos con expansion panel -->
+          <div
+            *ngIf="alumnosPrematricula.length > 0"
+            class="max-w-lg mx-auto mb-6 text-start">
+            <div class="flex items-center gap-2 mb-4">
+              <mat-icon svgIcon="mat:school" class="text-primary"></mat-icon>
+              <span class="font-semibold">{{
+                (getEstadoSolicitud() === "resuelta"
+                  ? "PREMATRICULA.RESULTADO_ALUMNOS"
+                  : "PREMATRICULA.ALUMNOS_A_PREMATRICULAR"
+                ) | translate
+              }}</span>
+              <span
+                class="text-xs font-semibold px-2 py-1 rounded-full bg-primary/10 text-primary">
+                {{ alumnosPrematricula.length }}
+              </span>
+            </div>
+            <mat-accordion class="space-y-3" multi>
+              <mat-expansion-panel
+                *ngFor="let alumno of alumnosPrematricula; let i = index"
+                class="!rounded-xl overflow-hidden !shadow-sm"
+                [expanded]="true">
+                <mat-expansion-panel-header class="bg-gray-50">
+                  <mat-panel-title class="flex items-center gap-3">
+                    <div
+                      class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                      [ngClass]="{
+                        'bg-green-100':
+                          alumno.estadoAlumno === 'ASIGNADO' ||
+                          alumno.estadoAlumno === 'MATRICULADO',
+                        'bg-amber-100': alumno.estadoAlumno === 'PENDIENTE',
+                        'bg-red-100': alumno.estadoAlumno === 'LISTA_ESPERA',
+                        'bg-primary/10': !alumno.estadoAlumno
+                      }">
+                      <mat-icon
+                        [svgIcon]="
+                          alumno.estadoAlumno === 'ASIGNADO' ||
+                          alumno.estadoAlumno === 'MATRICULADO'
+                            ? 'mat:check_circle'
+                            : alumno.estadoAlumno === 'LISTA_ESPERA'
+                              ? 'mat:hourglass_empty'
+                              : 'mat:person'
+                        "
+                        class="!w-5 !h-5"
+                        [ngClass]="{
+                          'text-green-600':
+                            alumno.estadoAlumno === 'ASIGNADO' ||
+                            alumno.estadoAlumno === 'MATRICULADO',
+                          'text-amber-600': alumno.estadoAlumno === 'PENDIENTE',
+                          'text-red-600':
+                            alumno.estadoAlumno === 'LISTA_ESPERA',
+                          'text-primary': !alumno.estadoAlumno
+                        }"></mat-icon>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <span class="font-semibold text-gray-800">
+                        {{ alumno.datos.get("nombre")?.value }}
+                        {{ alumno.datos.get("apellido1")?.value }}
+                      </span>
+                      <span
+                        *ngIf="alumno.codigoNivel"
+                        class="text-sm text-secondary block">
+                        {{ alumno.codigoNivel }}
+                      </span>
+                    </div>
+                    <!-- Badge de estado del alumno (solo si solicitud resuelta) -->
+                    <span
+                      *ngIf="
+                        getEstadoSolicitud() === 'resuelta' &&
+                        alumno.estadoAlumno
+                      "
+                      class="text-xs font-semibold px-2 py-1 rounded-full flex-shrink-0"
+                      [ngClass]="{
+                        'bg-green-100 text-green-700':
+                          alumno.estadoAlumno === 'ASIGNADO',
+                        'bg-blue-100 text-blue-700':
+                          alumno.estadoAlumno === 'MATRICULADO',
+                        'bg-amber-100 text-amber-700':
+                          alumno.estadoAlumno === 'PENDIENTE',
+                        'bg-red-100 text-red-700':
+                          alumno.estadoAlumno === 'LISTA_ESPERA'
+                      }">
+                      {{
+                        "PREMATRICULA.ESTADO_ALUMNO_" + alumno.estadoAlumno
+                          | translate
+                      }}
+                    </span>
+                    <!-- Badge de preferencias (solo si solicitud pendiente) -->
+                    <span
+                      *ngIf="
+                        getEstadoSolicitud() !== 'resuelta' &&
+                        alumno.preferencias.length > 0
+                      "
+                      class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-700 flex-shrink-0">
+                      {{ alumno.preferencias.length }}
+                      {{ "PREMATRICULA.PREFERENCIAS" | translate }}
+                    </span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <div class="p-4 space-y-3">
+                  <!-- Clase asignada (solo si solicitud resuelta y tiene asignación) -->
+                  <div
+                    *ngIf="
+                      getEstadoSolicitud() === 'resuelta' &&
+                      alumno.codigoClaseAsignada
+                    "
+                    class="flex items-center gap-3 p-4 bg-green-50 rounded-lg border-2 border-green-300">
+                    <div
+                      class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                      <mat-icon
+                        svgIcon="mat:check_circle"
+                        class="text-green-600 !w-5 !h-5"></mat-icon>
+                    </div>
+                    <div class="flex-1">
+                      <span
+                        class="text-xs text-green-600 uppercase tracking-wide font-medium">
+                        {{ "PREMATRICULA.CLASE_ASIGNADA" | translate }}
+                      </span>
+                      <p class="font-bold text-green-800 text-lg m-0">
+                        {{ alumno.codigoClaseAsignada }}
+                        <span
+                          *ngIf="alumno.horarioAsignado"
+                          class="font-normal text-base">
+                          · {{ alumno.horarioAsignado }}
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                  <!-- Mensaje de lista de espera -->
+                  <div
+                    *ngIf="
+                      getEstadoSolicitud() === 'resuelta' &&
+                      alumno.estadoAlumno === 'LISTA_ESPERA'
+                    "
+                    class="flex items-center gap-3 p-4 bg-red-50 rounded-lg border-2 border-red-300">
+                    <div
+                      class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                      <mat-icon
+                        svgIcon="mat:hourglass_empty"
+                        class="text-red-600 !w-5 !h-5"></mat-icon>
+                    </div>
+                    <div class="flex-1">
+                      <span class="font-semibold text-red-800">
+                        {{ "PREMATRICULA.EN_LISTA_ESPERA" | translate }}
+                      </span>
+                      <p class="text-sm text-red-600 m-0">
+                        {{ "PREMATRICULA.EN_LISTA_ESPERA_DESC" | translate }}
+                      </p>
+                    </div>
+                  </div>
+                  <!-- Preferencias seleccionadas -->
+                  <div *ngIf="alumno.preferencias.length > 0" class="mt-4">
+                    <span
+                      class="text-xs text-secondary uppercase tracking-wide font-medium mb-2 block">
+                      {{
+                        "PREMATRICULA.PREFERENCIAS_SELECCIONADAS" | translate
+                      }}
+                    </span>
+                    <div
+                      *ngFor="let pref of alumno.preferencias; let j = index"
+                      class="flex items-center gap-3 p-3 rounded-lg border mb-2"
+                      [ngClass]="{
+                        'bg-green-50 border-green-300':
+                          getEstadoSolicitud() === 'resuelta' &&
+                          alumno.horarioAsignado &&
+                          pref.horario_descripcion &&
+                          alumno.horarioAsignado === pref.horario_descripcion,
+                        'bg-gray-50 border-gray-200': !(
+                          getEstadoSolicitud() === 'resuelta' &&
+                          alumno.horarioAsignado &&
+                          pref.horario_descripcion &&
+                          alumno.horarioAsignado === pref.horario_descripcion
+                        )
+                      }">
+                      <span
+                        class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0"
+                        [ngClass]="{
+                          'bg-green-200 text-green-700':
+                            getEstadoSolicitud() === 'resuelta' &&
+                            alumno.horarioAsignado &&
+                            pref.horario_descripcion &&
+                            alumno.horarioAsignado === pref.horario_descripcion,
+                          'bg-primary/10 text-primary': !(
+                            getEstadoSolicitud() === 'resuelta' &&
+                            alumno.horarioAsignado &&
+                            pref.horario_descripcion &&
+                            alumno.horarioAsignado === pref.horario_descripcion
+                          )
+                        }">
+                        <mat-icon
+                          *ngIf="
+                            getEstadoSolicitud() === 'resuelta' &&
+                            alumno.horarioAsignado &&
+                            pref.horario_descripcion &&
+                            alumno.horarioAsignado === pref.horario_descripcion
+                          "
+                          svgIcon="mat:check"
+                          class="!w-5 !h-5"></mat-icon>
+                        <span
+                          *ngIf="
+                            !(
+                              getEstadoSolicitud() === 'resuelta' &&
+                              alumno.horarioAsignado &&
+                              pref.horario_descripcion &&
+                              alumno.horarioAsignado ===
+                                pref.horario_descripcion
+                            )
+                          ">
+                          {{ pref.orden_preferencia }}
+                        </span>
+                      </span>
+                      <div class="flex-1 min-w-0">
+                        <span
+                          class="font-medium block"
+                          [ngClass]="{
+                            'text-green-800':
+                              getEstadoSolicitud() === 'resuelta' &&
+                              alumno.horarioAsignado &&
+                              pref.horario_descripcion &&
+                              alumno.horarioAsignado ===
+                                pref.horario_descripcion,
+                            'text-gray-800': !(
+                              getEstadoSolicitud() === 'resuelta' &&
+                              alumno.horarioAsignado &&
+                              pref.horario_descripcion &&
+                              alumno.horarioAsignado ===
+                                pref.horario_descripcion
+                            )
+                          }"
+                          >{{ pref.clase_nombre }}</span
+                        >
+                        <span
+                          class="text-sm"
+                          [ngClass]="{
+                            'text-green-600':
+                              getEstadoSolicitud() === 'resuelta' &&
+                              alumno.horarioAsignado &&
+                              pref.horario_descripcion &&
+                              alumno.horarioAsignado ===
+                                pref.horario_descripcion,
+                            'text-gray-500': !(
+                              getEstadoSolicitud() === 'resuelta' &&
+                              alumno.horarioAsignado &&
+                              pref.horario_descripcion &&
+                              alumno.horarioAsignado ===
+                                pref.horario_descripcion
+                            )
+                          }"
+                          *ngIf="pref.horario_descripcion"
+                          >{{ pref.horario_descripcion }}</span
+                        >
+                      </div>
+                      <!-- Badge de horario asignado -->
+                      <span
+                        *ngIf="
+                          getEstadoSolicitud() === 'resuelta' &&
+                          alumno.horarioAsignado &&
+                          pref.horario_descripcion &&
+                          alumno.horarioAsignado === pref.horario_descripcion
+                        "
+                        class="text-xs font-semibold px-2 py-1 rounded-full bg-green-200 text-green-700 flex-shrink-0">
+                        {{ "PREMATRICULA.HORARIO_ASIGNADO" | translate }}
+                      </span>
+                      <span
+                        *ngIf="
+                          !(
+                            getEstadoSolicitud() === 'resuelta' &&
+                            alumno.horarioAsignado &&
+                            pref.horario_descripcion &&
+                            alumno.horarioAsignado === pref.horario_descripcion
+                          )
+                        "
+                        class="text-xs font-semibold px-2 py-1 rounded-full flex-shrink-0"
+                        [class.bg-blue-100]="pref.modalidad === 'ENTRE_SEMANA'"
+                        [class.text-blue-700]="
+                          pref.modalidad === 'ENTRE_SEMANA'
+                        "
+                        [class.bg-purple-100]="pref.modalidad === 'FIN_SEMANA'"
+                        [class.text-purple-700]="
+                          pref.modalidad === 'FIN_SEMANA'
+                        ">
+                        {{
+                          pref.modalidad === "ENTRE_SEMANA"
+                            ? ("ENTRE_SEMANA" | translate)
+                            : ("FIN_SEMANA" | translate)
+                        }}
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    *ngIf="alumno.preferencias.length === 0"
+                    class="text-center text-gray-500 py-4">
+                    {{ "PREMATRICULA.SIN_PREFERENCIAS" | translate }}
+                  </div>
+                </div>
+              </mat-expansion-panel>
+            </mat-accordion>
+          </div>
+
+          <!-- Observaciones del centro (si existen) -->
+          <div
+            *ngIf="prematriculaExistenteInfo?.observaciones_centro"
+            class="border border-blue-200 bg-blue-50 rounded-xl p-5 max-w-lg mx-auto mb-6">
+            <div class="flex items-start gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                <mat-icon
+                  svgIcon="mat:info"
+                  class="text-blue-600 !w-5 !h-5"></mat-icon>
+              </div>
+              <div class="flex-1">
+                <h4 class="font-semibold text-blue-800 mb-2 m-0">
+                  {{ "PREMATRICULA.MENSAJE_CENTRO" | translate }}
+                </h4>
+                <p class="text-sm text-blue-700 m-0 whitespace-pre-wrap">
+                  {{ prematriculaExistenteInfo.observaciones_centro }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sección de revocar solicitud (solo si pendiente) -->
+          <div
+            *ngIf="getEstadoSolicitud() === 'pendiente'"
+            class="border border-red-200 bg-red-50 rounded-xl p-5 max-w-lg mx-auto mb-6 text-center">
+            <button
+              mat-flat-button
+              class="!bg-red-600 !text-white hover:!bg-red-700"
+              (click)="revocarSolicitud()">
+              <mat-icon
+                svgIcon="mat:delete_forever"
+                class="ltr:mr-2 rtl:ml-2"></mat-icon>
+              {{ "PREMATRICULA.REVOCAR_SOLICITUD" | translate }}
+            </button>
+            <p class="text-sm text-red-700 mt-3 m-0">
+              {{ "PREMATRICULA.REVOCAR_SOLICITUD_DESC" | translate }}
+            </p>
+          </div>
+
+          <!-- Mensaje informativo para solicitudes resueltas -->
+          <div
+            *ngIf="getEstadoSolicitud() === 'resuelta'"
+            class="border border-green-200 bg-green-50 rounded-xl p-5 max-w-lg mx-auto mb-6 text-center">
+            <mat-icon
+              svgIcon="mat:info"
+              class="text-green-600 !w-8 !h-8 mb-2"></mat-icon>
+            <p class="text-sm text-green-700 m-0">
+              {{ "PREMATRICULA.SOLICITUD_RESUELTA_INFO" | translate }}
+            </p>
+          </div>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-center px-6 pb-6">
+          <!-- Solo botón volver si está resuelta -->
+          <button
+            *ngIf="getEstadoSolicitud() === 'resuelta'"
+            mat-flat-button
+            color="primary"
+            (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <!-- Botones de navegación si está pendiente -->
+          <ng-container *ngIf="getEstadoSolicitud() === 'pendiente'">
+            <button mat-stroked-button color="primary" (click)="volver()">
+              <mat-icon
+                svgIcon="mat:arrow_back"
+                class="ltr:mr-2 rtl:ml-2"></mat-icon>
+              {{ "VOLVER" | translate }}
+            </button>
+            <button
+              mat-flat-button
+              color="primary"
+              (click)="continuarDesdeEstadoSolicitud()">
+              {{ "PREMATRICULA.CONTINUAR_MODIFICAR" | translate }}
+              <mat-icon
+                svgIcon="mat:arrow_forward"
+                class="ltr:ml-2 rtl:mr-2"></mat-icon>
+            </button>
+          </ng-container>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: DATOS DEL TUTOR -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'datos_tutor'" @fadeInUp>
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.DATOS_TUTOR" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{
+              tutorEncontrado
+                ? ("PREMATRICULA.TUTOR_IDENTIFICADO" | translate)
+                : ("PREMATRICULA.INTRODUCIR_DATOS" | translate)
+            }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-4 px-4">
+          <!-- Card de solo lectura para tutor existente (ocultar cuando se está editando) -->
+          <div
+            *ngIf="tutorEncontrado && tutorExistente && !editandoTutorExistente"
+            class="mb-6">
+            <div
+              class="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-2xl p-6 flex flex-col md:flex-row items-center gap-6 shadow-sm">
+              <!-- Avatar/Foto con hover zoom -->
+              <div class="relative group flex-shrink-0">
+                <img
+                  [src]="getImageUrl(tutorExistente.foto)"
+                  (error)="setImageOnError($event)"
+                  class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg transition-transform duration-300 group-hover:scale-110 cursor-pointer"
+                  alt="Foto del tutor" />
+              </div>
+              <!-- Datos identificativos -->
+              <div class="flex-1 text-center md:text-start">
+                <h3 class="text-xl font-bold m-0 text-gray-800">
+                  {{ tutorExistente.nombre }} {{ tutorExistente.apellido1 }}
+                  {{ tutorExistente.apellido2 }}
+                </h3>
+                <p class="text-sm text-gray-600 mt-1">
+                  {{ tutorExistente.dni }}
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
+                  <div class="flex items-center gap-2">
+                    <mat-icon
+                      class="text-primary !w-5 !h-5"
+                      svgIcon="mat:email"></mat-icon>
+                    <span class="text-gray-600 text-sm">{{
+                      tutorExistente.email
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <mat-icon
+                      class="text-primary !w-5 !h-5"
+                      svgIcon="mat:phone"></mat-icon>
+                    <span class="text-gray-600 text-sm">{{
+                      formatPhone(tutorExistente.tel)
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Badge verificado grande -->
+              <div
+                class="flex flex-col items-center gap-2 bg-green-100 rounded-xl px-4 py-3">
+                <mat-icon
+                  class="text-green-600 !w-10 !h-10"
+                  svgIcon="mat:verified"></mat-icon>
+                <span
+                  class="text-sm font-semibold text-green-700 uppercase tracking-wide"
+                  >{{ "PREMATRICULA.VERIFICADO" | translate }}</span
+                >
+              </div>
+            </div>
+            <p
+              class="text-sm text-gray-600 mt-4 text-center bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <mat-icon
+                svgIcon="mat:info"
+                class="!w-4 !h-4 text-blue-500 align-middle mr-1"></mat-icon>
+              {{ "PREMATRICULA.TUTOR_LOCALIZADO_INFO" | translate }}
+            </p>
+          </div>
+
+          <!-- Alumnos encontrados del tutor (ocultar cuando se está editando) -->
+          <div *ngIf="tutorEncontrado && !editandoTutorExistente" class="mt-6">
+            <h4 class="text-lg font-semibold mb-4 flex items-center gap-2">
+              <mat-icon svgIcon="mat:school" class="text-primary"></mat-icon>
+              {{ "PREMATRICULA.ALUMNOS_EXISTENTES" | translate }}
+            </h4>
+
+            <!-- Si tiene alumnos registrados -->
+            <div
+              *ngIf="alumnosExistentes.length > 0"
+              class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                *ngFor="let alumno of alumnosExistentes"
+                class="bg-white border-2 rounded-xl p-4 hover:shadow-md transition-all"
+                [class.border-gray-200]="!alumno.nivel_maximo_superado"
+                [class.hover:border-primary]="!alumno.nivel_maximo_superado"
+                [class.border-amber-300]="alumno.nivel_maximo_superado"
+                [class.bg-amber-50]="alumno.nivel_maximo_superado">
+                <div class="flex items-start gap-4">
+                  <!-- Foto con hover zoom -->
+                  <div class="relative group flex-shrink-0">
+                    <img
+                      [src]="getImageUrl(alumno.foto)"
+                      (error)="setImageOnError($event)"
+                      class="w-14 h-14 rounded-full object-cover border-2 border-gray-200 transition-transform duration-300 group-hover:scale-110 cursor-pointer"
+                      alt="Foto del alumno" />
+                  </div>
+                  <!-- Datos del alumno -->
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <p class="font-semibold m-0 text-gray-800">
+                          {{ alumno.nombre }} {{ alumno.apellido1 }}
+                          {{ alumno.apellido2 }}
+                        </p>
+                        <p class="text-sm text-gray-500 m-0">
+                          {{ alumno.dni }}
+                        </p>
+                        <p
+                          class="text-sm text-gray-500 m-0 mt-1 flex items-center gap-1">
+                          <mat-icon
+                            svgIcon="mat:cake"
+                            class="!w-4 !h-4 text-secondary"></mat-icon>
+                          {{
+                            alumno.fecha_nacimiento | dateFormatter: "tostring"
+                          }}
+                        </p>
+                      </div>
+                      <!-- Badge verificado (solo si NO ha superado nivel máximo) -->
+                      <div
+                        *ngIf="!alumno.nivel_maximo_superado"
+                        class="flex flex-col items-center gap-1 bg-green-100 rounded-lg px-2 py-1">
+                        <mat-icon
+                          class="text-green-600 !w-6 !h-6"
+                          svgIcon="mat:verified"></mat-icon>
+                        <span
+                          class="text-xs font-semibold text-green-700 uppercase"
+                          >{{ "PREMATRICULA.VERIFICADO" | translate }}</span
+                        >
+                      </div>
+                      <!-- Badge nivel máximo superado -->
+                      <div
+                        *ngIf="alumno.nivel_maximo_superado"
+                        class="flex flex-col items-center gap-1 bg-amber-100 rounded-lg px-2 py-1">
+                        <mat-icon
+                          class="text-amber-600 !w-6 !h-6"
+                          svgIcon="mat:school"></mat-icon>
+                        <span
+                          class="text-xs font-semibold text-amber-700 uppercase"
+                          >{{ alumno.ultimo_nivel_cursado }}</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Mensaje de advertencia para nivel máximo superado -->
+                <div
+                  *ngIf="alumno.nivel_maximo_superado"
+                  class="mt-3 pt-3 border-t border-amber-200">
+                  <div class="flex items-start gap-2">
+                    <mat-icon
+                      svgIcon="mat:info"
+                      class="text-amber-600 !w-5 !h-5 flex-shrink-0 mt-0.5"></mat-icon>
+                    <p class="text-sm text-amber-700 m-0">
+                      {{
+                        "PREMATRICULA.NIVEL_MAXIMO_SUPERADO_DESC"
+                          | translate: { nivel: alumno.ultimo_nivel_cursado }
+                      }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Si no tiene alumnos registrados -->
+            <div
+              *ngIf="alumnosExistentes.length === 0"
+              class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center">
+              <mat-icon
+                svgIcon="mat:info"
+                class="text-amber-500 mb-2"></mat-icon>
+              <p class="text-amber-700 m-0">
+                {{ "PREMATRICULA.SIN_ALUMNOS_REGISTRADOS" | translate }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Formulario editable (tutor nuevo o editando existente) -->
+          <form
+            *ngIf="!tutorEncontrado || editandoTutorExistente"
+            [formGroup]="tutorForm"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- DNI -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "NUM_DOC" | translate }} *</mat-label>
+              <input
+                matInput
+                formControlName="dni"
+                placeholder="12345678A"
+                class="uppercase"
+                maxlength="9" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("dni"), "dni")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Nombre -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "NOMBRE" | translate }} *</mat-label>
+              <input matInput formControlName="nombre" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("nombre"), "nombre")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Apellido 1 -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "PRIMER_APELLIDO" | translate }} *</mat-label>
+              <input matInput formControlName="apellido1" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("apellido1"), "apellido1")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Apellido 2 -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "SEGUNDO_APELLIDO" | translate }}</mat-label>
+              <input matInput formControlName="apellido2" />
+            </mat-form-field>
+
+            <!-- Fecha Nacimiento -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "FECHA_NACIMIENTO" | translate }} *</mat-label>
+              <input
+                matInput
+                [matDatepicker]="pickerTutor"
+                formControlName="fecha_nacimiento" />
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="pickerTutor"></mat-datepicker-toggle>
+              <mat-datepicker #pickerTutor></mat-datepicker>
+              <mat-error>{{
+                getErrorMessage(
+                  tutorForm.get("fecha_nacimiento"),
+                  "fecha_nacimiento"
+                )
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Sexo -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "PREMATRICULA.SEXO" | translate }} *</mat-label>
+              <mat-select formControlName="sexo">
+                <mat-option *ngFor="let s of opcionesSexo" [value]="s.value">
+                  {{ s.label | translate }}
+                </mat-option>
+              </mat-select>
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("sexo"), "sexo")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Dirección -->
+            <mat-form-field appearance="outline" class="md:col-span-2">
+              <mat-label>{{ "DIRECCION" | translate }} *</mat-label>
+              <input matInput formControlName="direccion" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("direccion"), "direccion")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Población -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "POBLACION" | translate }} *</mat-label>
+              <input matInput formControlName="poblacion" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("poblacion"), "poblacion")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Código Postal -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "CODIGO_POSTAL" | translate }} *</mat-label>
+              <input
+                matInput
+                formControlName="cod_post"
+                placeholder="12345"
+                maxlength="5" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("cod_post"), "cod_post")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Provincia -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "PROVINCIA" | translate }} *</mat-label>
+              <input matInput formControlName="provincia" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("provincia"), "provincia")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Email -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "EMAIL" | translate }} *</mat-label>
+              <input matInput formControlName="email" type="email" />
+              <mat-error>{{
+                getErrorMessage(tutorForm.get("email"), "email")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Teléfono 1 -->
+            <app-phone-input
+              [label]="'TEL_1' | translate"
+              formControlName="tel">
+            </app-phone-input>
+
+            <!-- Teléfono 2 -->
+            <app-phone-input
+              [label]="'TEL_2' | translate"
+              formControlName="tel2">
+            </app-phone-input>
+          </form>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-between px-4 pb-4">
+          <button mat-stroked-button color="primary" (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="continuarDesdeTutor()">
+            {{ "CONTINUAR" | translate }}
+            <mat-icon
+              svgIcon="mat:arrow_forward"
+              class="ltr:ml-2 rtl:mr-2"></mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: LISTA DE ALUMNOS Y PREFERENCIAS -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'lista_alumnos'" @fadeInUp>
+      <mat-card class="mb-6">
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.SELECCIONAR_PREFERENCIAS_ALUMNO" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{ "PREMATRICULA.DESC_LISTA_ALUMNOS" | translate }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-4 px-4">
+          <!-- Card información del tutor -->
+          <div class="border border-foreground/10 rounded-xl p-4 mb-6">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0">
+                  <mat-icon
+                    svgIcon="mat:supervisor_account"
+                    class="text-purple-600 !w-7 !h-7"></mat-icon>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <span
+                    class="text-xs text-secondary uppercase tracking-wide"
+                    >{{ "TUTOR" | translate }}</span
+                  >
+                  <h4 class="font-semibold text-lg m-0 truncate">
+                    {{ tutorForm.get("nombre")?.value }}
+                    {{ tutorForm.get("apellido1")?.value }}
+                    {{ tutorForm.get("apellido2")?.value }}
+                  </h4>
+                  <div class="flex flex-wrap items-center gap-3 mt-1">
+                    <span
+                      class="text-sm text-secondary flex items-center gap-1">
+                      <mat-icon
+                        svgIcon="mat:badge"
+                        class="!w-4 !h-4"></mat-icon>
+                      {{ tutorForm.get("dni")?.value }}
+                    </span>
+                    <span
+                      *ngIf="tutorExistente?.es_tutor_existente"
+                      class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700">
+                      {{ "PREMATRICULA.EXISTENTE" | translate }}
+                    </span>
+                    <span
+                      *ngIf="!tutorExistente?.es_tutor_existente"
+                      class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                      {{ "PREMATRICULA.NUEVO" | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <!-- Botón editar tutor (solo si es nuevo) -->
+              <button
+                *ngIf="!tutorExistente?.es_tutor_existente"
+                mat-icon-button
+                color="primary"
+                (click)="editarTutor()"
+                [matTooltip]="'PREMATRICULA.EDITAR_DATOS' | translate">
+                <mat-icon svgIcon="mat:edit"></mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Alumnos existentes del sistema (solo los que NO están en alumnosPrematricula) -->
+          <ng-container
+            *ngIf="getAlumnosExistentesSinPreferencias().length > 0">
+            <div class="space-y-4 mb-6">
+              <h4
+                class="font-semibold mb-4 flex items-center gap-2 text-secondary">
+                <mat-icon
+                  svgIcon="mat:people"
+                  class="text-green-500"></mat-icon>
+                {{ "PREMATRICULA.ALUMNOS_REGISTRADOS" | translate }}
+              </h4>
+              <mat-expansion-panel
+                *ngFor="
+                  let alumno of getAlumnosExistentesSinPreferencias();
+                  let i = index
+                "
+                class="border-2 rounded-xl overflow-hidden shadow-sm"
+                [class.border-green-200]="!alumno.nivel_maximo_superado"
+                [class.border-amber-300]="alumno.nivel_maximo_superado"
+                [expanded]="i === 0">
+                <mat-expansion-panel-header
+                  class="bg-gradient-to-r from-gray-50 to-white"
+                  [class.!bg-amber-50]="alumno.nivel_maximo_superado">
+                  <mat-panel-title class="flex items-center gap-3">
+                    <div
+                      class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                      [class.bg-green-100]="!alumno.nivel_maximo_superado"
+                      [class.bg-amber-100]="alumno.nivel_maximo_superado">
+                      <mat-icon
+                        *ngIf="!alumno.nivel_maximo_superado"
+                        svgIcon="mat:verified"
+                        class="text-green-600 !w-5 !h-5"></mat-icon>
+                      <mat-icon
+                        *ngIf="alumno.nivel_maximo_superado"
+                        svgIcon="mat:school"
+                        class="text-amber-600 !w-5 !h-5"></mat-icon>
+                    </div>
+                    <div>
+                      <span class="font-semibold text-gray-800"
+                        >{{ alumno.nombre }} {{ alumno.apellido1 }}
+                        {{ alumno.apellido2 }}</span
+                      >
+                      <span class="text-sm text-gray-500 ml-2"
+                        >({{ alumno.dni }})</span
+                      >
+                    </div>
+                    <span
+                      *ngIf="!alumno.nivel_maximo_superado"
+                      class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-700 uppercase flex-shrink-0">
+                      {{ "PREMATRICULA.EXISTENTE" | translate }}
+                    </span>
+                    <span
+                      *ngIf="alumno.nivel_maximo_superado"
+                      class="text-xs font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700 uppercase flex-shrink-0">
+                      {{ alumno.ultimo_nivel_cursado }}
+                    </span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+
+                <div class="p-5">
+                  <div
+                    class="flex items-center gap-4 mb-4 text-sm text-gray-600">
+                    <span class="flex items-center gap-1">
+                      <mat-icon
+                        svgIcon="mat:cake"
+                        class="!w-4 !h-4 text-secondary"></mat-icon>
+                      {{ alumno.fecha_nacimiento | dateFormatter: "tostring" }}
+                    </span>
+                  </div>
+                  <!-- Botón seleccionar horarios (solo si NO ha superado nivel máximo) -->
+                  <button
+                    *ngIf="!alumno.nivel_maximo_superado"
+                    mat-flat-button
+                    color="primary"
+                    (click)="agregarAlumnoExistente(alumno)"
+                    class="w-full">
+                    <mat-icon
+                      svgIcon="mat:schedule"
+                      class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                    {{ "PREMATRICULA.SELECCIONAR_HORARIOS" | translate }}
+                  </button>
+                  <!-- Mensaje de advertencia para nivel máximo superado -->
+                  <div
+                    *ngIf="alumno.nivel_maximo_superado"
+                    class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                    <div class="flex items-start gap-3">
+                      <mat-icon
+                        svgIcon="mat:info"
+                        class="text-amber-600 !w-6 !h-6 flex-shrink-0"></mat-icon>
+                      <div>
+                        <p class="font-semibold text-amber-800 m-0 mb-1">
+                          {{ "PREMATRICULA.NIVEL_MAXIMO_SUPERADO" | translate }}
+                        </p>
+                        <p class="text-sm text-amber-700 m-0">
+                          {{
+                            "PREMATRICULA.NIVEL_MAXIMO_SUPERADO_DESC"
+                              | translate
+                                : { nivel: alumno.ultimo_nivel_cursado }
+                          }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-expansion-panel>
+            </div>
+          </ng-container>
+
+          <!-- Alumnos ya agregados con preferencias (de alumnosPrematricula) -->
+          <div *ngIf="alumnosPrematricula.length > 0" class="space-y-4 mb-6">
+            <h4
+              class="font-semibold mb-4 flex items-center gap-2 text-secondary">
+              <mat-icon
+                svgIcon="mat:check_circle"
+                class="text-primary"></mat-icon>
+              {{ "PREMATRICULA.ALUMNOS_A_PREMATRICULAR" | translate }}
+            </h4>
+            <mat-expansion-panel
+              *ngFor="let alumno of alumnosPrematricula; let i = index"
+              class="border-2 rounded-xl overflow-hidden shadow-sm"
+              [class.border-green-200]="alumno.esExistente"
+              [class.border-blue-200]="!alumno.esExistente"
+              [expanded]="i === 0">
+              <mat-expansion-panel-header
+                class="bg-gradient-to-r from-gray-50 to-white">
+                <mat-panel-title class="flex items-center gap-3">
+                  <!-- Icono según tipo -->
+                  <div
+                    class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                    [class.bg-green-100]="alumno.esExistente"
+                    [class.bg-blue-100]="!alumno.esExistente">
+                    <mat-icon
+                      [svgIcon]="
+                        alumno.esExistente ? 'mat:verified' : 'mat:person_add'
+                      "
+                      [class.text-green-600]="alumno.esExistente"
+                      [class.text-blue-600]="!alumno.esExistente"
+                      class="!w-5 !h-5"></mat-icon>
+                  </div>
+                  <div>
+                    <span class="font-semibold text-gray-800">{{
+                      getAlumnoNombreCompleto(alumno)
+                    }}</span>
+                    <span class="text-sm text-gray-500 ml-2"
+                      >({{ alumno.datos.get("dni")?.value }})</span
+                    >
+                  </div>
+                  <!-- Badge existente/nuevo -->
+                  <span
+                    *ngIf="alumno.esExistente"
+                    class="text-xs font-semibold px-2 py-1 rounded-full bg-green-100 text-green-700 uppercase flex-shrink-0">
+                    {{ "PREMATRICULA.EXISTENTE" | translate }}
+                  </span>
+                  <span
+                    *ngIf="!alumno.esExistente"
+                    class="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 text-blue-700 uppercase flex-shrink-0">
+                    {{ "PREMATRICULA.NUEVO" | translate }}
+                  </span>
+                </mat-panel-title>
+                <mat-panel-description class="!mt-0 flex-shrink-0">
+                  <span
+                    *ngIf="alumno.preferencias.length > 0"
+                    class="text-green-600 flex items-center gap-1 bg-green-50 px-2 py-1 rounded-lg text-xs whitespace-nowrap">
+                    <mat-icon
+                      svgIcon="mat:check_circle"
+                      class="!w-4 !h-4"></mat-icon>
+                    <span class="font-medium hidden sm:inline">{{
+                      "PREMATRICULA.PREFERENCIAS_LISTAS" | translate
+                    }}</span>
+                  </span>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+
+              <div class="p-5">
+                <!-- Info del alumno -->
+                <div class="flex items-center gap-4 mb-4 text-sm text-gray-600">
+                  <span class="flex items-center gap-1">
+                    <mat-icon
+                      svgIcon="mat:cake"
+                      class="!w-4 !h-4 text-secondary"></mat-icon>
+                    {{
+                      alumno.datos.get("fecha_nacimiento")?.value
+                        | dateFormatter: "tostring"
+                    }}
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <mat-icon
+                      svgIcon="mat:schedule"
+                      class="!w-4 !h-4 text-primary"></mat-icon>
+                    {{ alumno.preferencias.length }}
+                    {{ "PREMATRICULA.PREFERENCIAS_SELECCIONADAS" | translate }}
+                  </span>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="flex gap-2 flex-wrap">
+                  <!-- Botón editar datos personales (solo para alumnos nuevos) -->
+                  <button
+                    *ngIf="alumno.esNuevo"
+                    mat-stroked-button
+                    color="primary"
+                    (click)="editarDatosAlumno(i)">
+                    <mat-icon
+                      svgIcon="mat:person"
+                      class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                    {{ "PREMATRICULA.EDITAR_DATOS" | translate }}
+                  </button>
+                  <!-- Botón editar preferencias (siempre disponible) -->
+                  <button
+                    mat-stroked-button
+                    color="accent"
+                    (click)="editarPreferenciasAlumno(i)">
+                    <mat-icon
+                      svgIcon="mat:schedule"
+                      class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                    {{ "PREMATRICULA.EDITAR_PREFERENCIAS" | translate }}
+                  </button>
+                  <!-- Botón eliminar -->
+                  <button
+                    mat-stroked-button
+                    color="warn"
+                    (click)="eliminarAlumno(i)">
+                    <mat-icon
+                      svgIcon="mat:delete"
+                      class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                    {{ "ELIMINAR" | translate }}
+                  </button>
+                </div>
+              </div>
+            </mat-expansion-panel>
+          </div>
+
+          <!-- Mensaje si no hay alumnos (ni existentes ni en prematrícula) -->
+          <div
+            *ngIf="
+              alumnosExistentes.length === 0 && alumnosPrematricula.length === 0
+            "
+            class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-center mb-6">
+            <mat-icon svgIcon="mat:info" class="text-amber-500 mb-2"></mat-icon>
+            <p class="text-amber-700 m-0">
+              {{ "PREMATRICULA.SIN_ALUMNOS_REGISTRADOS" | translate }}
+            </p>
+          </div>
+
+          <!-- Botón agregar nuevo alumno -->
+          <div class="mt-6 pt-6 border-t border-foreground/10 text-center">
+            <button
+              mat-stroked-button
+              color="primary"
+              (click)="agregarNuevoAlumno()">
+              <mat-icon
+                svgIcon="mat:person_add"
+                class="ltr:mr-2 rtl:ml-2"></mat-icon>
+              {{ "PREMATRICULA.AGREGAR_NUEVO_ALUMNO" | translate }}
+            </button>
+          </div>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-between px-4 pb-4">
+          <button mat-stroked-button color="primary" (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="irAResumen()"
+            [disabled]="alumnosPrematricula.length === 0">
+            {{ "CONTINUAR" | translate }}
+            <mat-icon
+              svgIcon="mat:arrow_forward"
+              class="ltr:ml-2 rtl:mr-2"></mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: DATOS DEL ALUMNO -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'datos_alumno'" @fadeInUp>
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>
+            {{
+              alumnoActualEsExistente
+                ? ("PREMATRICULA.ALUMNO_EXISTENTE" | translate)
+                : alumnoEditandoIndex >= 0
+                  ? ("PREMATRICULA.EDITAR_ALUMNO" | translate)
+                  : ("PREMATRICULA.NUEVO_ALUMNO" | translate)
+            }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{
+              alumnoActualEsExistente
+                ? ("PREMATRICULA.ALUMNO_IDENTIFICADO" | translate)
+                : ("PREMATRICULA.DESC_DATOS_ALUMNO" | translate)
+            }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-4 px-4">
+          <!-- Card de solo lectura para alumno existente -->
+          <div *ngIf="alumnoActualEsExistente" class="mb-6">
+            <div
+              class="bg-primary/5 border border-primary/20 rounded-lg p-6 flex flex-col md:flex-row items-center gap-6">
+              <!-- Avatar/Foto -->
+              <div
+                class="w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center">
+                <mat-icon
+                  class="text-5xl text-primary"
+                  svgIcon="mat:school"></mat-icon>
+              </div>
+              <!-- Datos identificativos -->
+              <div class="flex-1 text-center md:text-start">
+                <h3 class="text-xl font-bold m-0">
+                  {{ alumnoActualForm.get("nombre")?.value }}
+                  {{ alumnoActualForm.get("apellido1")?.value }}
+                  {{ alumnoActualForm.get("apellido2")?.value }}
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-3">
+                  <div class="flex items-center gap-2">
+                    <mat-icon
+                      class="text-secondary"
+                      svgIcon="mat:badge"></mat-icon>
+                    <span class="text-secondary">{{
+                      alumnoActualForm.get("dni")?.value
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <mat-icon
+                      class="text-secondary"
+                      svgIcon="mat:cake"></mat-icon>
+                    <span class="text-secondary">{{
+                      alumnoActualForm.get("fecha_nacimiento")?.value
+                        | dateFormatter: "tostring"
+                    }}</span>
+                  </div>
+                  <div
+                    class="flex items-center gap-2"
+                    *ngIf="alumnoActualForm.get('email')?.value">
+                    <mat-icon
+                      class="text-secondary"
+                      svgIcon="mat:email"></mat-icon>
+                    <span class="text-secondary">{{
+                      alumnoActualForm.get("email")?.value
+                    }}</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <mat-icon
+                      class="text-secondary"
+                      svgIcon="mat:phone"></mat-icon>
+                    <span class="text-secondary">{{
+                      alumnoActualForm.get("tel")?.value
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+              <!-- Badge verificado -->
+              <div class="flex flex-col items-center gap-1">
+                <mat-icon
+                  class="text-green-500"
+                  svgIcon="mat:verified"></mat-icon>
+                <span class="text-xs text-green-600">{{
+                  "PREMATRICULA.VERIFICADO" | translate
+                }}</span>
+              </div>
+            </div>
+            <p class="text-sm text-secondary mt-3 text-center">
+              {{ "PREMATRICULA.ALUMNO_YA_REGISTRADO_INFO" | translate }}
+            </p>
+          </div>
+
+          <!-- Botón copiar datos del tutor (solo para alumno nuevo) -->
+          <div class="mb-4" *ngIf="!alumnoActualEsExistente">
+            <button mat-stroked-button (click)="copiarDatosTutor()">
+              <mat-icon
+                svgIcon="mat:content_copy"
+                class="ltr:mr-2 rtl:ml-2"></mat-icon>
+              {{ "PREMATRICULA.COPIAR_DIRECCION_TUTOR" | translate }}
+            </button>
+          </div>
+
+          <!-- Formulario editable solo para alumno nuevo -->
+          <form
+            *ngIf="!alumnoActualEsExistente"
+            [formGroup]="alumnoActualForm"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- DNI -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "NUM_DOC" | translate }} *</mat-label>
+              <input
+                matInput
+                formControlName="dni"
+                placeholder="12345678A"
+                class="uppercase"
+                maxlength="9" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("dni"), "dni")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Nombre -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "NOMBRE" | translate }} *</mat-label>
+              <input matInput formControlName="nombre" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("nombre"), "nombre")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Apellido 1 -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "PRIMER_APELLIDO" | translate }} *</mat-label>
+              <input matInput formControlName="apellido1" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("apellido1"), "apellido1")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Apellido 2 -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "SEGUNDO_APELLIDO" | translate }}</mat-label>
+              <input matInput formControlName="apellido2" />
+            </mat-form-field>
+
+            <!-- Fecha Nacimiento -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "FECHA_NACIMIENTO" | translate }} *</mat-label>
+              <input
+                matInput
+                [matDatepicker]="pickerAlumno"
+                formControlName="fecha_nacimiento"
+                (dateChange)="onFechaNacimientoAlumnoChange()" />
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="pickerAlumno"></mat-datepicker-toggle>
+              <mat-datepicker #pickerAlumno></mat-datepicker>
+              <mat-error>{{
+                getErrorMessage(
+                  alumnoActualForm.get("fecha_nacimiento"),
+                  "fecha_nacimiento"
+                )
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Sexo -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "PREMATRICULA.SEXO" | translate }} *</mat-label>
+              <mat-select formControlName="sexo">
+                <mat-option *ngFor="let s of opcionesSexo" [value]="s.value">
+                  {{ s.label | translate }}
+                </mat-option>
+              </mat-select>
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("sexo"), "sexo")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Dirección -->
+            <mat-form-field appearance="outline" class="md:col-span-2">
+              <mat-label>{{ "DIRECCION" | translate }} *</mat-label>
+              <input matInput formControlName="direccion" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("direccion"), "direccion")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Población -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "POBLACION" | translate }} *</mat-label>
+              <input matInput formControlName="poblacion" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("poblacion"), "poblacion")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Código Postal -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "CODIGO_POSTAL" | translate }} *</mat-label>
+              <input
+                matInput
+                formControlName="cod_post"
+                placeholder="12345"
+                maxlength="5" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("cod_post"), "cod_post")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Provincia -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "PROVINCIA" | translate }} *</mat-label>
+              <input matInput formControlName="provincia" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("provincia"), "provincia")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Email -->
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "EMAIL" | translate }}</mat-label>
+              <input matInput formControlName="email" type="email" />
+              <mat-error>{{
+                getErrorMessage(alumnoActualForm.get("email"), "email")
+              }}</mat-error>
+            </mat-form-field>
+
+            <!-- Teléfono 1 -->
+            <app-phone-input
+              [label]="'TEL_1' | translate"
+              formControlName="tel">
+            </app-phone-input>
+
+            <!-- Teléfono 2 -->
+            <app-phone-input
+              [label]="'TEL_2' | translate"
+              formControlName="tel2">
+            </app-phone-input>
+          </form>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-between px-4 pb-4">
+          <button mat-stroked-button color="primary" (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="continuarAPreferencias()">
+            {{ "CONTINUAR" | translate }}
+            <mat-icon
+              svgIcon="mat:arrow_forward"
+              class="ltr:ml-2 rtl:mr-2"></mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: PREFERENCIAS DE HORARIO -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'preferencias_horario'" @fadeInUp>
+      <mat-card>
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.PREFERENCIAS_HORARIO" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{
+              "PREMATRICULA.DESC_PREFERENCIAS"
+                | translate: { total: clasesDisponiblesActual.length }
+            }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-4 px-4">
+          <!-- Card información del alumno -->
+          <div class="border border-foreground/10 rounded-xl p-4 mb-6">
+            <div class="flex items-center gap-4">
+              <div
+                class="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <mat-icon
+                  svgIcon="mat:person"
+                  class="text-primary !w-7 !h-7"></mat-icon>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="font-semibold text-lg m-0 truncate">
+                  {{ alumnoActualForm.get("nombre")?.value }}
+                  {{ alumnoActualForm.get("apellido1")?.value }}
+                  {{ alumnoActualForm.get("apellido2")?.value }}
+                </h4>
+                <div class="flex flex-wrap items-center gap-3 mt-1">
+                  <span class="text-sm text-secondary flex items-center gap-1">
+                    <mat-icon svgIcon="mat:badge" class="!w-4 !h-4"></mat-icon>
+                    {{ alumnoActualForm.get("dni")?.value }}
+                  </span>
+                  <span
+                    *ngIf="clasesDisponiblesActual[0]?.codigo_nivel"
+                    class="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                    {{ clasesDisponiblesActual[0]?.codigo_nivel }}
+                  </span>
+                  <span
+                    *ngIf="alumnoActualEsExistente"
+                    class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700">
+                    {{ "PREMATRICULA.EXISTENTE" | translate }}
+                  </span>
+                  <span
+                    *ngIf="!alumnoActualEsExistente"
+                    class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                    {{ "PREMATRICULA.NUEVO" | translate }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mensaje cuando el alumno ha superado el nivel máximo -->
+          <div
+            *ngIf="alumnoActualNivelMaximoSuperado"
+            class="border-2 border-amber-300 bg-amber-50 rounded-xl p-5 mb-6 text-center">
+            <div
+              class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-100 flex items-center justify-center">
+              <mat-icon
+                svgIcon="mat:school"
+                class="text-amber-600 !w-8 !h-8"></mat-icon>
+            </div>
+            <h4 class="font-semibold text-lg text-amber-800 m-0 mb-2">
+              {{ "PREMATRICULA.NIVEL_MAXIMO_SUPERADO" | translate }}
+            </h4>
+            <p class="text-amber-700 m-0 mb-3">
+              {{
+                "PREMATRICULA.NIVEL_MAXIMO_SUPERADO_DESC"
+                  | translate: { nivel: alumnoActualUltimoNivelCursado }
+              }}
+            </p>
+            <span
+              class="inline-block text-xs font-semibold px-3 py-1 rounded-full bg-amber-200 text-amber-800">
+              {{
+                "PREMATRICULA.ULTIMO_NIVEL_CURSADO"
+                  | translate: { nivel: alumnoActualUltimoNivelCursado }
+              }}
+            </span>
+          </div>
+
+          <!-- Info -->
+          <div
+            *ngIf="!alumnoActualNivelMaximoSuperado"
+            class="border border-foreground/20 rounded-lg p-4 mb-6 flex items-start gap-3">
+            <mat-icon class="text-info" svgIcon="mat:info"></mat-icon>
+            <p class="text-sm m-0">
+              {{ "PREMATRICULA.INFO_PREFERENCIAS" | translate }}
+            </p>
+          </div>
+
+          <!-- Sin clases disponibles (solo si no ha superado nivel máximo) -->
+          <div
+            *ngIf="
+              clasesDisponiblesActual.length === 0 &&
+              !alumnoActualNivelMaximoSuperado
+            "
+            class="text-center py-8 text-secondary">
+            <mat-icon
+              class="text-5xl opacity-50"
+              svgIcon="mat:event_busy"></mat-icon>
+            <p class="mt-2">
+              {{ "PREMATRICULA.SIN_CLASES_DISPONIBLES" | translate }}
+            </p>
+          </div>
+
+          <!-- Lista de clases para seleccionar (solo si no ha superado nivel máximo) -->
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 gap-5"
+            *ngIf="
+              clasesDisponiblesActual.length > 0 &&
+              !alumnoActualNivelMaximoSuperado
+            ">
+            <div
+              *ngFor="let clase of clasesDisponiblesActual"
+              (click)="togglePreferenciaHorario(clase)"
+              [ngClass]="{
+                'border-primary bg-gradient-to-br from-primary/5 to-primary/10 shadow-xl -translate-y-1 scale-[1.01]':
+                  getOrdenPreferencia(clase.id_clase),
+
+                'shadow-md hover:shadow-xl hover:-translate-y-1':
+                  !getOrdenPreferencia(clase.id_clase)
+              }"
+              class="p-5 border-2 rounded-xl cursor-pointer transition-all duration-300 relative bg-white"
+              [class.border-blue-300]="
+                !getOrdenPreferencia(clase.id_clase) &&
+                clase.modalidad === 'ENTRE_SEMANA'
+              "
+              [class.border-purple-300]="
+                !getOrdenPreferencia(clase.id_clase) &&
+                clase.modalidad === 'FIN_SEMANA'
+              "
+              [class.border-primary]="getOrdenPreferencia(clase.id_clase)">
+              <!-- Badge de orden -->
+              <div
+                *ngIf="getOrdenPreferencia(clase.id_clase)"
+                class="absolute -top-4 -right-4 w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center font-bold text-lg shadow-2xl border-2 border-primary">
+                <span class="text-primary font-black">
+                  {{ getOrdenPreferencia(clase.id_clase) }}
+                </span>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <div
+                  class="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0">
+                  <mat-icon
+                    class="text-primary !w-5 !h-5"
+                    svgIcon="mat:schedule"></mat-icon>
+                </div>
+
+                <div class="flex-1">
+                  <h4 class="font-bold text-gray-800 m-0">
+                    {{ clase.codigo_clase }}
+                  </h4>
+
+                  <p class="text-sm text-gray-600 m-0 mt-1">
+                    {{ clase.horario }}
+                  </p>
+
+                  <div class="flex items-center gap-2 mt-3 flex-wrap">
+                    <span
+                      class="text-xs font-semibold px-3 py-1 rounded-full bg-primary/15 text-primary">
+                      {{ clase.codigo_nivel }}
+                    </span>
+
+                    <span
+                      class="text-xs font-semibold px-3 py-1 rounded-full"
+                      [class.bg-blue-100]="clase.modalidad === 'ENTRE_SEMANA'"
+                      [class.text-blue-700]="clase.modalidad === 'ENTRE_SEMANA'"
+                      [class.bg-purple-100]="clase.modalidad === 'FIN_SEMANA'"
+                      [class.text-purple-700]="
+                        clase.modalidad === 'FIN_SEMANA'
+                      ">
+                      {{ clase.modalidad | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Orden de preferencias seleccionadas - Panel mejorado (solo si no ha superado nivel máximo) -->
+          <div
+            *ngIf="
+              preferenciasSeleccionadas.length > 0 &&
+              !alumnoActualNivelMaximoSuperado
+            "
+            class="mt-8">
+            <div
+              class="bg-gradient-to-r from-gray-50 to-slate-50 border-2 border-gray-200 rounded-2xl p-5 shadow-sm">
+              <h4 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <mat-icon
+                  svgIcon="mat:format_list_numbered"
+                  class="text-primary"></mat-icon>
+                {{ "PREMATRICULA.ORDEN_PREFERENCIAS" | translate }}
+              </h4>
+              <p class="text-sm text-gray-600 mb-4">
+                {{ "PREMATRICULA.ORDEN_PREFERENCIAS_DESC" | translate }}
+              </p>
+              <div class="space-y-3">
+                <div
+                  *ngFor="let pref of preferenciasSeleccionadas; let i = index"
+                  class="flex items-center gap-4 p-4 bg-white border-2 border-gray-200 rounded-xl shadow-sm hover:border-primary/30 transition-all">
+                  <span
+                    class="w-10 h-10 bg-gray-100 text-primary rounded-full flex items-center justify-center font-bold text-lg shadow-md flex-shrink-0 border-2 border-primary">
+                    {{ pref.orden_preferencia }}
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-semibold text-gray-800">{{
+                        pref.clase_nombre
+                      }}</span>
+                      <span
+                        class="text-xs font-semibold px-2 py-0.5 rounded-full"
+                        [class.bg-blue-100]="pref.modalidad === 'ENTRE_SEMANA'"
+                        [class.text-blue-700]="
+                          pref.modalidad === 'ENTRE_SEMANA'
+                        "
+                        [class.bg-purple-100]="pref.modalidad === 'FIN_SEMANA'"
+                        [class.text-purple-700]="
+                          pref.modalidad === 'FIN_SEMANA'
+                        "
+                        *ngIf="pref.modalidad">
+                        {{
+                          pref.modalidad === "ENTRE_SEMANA"
+                            ? ("ENTRE_SEMANA" | translate)
+                            : ("FIN_SEMANA" | translate)
+                        }}
+                      </span>
+                    </div>
+                    <span
+                      class="text-sm text-gray-500"
+                      *ngIf="pref.horario_descripcion"
+                      >{{ pref.horario_descripcion }}</span
+                    >
+                  </div>
+                  <div class="flex gap-1 flex-shrink-0">
+                    <button
+                      mat-mini-fab
+                      color="primary"
+                      [disabled]="i === 0"
+                      (click)="
+                        moverPreferencia(i, 'arriba'); $event.stopPropagation()
+                      "
+                      class="!w-9 !h-9">
+                      <mat-icon svgIcon="mat:keyboard_arrow_up"></mat-icon>
+                    </button>
+                    <button
+                      mat-mini-fab
+                      color="primary"
+                      [disabled]="i === preferenciasSeleccionadas.length - 1"
+                      (click)="
+                        moverPreferencia(i, 'abajo'); $event.stopPropagation()
+                      "
+                      class="!w-9 !h-9">
+                      <mat-icon svgIcon="mat:keyboard_arrow_down"></mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-between px-4 pb-4">
+          <button mat-stroked-button color="primary" (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="guardarAlumnoConPreferencias()"
+            [disabled]="
+              preferenciasSeleccionadas.length < clasesDisponiblesActual.length
+            ">
+            {{ "GUARDAR" | translate }}
+            <mat-icon svgIcon="mat:save" class="ltr:ml-2 rtl:mr-2"></mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: RESUMEN -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'resumen'" @fadeInUp>
+      <mat-card class="mb-6">
+        <mat-card-header>
+          <mat-card-title>
+            {{ "PREMATRICULA.RESUMEN_SOLICITUD" | translate }}
+          </mat-card-title>
+          <mat-card-subtitle>
+            {{ "PREMATRICULA.DESC_RESUMEN" | translate }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content class="mt-4 px-4">
+          <!-- Información del curso académico -->
+          <div
+            class="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-xl p-5 mb-6">
+            <div
+              class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
+                  <mat-icon
+                    svgIcon="mat:calendar_today"
+                    class="text-primary"></mat-icon>
+                </div>
+                <div>
+                  <p class="text-sm text-secondary m-0">
+                    {{ "PREMATRICULA.CURSO_ACADEMICO" | translate }}
+                  </p>
+                  <p class="text-xl font-bold text-foreground m-0">
+                    {{ codigoCurso || "-" }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Localizador existente -->
+              <div *ngIf="localizadorExistente" class="flex items-center gap-3">
+                <div class="text-right">
+                  <p class="text-sm text-secondary m-0">
+                    {{ "PREMATRICULA.LOCALIZADOR" | translate }}
+                  </p>
+                  <p class="text-xl font-bold text-primary m-0">
+                    {{ localizadorExistente }}
+                  </p>
+                </div>
+                <div
+                  *ngIf="prematriculaExistenteInfo"
+                  class="px-3 py-1 rounded-full text-xs font-semibold"
+                  [ngClass]="{
+                    'bg-amber-100 text-amber-800':
+                      prematriculaExistenteInfo.estado === 'PENDIENTE',
+                    'bg-green-100 text-green-800':
+                      prematriculaExistenteInfo.estado === 'VALIDADA',
+                    'bg-blue-100 text-blue-800':
+                      prematriculaExistenteInfo.estado === 'MATRICULADA'
+                  }">
+                  {{
+                    prematriculaExistenteInfo.estado === "PENDIENTE"
+                      ? ("PREMATRICULA.SOLICITUD_PENDIENTE" | translate)
+                      : prematriculaExistenteInfo.estado === "VALIDADA"
+                        ? ("PREMATRICULA.SOLICITUD_VALIDADA" | translate)
+                        : prematriculaExistenteInfo.estado
+                  }}
+                </div>
+              </div>
+            </div>
+
+            <!-- Info para solicitud existente -->
+            <p
+              *ngIf="tienePrematriculaExistente"
+              class="text-sm text-secondary mt-4 mb-0 flex items-center gap-2">
+              <mat-icon
+                svgIcon="mat:info"
+                class="text-primary !w-4 !h-4"></mat-icon>
+              {{ "PREMATRICULA.INFO_SOLICITUD_EXISTENTE" | translate }}
+            </p>
+          </div>
+
+          <!-- Datos del tutor -->
+          <mat-expansion-panel expanded>
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon
+                  svgIcon="mat:person"
+                  class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                {{ "PREMATRICULA.DATOS_TUTOR" | translate }}
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+              <div>
+                <span class="text-sm text-secondary">{{
+                  "NOMBRE_COMPLETO" | translate
+                }}</span>
+                <p class="font-medium m-0">{{ getTutorNombreCompleto() }}</p>
+              </div>
+              <div>
+                <span class="text-sm text-secondary">{{
+                  "NUM_DOC" | translate
+                }}</span>
+                <p class="font-medium m-0">{{ tutorForm.get("dni")?.value }}</p>
+              </div>
+              <div>
+                <span class="text-sm text-secondary">{{
+                  "EMAIL" | translate
+                }}</span>
+                <p class="font-medium m-0">
+                  {{ tutorForm.get("email")?.value }}
+                </p>
+              </div>
+              <div>
+                <span class="text-sm text-secondary">{{
+                  "TEL_1" | translate
+                }}</span>
+                <p class="font-medium m-0">{{ tutorForm.get("tel")?.value }}</p>
+              </div>
+              <div class="md:col-span-2">
+                <span class="text-sm text-secondary">{{
+                  "DIRECCION" | translate
+                }}</span>
+                <p class="font-medium m-0">
+                  {{ tutorForm.get("direccion")?.value }},
+                  {{ tutorForm.get("cod_post")?.value }}
+                  {{ tutorForm.get("poblacion")?.value }}
+                  ({{ tutorForm.get("provincia")?.value }})
+                </p>
+              </div>
+            </div>
+          </mat-expansion-panel>
+
+          <!-- Alumnos -->
+          <mat-expansion-panel
+            *ngFor="let alumno of alumnosPrematricula; let i = index"
+            class="mt-4">
+            <mat-expansion-panel-header>
+              <mat-panel-title class="flex items-center gap-2">
+                <mat-icon
+                  svgIcon="mat:school"
+                  class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                {{ "ALUMNO" | translate }} {{ i + 1 }}:
+                {{ getAlumnoNombreCompleto(alumno) }}
+                <span
+                  *ngIf="alumno.esExistente"
+                  class="px-2 py-0.5 bg-green-100 text-green-800 text-xs rounded-full font-medium ml-2">
+                  {{ "PREMATRICULA.EXISTENTE" | translate }}
+                </span>
+                <span
+                  *ngIf="!alumno.esExistente"
+                  class="px-2 py-0.5 bg-blue-100 text-blue-800 text-xs rounded-full font-medium ml-2">
+                  {{ "PREMATRICULA.NUEVO" | translate }}
+                </span>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="py-4">
+              <!-- Datos básicos del alumno -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div class="bg-foreground/5 rounded-lg p-3">
+                  <span
+                    class="text-xs text-secondary uppercase tracking-wide"
+                    >{{ "NUM_DOC" | translate }}</span
+                  >
+                  <p class="font-semibold m-0 mt-1">
+                    {{ alumno.datos.get("dni")?.value }}
+                  </p>
+                </div>
+                <div class="bg-foreground/5 rounded-lg p-3">
+                  <span
+                    class="text-xs text-secondary uppercase tracking-wide"
+                    >{{ "FECHA_NACIMIENTO" | translate }}</span
+                  >
+                  <p class="font-semibold m-0 mt-1">
+                    {{
+                      alumno.datos.get("fecha_nacimiento")?.value
+                        | dateFormatter: "tostring"
+                    }}
+                  </p>
+                </div>
+                <div class="rounded-lg p-3 border border-foreground/20">
+                  <span
+                    class="text-xs text-secondary uppercase tracking-wide"
+                    >{{ "PREMATRICULA.NIVEL_ASIGNADO" | translate }}</span
+                  >
+                  <p class="font-semibold text-primary m-0 mt-1">
+                    {{ getNivelAlumno(alumno) }}
+                  </p>
+                </div>
+              </div>
+
+              <h5 class="font-semibold mt-4 mb-3 flex items-center gap-2">
+                <mat-icon
+                  svgIcon="mat:schedule"
+                  class="!w-5 !h-5 text-secondary"></mat-icon>
+                {{ "PREMATRICULA.PREFERENCIAS_HORARIO" | translate }}
+              </h5>
+              <div class="space-y-2">
+                <div
+                  *ngFor="let pref of alumno.preferencias"
+                  class="flex items-center gap-3 p-3 bg-foreground/5 rounded-lg border border-foreground/10 hover:border-primary/30 transition-colors">
+                  <span
+                    class="w-8 h-8 bg-primary text-primary-contrast rounded-full flex items-center justify-center text-sm font-bold shadow-sm">
+                    {{ pref.orden_preferencia }}
+                  </span>
+                  <span class="font-medium">{{ pref.clase_nombre }}</span>
+                  <span
+                    class="text-sm text-secondary"
+                    *ngIf="pref.horario_descripcion">
+                    - {{ pref.horario_descripcion }}
+                  </span>
+                  <span
+                    class="text-xs font-semibold px-2 py-1 rounded-full ml-auto"
+                    [class.bg-blue-100]="pref.modalidad === 'ENTRE_SEMANA'"
+                    [class.text-blue-700]="pref.modalidad === 'ENTRE_SEMANA'"
+                    [class.bg-purple-100]="pref.modalidad === 'FIN_SEMANA'"
+                    [class.text-purple-700]="pref.modalidad === 'FIN_SEMANA'"
+                    *ngIf="pref.modalidad">
+                    {{
+                      pref.modalidad === "ENTRE_SEMANA"
+                        ? ("ENTRE_SEMANA" | translate)
+                        : ("FIN_SEMANA" | translate)
+                    }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </mat-expansion-panel>
+
+          <!-- Observaciones del solicitante -->
+          <div class="mt-8">
+            <mat-divider></mat-divider>
+            <div class="mt-4">
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>{{
+                  "PREMATRICULA.OBSERVACIONES_SOLICITANTE" | translate
+                }}</mat-label>
+                <textarea
+                  matInput
+                  [(ngModel)]="observacionesSolicitante"
+                  rows="5"
+                  maxlength="500"></textarea>
+                <mat-hint align="end"
+                  >{{ observacionesSolicitante?.length || 0 }}/500</mat-hint
+                >
+              </mat-form-field>
+              <p class="text-xs text-secondary mt-1">
+                {{ "PREMATRICULA.OBSERVACIONES_SOLICITANTE_HINT" | translate }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Términos y condiciones -->
+          <div class="mt-6 space-y-4">
+            <mat-divider></mat-divider>
+            <div class="flex items-start gap-3">
+              <mat-checkbox
+                [(ngModel)]="aceptaTerminos"
+                color="primary"></mat-checkbox>
+              <span class="text-sm">
+                {{ "PREMATRICULA.ACEPTO_TERMINOS" | translate }}
+                <a href="#" class="text-primary underline">{{
+                  "PREMATRICULA.TERMINOS_CONDICIONES" | translate
+                }}</a>
+              </span>
+            </div>
+            <div class="flex items-start gap-3">
+              <mat-checkbox
+                [(ngModel)]="aceptaPrivacidad"
+                color="primary"></mat-checkbox>
+              <span class="text-sm">
+                {{ "PREMATRICULA.ACEPTO_PRIVACIDAD" | translate }}
+                <a href="#" class="text-primary underline">{{
+                  "PREMATRICULA.POLITICA_PRIVACIDAD" | translate
+                }}</a>
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions class="flex justify-between px-4 pb-4">
+          <button mat-stroked-button color="primary" (click)="volver()">
+            <mat-icon
+              svgIcon="mat:arrow_back"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "VOLVER" | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="enviarSolicitud()"
+            [disabled]="!aceptaTerminos || !aceptaPrivacidad">
+            {{ "PREMATRICULA.ENVIAR_SOLICITUD" | translate }}
+            <mat-icon svgIcon="mat:send" class="ltr:ml-2 rtl:mr-2"></mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- PASO: CONFIRMACIÓN -->
+    <!-- ========================================= -->
+    <div *ngIf="pasoActual === 'confirmacion'" @fadeInUp>
+      <mat-card class="text-center py-12">
+        <mat-icon
+          class="text-6xl text-green-500 mb-4"
+          svgIcon="mat:check_circle"></mat-icon>
+        <h2 class="text-2xl font-bold mb-2">
+          {{ "PREMATRICULA.SOLICITUD_COMPLETADA" | translate }}
+        </h2>
+        <p class="text-secondary mb-6">
+          {{ "PREMATRICULA.DESC_CONFIRMACION" | translate }}
+        </p>
+
+        <div
+          class="bg-foreground/5 rounded-lg p-6 inline-block mb-6 mx-auto max-w-sm">
+          <p class="text-sm text-secondary m-0 mb-2">
+            {{ "PREMATRICULA.TU_LOCALIZADOR" | translate }}
+          </p>
+          <p class="text-3xl font-bold text-primary m-0 tracking-wider">
+            {{ localizadorExistente }}
+          </p>
+          <button mat-stroked-button class="mt-4" (click)="copiarLocalizador()">
+            <mat-icon
+              svgIcon="mat:content_copy"
+              class="ltr:mr-2 rtl:ml-2"></mat-icon>
+            {{ "PREMATRICULA.COPIAR_LOCALIZADOR" | translate }}
+          </button>
+        </div>
+
+        <div
+          class="border border-foreground/20 rounded-lg p-4 max-w-lg mx-auto mb-6">
+          <mat-icon class="text-info" svgIcon="mat:info"></mat-icon>
+          <p class="text-sm m-0 mt-2">
+            {{ "PREMATRICULA.INFO_CONFIRMACION" | translate }}
+          </p>
+        </div>
+
+        <button mat-flat-button color="primary" (click)="reiniciarProceso()">
+          {{ "PREMATRICULA.NUEVA_SOLICITUD" | translate }}
+        </button>
+      </mat-card>
+    </div>
+
+    <!-- Botón reiniciar (siempre visible excepto en inicio, confirmación, estado_solicitud resuelta y modo consulta) -->
+    <div
+      *ngIf="
+        pasoActual !== 'inicio' &&
+        pasoActual !== 'seleccion_idioma' &&
+        pasoActual !== 'confirmacion' &&
+        !modoConsulta &&
+        !(
+          pasoActual === 'estado_solicitud' &&
+          getEstadoSolicitud() === 'resuelta'
+        )
+      "
+      class="mt-6 text-center">
+      <button mat-button color="warn" (click)="irAInicio()">
+        <mat-icon svgIcon="mat:refresh" class="ltr:mr-2 rtl:ml-2"></mat-icon>
+        {{ "PREMATRICULA.REINICIAR_PROCESO" | translate }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+.card {
+  @apply bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700;
+}
+
+.file-upload-container {
+  min-height: 48px;
+}
+
+.file-name-display {
+  border: none;
+  background: transparent;
+}
+

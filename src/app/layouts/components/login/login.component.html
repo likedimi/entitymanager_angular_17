@@ -1,0 +1,170 @@
+<div class="w-full h-full bg-pattern flex flex-col items-center justify-center">
+  <div @fadeInUp class="card overflow-hidden w-full max-w-md">
+    <div class="p-6 pb-0 flex flex-col items-center justify-center">
+      <div class="fill-current text-center">
+        <img
+          class="w-16"
+          src="assets/img/avatars/icon-64x64.png"
+          loading="lazy" />
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <h2 class="title m-0">ENTITY <strong>MANAGER</strong></h2>
+      <h4 class="body-2 text-secondary m-0">
+        {{ "INICIO_SESION" | translate }}
+      </h4>
+    </div>
+
+    <form [formGroup]="form" class="p-6 flex flex-col gap-4">
+      <!-- Login con email y contraseña -->
+      <div class="flex flex-col" *ngIf="!awaiting2fa && !awaiting2faSetup">
+        <mat-form-field class="flex-1">
+          <mat-label>{{ "EMAIL" | translate }}</mat-label>
+          <input
+            formControlName="email"
+            matInput
+            (keydown.enter)="onKeydown($event)"
+            required />
+          <mat-error *ngIf="form.controls.email.hasError('required')">
+            {{ "CAMPO_OBLIGATORIO" | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="flex-1">
+          <mat-label>{{ "CONTRASENYA" | translate }}</mat-label>
+          <input
+            [type]="inputType"
+            formControlName="password"
+            matInput
+            (keydown.enter)="onKeydown($event)"
+            required />
+          <button
+            (click)="toggleVisibility()"
+            mat-icon-button
+            matIconSuffix
+            matTooltip="Toggle Visibility"
+            type="button">
+            <mat-icon *ngIf="visible" svgIcon="mat:visibility"></mat-icon>
+            <mat-icon *ngIf="!visible" svgIcon="mat:visibility_off"></mat-icon>
+          </button>
+          <mat-error *ngIf="form.controls.password.hasError('required')">
+            {{ "CAMPO_OBLIGATORIO" | translate }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- reCAPTCHA v2 solo se muestra si la validación v3 falla -->
+        <div
+          *ngIf="showV2Fallback"
+          class="flex flex-col items-center gap-1 my-2">
+          <p class="text-sm text-secondary text-center m-0">
+            {{ "VERIFICACION_ADICIONAL_REQUERIDA" | translate }}
+          </p>
+          <re-captcha
+            #captcha="reCaptcha"
+            [siteKey]="recaptchaV2SiteKey"
+            (resolved)="onCaptchaResolved($event)"
+            class="self-center" />
+        </div>
+      </div>
+
+      <!-- Botón de login (solo si no estamos en espera del código 2FA ni setup) -->
+      <button
+        *ngIf="!awaiting2fa && !awaiting2faSetup"
+        (click)="login()"
+        color="primary"
+        mat-raised-button
+        type="button"
+        [disabled]="showV2Fallback && !captchaResuelto">
+        {{ "ACEPTAR" | translate }}
+      </button>
+
+      <!-- Setup de 2FA (awaiting2faSetup == true) -->
+      <div
+        *ngIf="awaiting2faSetup"
+        class="text-center flex flex-col items-center gap-4">
+        <p class="text-base text-gray-600">
+          Escanea este código QR con tu app de Google Authenticator
+        </p>
+
+        <img
+          [src]="qrCodeUrl"
+          alt="QR Code"
+          class="w-40 h-40 border border-gray-300 rounded p-1 shadow-md" />
+
+        <div class="text-sm text-gray-500 mt-2 mx-4 break-words text-center">
+          O introduce el código manualmente:
+          <div
+            class="max-h-16 mt-2 p-2 bg-gray-100 rounded font-mono text-sm text-black break-words overflow-auto border border-gray-300"
+            style="word-break: break-all">
+            {{ qrString }}
+          </div>
+
+          <button
+            mat-icon-button
+            (click)="copiarCodigo()"
+            [matTooltip]="'Copiar código'"
+            class="w-8 h-8 mt-2 p-0 leading-none items-center justify-center ml-1 hover:bg-hover text-accent-600 bg-accent-600/10">
+            <mat-icon class="icon-sm" svgIcon="mat:content_copy"></mat-icon>
+          </button>
+        </div>
+
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="mostrarInputCodigo()">
+          Ya lo he escaneado
+        </button>
+      </div>
+
+      <!-- Campo OTP 2FA (solo si awaiting2fa == true) -->
+      <div *ngIf="awaiting2fa" class="flex flex-col items-center">
+        <p class="text-center text-base text-gray-600 mb-2">
+          Introduce el código de 6 dígitos generado por tu app de Google
+          Authenticator
+        </p>
+
+        <div class="flex justify-center items-center gap-6 mb-6">
+          <img
+            src="assets/img/icons/logos/google.svg"
+            alt="Google Authenticator"
+            class="w-12 h-12"
+            loading="lazy" />
+
+          <img
+            src="assets/img/icons/logos/google_auth.svg"
+            alt="Google Authenticator"
+            class="w-16 h-16"
+            loading="lazy" />
+        </div>
+
+        <div *ngIf="awaiting2fa && form.get('otp')" [formGroup]="form">
+          <div formArrayName="otp" class="flex justify-center gap-2 mt-2">
+            <ng-container
+              *ngFor="let ctrl of otpFormArray.controls; let i = index">
+              <input
+                [formControlName]="i"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                class="w-12 h-12 text-center border border-gray-300 rounded-lg text-xl focus:outline-none focus:ring-2 focus:ring-primary"
+                maxlength="1"
+                [id]="'otp-' + i"
+                (input)="onOtpInput($event, i)"
+                (keydown)="onOtpKeydown($event, i)" />
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enlace recuperar contraseña -->
+      <p
+        class="text-secondary text-center mt-4"
+        *ngIf="!awaiting2faSetup && !awaiting2fa">
+        <a [routerLink]="['/auth/forgotpass']">{{
+          "RECUPERAR_CONTRASENYA" | translate
+        }}</a>
+      </p>
+    </form>
+  </div>
+</div>

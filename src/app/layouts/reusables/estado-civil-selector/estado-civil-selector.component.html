@@ -1,0 +1,22 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ 'ESTADO' | translate }}</mat-label>
+  <input
+    matInput
+    [formControl]="estadoCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_ESTADO' | translate }}"
+    class="w-full"
+    autocomplete="off"
+  />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayEstado">
+    <mat-option *ngFor="let estado of filteredEstados$ | async" [value]="estado">
+      <div class="flex items-center space-x-2">
+        <span>{{ estado.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error *ngIf="estadoCtrl.hasError('required') && estadoCtrl.touched" class="text-sm text-red-600">
+    {{ 'CAMPO_OBLIGATORIO' | translate }}
+  </mat-error>
+</mat-form-field>

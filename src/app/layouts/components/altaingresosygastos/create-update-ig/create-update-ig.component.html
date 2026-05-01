@@ -1,0 +1,248 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <!-- HEADER -->
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode === 'insert'">
+      {{ "NUEVO_INGRESO_GASTO" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode === 'update'">
+      {{ "MODIFICAR_INGRESO_GASTO" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <!-- CONTENT -->
+  <mat-dialog-content class="flex flex-col gap-4 py-4">
+    <!-- ROW 1: Tipo + Concepto -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Tipo (insert mode) -->
+      <div *ngIf="mode === 'insert'">
+        <tipoig-selector
+          [required]="true"
+          formControlName="tipo"
+          class="w-full">
+        </tipoig-selector>
+      </div>
+
+      <!-- Tipo (update mode - disabled input) -->
+      <mat-form-field
+        *ngIf="mode === 'update'"
+        appearance="outline"
+        class="w-full">
+        <mat-label>{{ "TIPO" | translate }}</mat-label>
+        <input matInput [value]="histoGastoUpdate?.tipogasto || ''" disabled />
+        <mat-icon matIconPrefix svgIcon="mat:category"></mat-icon>
+      </mat-form-field>
+
+      <!-- Concepto (insert mode) -->
+      <div *ngIf="mode === 'insert'">
+        <tcg-selector
+          [required]="true"
+          [optionToExecute]="tcgOptionToExecute"
+          [data]="tcgData"
+          [showAllOption]="false"
+          formControlName="concepto"
+          class="w-full">
+        </tcg-selector>
+      </div>
+
+      <!-- Concepto (update mode - disabled input) -->
+      <mat-form-field
+        *ngIf="mode === 'update'"
+        appearance="outline"
+        class="w-full">
+        <mat-label>{{ "CONCEPTO" | translate }}</mat-label>
+        <input matInput [value]="histoGastoUpdate?.concepto || ''" disabled />
+        <mat-icon matIconPrefix svgIcon="mat:list"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <!-- ROW 2: Fecha + Cantidad -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <!-- Fecha -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "FECHA" | translate }}</mat-label>
+        <input
+          [matDatepicker]="datepicker"
+          formControlName="fecha"
+          matInput
+          required />
+        <mat-datepicker-toggle
+          [for]="datepicker"
+          matIconPrefix></mat-datepicker-toggle>
+        <mat-datepicker #datepicker></mat-datepicker>
+        <mat-error *ngIf="form.get('fecha')?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Cantidad -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label
+          >{{ "CANTIDAD" | translate }} ({{ "" | currencySymbol }})</mat-label
+        >
+        <input
+          matInput
+          type="number"
+          formControlName="cantidad"
+          min="0.01"
+          step="0.01"
+          required />
+        <mat-icon matIconPrefix svgIcon="mat:euro"></mat-icon>
+        <mat-error *ngIf="form.get('cantidad')?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-error *ngIf="form.get('cantidad')?.hasError('min')">
+          {{ "CANTIDAD_MINIMA" | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- ROW 3: Descripción -->
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "DESCRIPCION" | translate }}</mat-label>
+      <textarea matInput formControlName="descripcion" rows="3"></textarea>
+      <mat-icon matIconPrefix svgIcon="mat:notes"></mat-icon>
+    </mat-form-field>
+
+    <!-- FILE UPLOAD AREA -->
+    <div>
+      <label
+        class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
+        {{ "DOCUMENTO_ADJUNTO" | translate }}
+      </label>
+
+      <!-- Hidden file input -->
+      <input
+        type="file"
+        accept="image/*,.pdf"
+        (change)="fileChangeEvent($event)"
+        #fileInput
+        class="hidden" />
+
+      <!-- Upload Area -->
+      <div
+        (click)="fileInput.click()"
+        (dragover)="$event.preventDefault()"
+        (drop)="handleDrop($event, fileInput)"
+        class="relative border-2 border-dashed rounded-xl p-6 transition-all duration-300 cursor-pointer group"
+        [ngClass]="
+          fileData.adjunto
+            ? 'border-primary-500 dark:border-primary-400 bg-primary-50 dark:bg-primary-900/10'
+            : 'border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500 bg-gray-50 dark:bg-gray-800/50 hover:bg-primary-50/50 dark:hover:bg-primary-900/5'
+        ">
+        <div class="flex flex-col items-center justify-center gap-3">
+          <!-- Icon -->
+          <div
+            class="w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300"
+            [ngClass]="
+              fileData.adjunto
+                ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/30 group-hover:text-primary-600 dark:group-hover:text-primary-300'
+            ">
+            <mat-icon
+              *ngIf="fileData.adjunto"
+              class="text-3xl"
+              svgIcon="mat:description"></mat-icon>
+            <mat-icon
+              *ngIf="!fileData.adjunto"
+              class="text-3xl"
+              svgIcon="mat:cloud_upload"></mat-icon>
+          </div>
+
+          <!-- Text -->
+          <div class="text-center">
+            <p
+              class="text-sm font-semibold"
+              [ngClass]="
+                fileData.adjunto
+                  ? 'text-primary-600 dark:text-primary-300'
+                  : 'text-gray-700 dark:text-gray-300'
+              ">
+              {{
+                fileData.adjunto
+                  ? fileData.fileName || ("ADJUNTAR_ARCHIVO" | translate)
+                  : ("ADJUNTAR_ARCHIVO" | translate)
+              }}
+            </p>
+            <p
+              *ngIf="!fileData.adjunto"
+              class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              {{ "CLIC_PARA_SELECCIONAR" | translate }}
+            </p>
+            <p
+              *ngIf="!fileData.adjunto"
+              class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              PDF, JPG, PNG (máx. 5MB)
+            </p>
+          </div>
+
+          <!-- Button -->
+          <button
+            *ngIf="!fileData.adjunto"
+            type="button"
+            mat-stroked-button
+            color="primary"
+            class="mt-1">
+            <mat-icon svgIcon="mat:attach_file" class="me-2"></mat-icon>
+            {{ "SELECCIONAR" | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- File Info (when selected) -->
+      <div
+        *ngIf="fileData.adjunto"
+        class="flex items-center justify-between p-3 bg-primary-50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-700 rounded-lg mt-3">
+        <div class="flex items-center gap-2 flex-1 min-w-0">
+          <mat-icon
+            class="text-primary-600 dark:text-primary-300"
+            svgIcon="mat:description"></mat-icon>
+          <div class="flex-1 min-w-0">
+            <p
+              class="text-xs font-medium text-gray-900 dark:text-gray-100 truncate">
+              {{ fileData.fileName || ("ARCHIVO_SELECCIONADO" | translate) }}
+            </p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              {{ "LISTO_PARA_SUBIR" | translate }}
+            </p>
+          </div>
+        </div>
+        <button
+          mat-icon-button
+          color="warn"
+          type="button"
+          (click)="reseedDoc(); $event.stopPropagation()"
+          [matTooltip]="'ELIMINAR' | translate"
+          class="ms-2">
+          <mat-icon svgIcon="mat:delete" class="icon-sm"></mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <!-- ACTIONS -->
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <div
+      class="ms-2"
+      [matTooltip]="
+        (_permissionService.hasPermission('e', 'u') | async)
+          ? ''
+          : ('SIN_PERMISOS' | translate)
+      ">
+      <button
+        (click)="save()"
+        [disabled]="!(_permissionService.hasPermission('e', 'u') | async)"
+        color="primary"
+        mat-flat-button
+        type="button">
+        {{ "ACEPTAR" | translate }}
+      </button>
+    </div>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,21 @@
+<mat-form-field appearance="outline" class="w-full">
+    <mat-label>{{ 'AUTOR' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="tipoUsrCtrl"
+      [matAutocomplete]="auto"
+      placeholder="{{ 'SELECCIONE_UN_AUTOR' | translate }}"
+      class="w-full"
+      autocomplete="off"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayTipoUsr">
+      <mat-option *ngFor="let tipo of filteredTiposUsr$ | async" [value]="tipo">
+        <span>{{ tipo.tipousr }}</span>
+      </mat-option>
+    </mat-autocomplete>
+  
+    <mat-error *ngIf="tipoUsrCtrl.hasError('required') && tipoUsrCtrl.touched" class="text-sm text-red-600">
+      {{ 'CAMPO_OBLIGATORIO' | translate }}
+    </mat-error>
+  </mat-form-field>
+  

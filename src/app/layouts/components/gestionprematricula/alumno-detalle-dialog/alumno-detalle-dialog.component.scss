@@ -1,0 +1,13 @@
+/* Scroll invisible para el contenido del dialog */
+.detalle-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  
+  -webkit-overflow-scrolling: touch;
+}

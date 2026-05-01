@@ -1,0 +1,143 @@
+<!-- HEADER -->
+<div class="flex items-center" mat-dialog-title>
+  <h2 class="headline m-0 flex-auto">
+    {{ "PAGOS_REALIZADOS" | translate }}
+  </h2>
+</div>
+
+<mat-divider class="text-border"></mat-divider>
+
+<!-- CONTENT -->
+<mat-dialog-content class="flex flex-col gap-4 py-4">
+  <!-- Info de la previsión -->
+  <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-2">
+    <div class="flex justify-between">
+      <span class="text-gray-500 dark:text-gray-400 text-sm"
+        >{{ "CONCEPTO" | translate }}:</span
+      >
+      <span class="font-medium text-sm">{{
+        prevision?.concepto_completo || prevision?.concepto
+      }}</span>
+    </div>
+    <div class="flex justify-between">
+      <span class="text-gray-500 dark:text-gray-400 text-sm"
+        >{{ "NOMBRE" | translate }}:</span
+      >
+      <span class="font-medium text-sm">{{
+        prevision?.nombre_completo || prevision?.nombre
+      }}</span>
+    </div>
+    <div class="flex justify-between">
+      <span class="text-gray-500 dark:text-gray-400 text-sm"
+        >{{ "COMPROMISO" | translate }}:</span
+      >
+      <span class="font-medium text-sm"
+        >{{ prevision?.qtt_pagar | number: "1.2-2" }}
+        {{ "" | currencySymbol }}</span
+      >
+    </div>
+    <div class="flex justify-between">
+      <span class="text-gray-500 dark:text-gray-400 text-sm"
+        >{{ "PAGADO" | translate }}:</span
+      >
+      <span class="font-medium text-sm text-green-600"
+        >{{ prevision?.qtt_pagada | number: "1.2-2" }}
+        {{ "" | currencySymbol }}</span
+      >
+    </div>
+  </div>
+
+  <!-- Tabla de pagos -->
+  <div class="overflow-auto" *ngIf="pagos.length > 0 && !loading">
+    <table mat-table [dataSource]="dataSource" class="w-full whitespace-nowrap">
+      <!-- Fecha Column -->
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef class="text-center">
+          {{ "FECHA" | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row" class="text-center">
+          {{ row?.fecha }}
+        </td>
+      </ng-container>
+
+      <!-- Cantidad Column -->
+      <ng-container matColumnDef="cantidad">
+        <th mat-header-cell *matHeaderCellDef class="text-center">
+          {{ "PAGADO" | translate }} ({{ "" | currencySymbol }})
+        </th>
+        <td mat-cell *matCellDef="let row" class="text-center">
+          {{ row?.cantidad | number: "1.2-2" }}
+        </td>
+      </ng-container>
+
+      <!-- Recibo Column -->
+      <ng-container matColumnDef="recibo">
+        <th mat-header-cell *matHeaderCellDef class="text-center">
+          {{ "RECIBO" | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row" class="text-center">
+          <div class="flex justify-center">
+            <button
+              mat-icon-button
+              (click)="printReceipt(row)"
+              [disabled]="!row?.cantidad || row.cantidad <= 0"
+              class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-primary-600 bg-primary-600/10">
+              <mat-icon class="icon-sm" svgIcon="mat:receipt"></mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Eliminar Column -->
+      <ng-container matColumnDef="eliminar">
+        <th mat-header-cell *matHeaderCellDef class="text-center">
+          {{ "ELIMINAR" | translate }}
+        </th>
+        <td mat-cell *matCellDef="let row" class="text-center">
+          <div class="flex justify-center">
+            <button
+              mat-icon-button
+              (click)="deletePago(row)"
+              [disabled]="!(_permissionService.hasPermission('e', 'd') | async)"
+              class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-red-600 bg-red-600/10">
+              <mat-icon class="icon-sm" svgIcon="mat:delete"></mat-icon>
+            </button>
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+
+  <!-- Loading state -->
+  <div
+    *ngIf="loading"
+    class="flex items-center justify-center py-8 text-gray-500">
+    <span>{{ "CARGANDO" | translate }}...</span>
+  </div>
+
+  <!-- No Data Template -->
+  <div
+    *ngIf="pagos.length === 0 && !loading"
+    class="w-full flex flex-col items-center justify-center py-4">
+    <img
+      src="assets/img/illustrations/no_data.svg"
+      class="w-full max-w-xs h-auto"
+      style="min-height: 150px" />
+    <strong
+      class="mt-4 text-lg font-semibold text-center text-primary-600 dark:text-primary-300">
+      {{ "SIN_DATOS" | translate }}
+    </strong>
+  </div>
+</mat-dialog-content>
+
+<mat-divider class="text-border"></mat-divider>
+
+<!-- ACTIONS -->
+<mat-dialog-actions class="flex justify-end m-2">
+  <button mat-flat-button color="primary" type="button" (click)="close()">
+    {{ "CERRAR" | translate }}
+  </button>
+</mat-dialog-actions>

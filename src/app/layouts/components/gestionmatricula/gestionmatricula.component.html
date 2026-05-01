@@ -1,0 +1,1046 @@
+<vex-page-layout>
+  <!-- Header con selector de curso centrado y botones Boxed/Full -->
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <!-- Título -->
+      <div class="pt-4 sm:pt-0">
+        <h1 class="title mt-0 mb-1 flex items-center gap-3">
+          <mat-icon svgIcon="mat:how_to_reg" class="!w-8 !h-8"></mat-icon>
+          {{ "GESTION_MATRICULA.TITULO" | translate }}
+        </h1>
+        <p class="text-secondary text-sm">
+          {{ "GESTION_MATRICULA.SUBTITULO" | translate }}
+        </p>
+      </div>
+
+      <!-- Selector de Curso centrado -->
+      <div class="flex items-center gap-4 mt-4 sm:mt-0">
+        <div class="w-56 mt-6">
+          <curso-selector
+            [optionToExecute]="'onlyactivecourses'"
+            (selected)="onCursoSeleccionado($event)">
+          </curso-selector>
+        </div>
+      </div>
+
+      <!-- Toggle boxed/fullwidth -->
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <!-- Content -->
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- Estado inicial: Sin curso seleccionado -->
+    <div
+      *ngIf="!idCursoSeleccionado"
+      class="card p-12 text-center -mt-16"
+      @fadeInUp>
+      <mat-icon
+        svgIcon="mat:school"
+        class="text-foreground/20 !w-24 !h-24 !text-[96px]"></mat-icon>
+      <h2 class="text-xl font-semibold text-secondary mt-4">
+        {{ "GESTION_MATRICULA.SELECCIONE_CURSO" | translate }}
+      </h2>
+      <p class="text-secondary/70 mt-2">
+        {{ "GESTION_MATRICULA.SELECCIONE_CURSO_DESC" | translate }}
+      </p>
+    </div>
+
+    <!-- Contenido principal cuando hay curso seleccionado -->
+    <div *ngIf="idCursoSeleccionado" class="-mt-16" @fadeInUp>
+      <div class="card overflow-hidden">
+        <div class="p-6">
+          <!-- Selector de Alumno centrado -->
+          <div class="max-w-md mx-auto mb-6">
+            <label
+              class="block text-sm font-medium text-secondary mb-2 text-center">
+              {{ "ALUMNO" | translate }} *
+            </label>
+            <alumno-selector
+              [optionToExecute]="'getalumnosprematricula'"
+              [data]="idCursoSeleccionado"
+              [required]="true"
+              (selectedFull)="onAlumnoSeleccionado($event)">
+            </alumno-selector>
+          </div>
+
+          <!-- Estado vacío: Sin alumno seleccionado -->
+          <div
+            *ngIf="!datosAlumno"
+            class="flex flex-col items-center justify-center py-12 text-center">
+            <mat-icon
+              svgIcon="mat:person_search"
+              class="!w-16 !h-16 text-secondary/50 mb-4"></mat-icon>
+            <h3 class="text-lg font-medium text-secondary">
+              {{ "GESTION_MATRICULA.SELECCIONE_ALUMNO" | translate }}
+            </h3>
+            <p class="text-sm text-secondary/70 mt-1">
+              {{ "GESTION_MATRICULA.SELECCIONE_ALUMNO_DESC" | translate }}
+            </p>
+          </div>
+
+          <!-- ============================================= -->
+          <!-- CONTENIDO PRINCIPAL CUANDO HAY DATOS ALUMNO   -->
+          <!-- ============================================= -->
+          <div *ngIf="datosAlumno" @fadeInUp>
+            <!-- SECCIÓN 1: Alerta de deudas pendientes (siempre visible si hay deudas) -->
+            <div
+              *ngIf="datosAlumno.tiene_deudas"
+              class="mb-6 p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+              <div class="flex items-start gap-3">
+                <mat-icon
+                  svgIcon="mat:warning"
+                  class="text-red-600 dark:text-red-400 !w-6 !h-6 flex-shrink-0 mt-0.5"></mat-icon>
+                <div class="flex-1">
+                  <h4 class="font-semibold text-red-700 dark:text-red-400 mb-1">
+                    {{ "GESTION_MATRICULA.DEUDAS_PENDIENTES" | translate }}
+                  </h4>
+                  <p class="text-sm text-red-600 dark:text-red-300 mb-2">
+                    {{ "GESTION_MATRICULA.DEUDAS_PENDIENTES_DESC" | translate }}
+                  </p>
+                  <div class="flex flex-wrap gap-2">
+                    <span
+                      *ngFor="let deuda of datosAlumno.deudas?.detalle"
+                      class="inline-flex items-center px-2 py-1 rounded bg-red-100 dark:bg-red-800/50 text-red-700 dark:text-red-300 text-xs font-medium">
+                      {{ deuda.codigo_curso }}:
+                      {{ deuda.qtt_pendiente | number: "1.2-2" }}
+                      {{ "" | currencySymbol }}
+                    </span>
+                  </div>
+                  <p
+                    class="text-sm font-semibold text-red-700 dark:text-red-400 mt-2">
+                    {{ "TOTAL" | translate }}:
+                    {{ datosAlumno.deudas?.total | number: "1.2-2" }}
+                    {{ "" | currencySymbol }}
+                  </p>
+                  <p
+                    *ngIf="!permitirMatriculaConDeuda"
+                    class="text-xs text-red-600 dark:text-red-300 mt-2 italic">
+                    {{ "GESTION_MATRICULA.NO_PERMITIDO_CON_DEUDA" | translate }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECCIÓN 2: Tarjeta de información del alumno -->
+            <div
+              class="mb-6 p-4 rounded-lg bg-card border border-foreground/10 shadow-sm">
+              <div class="flex items-start gap-4">
+                <img
+                  [src]="getImageUrl(datosAlumno.foto)"
+                  (error)="setImageOnError($event)"
+                  class="w-20 h-20 rounded-full object-cover border-2 border-primary/20"
+                  loading="lazy" />
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-lg font-semibold text-foreground">
+                    {{ datosAlumno.nombre }} {{ datosAlumno.apellido1 }}
+                    {{ datosAlumno.apellido2 }}
+                  </h3>
+                  <p class="text-sm text-secondary">
+                    {{ "DNI" | translate }}: {{ datosAlumno.dni || "-" }}
+                  </p>
+                  <p class="text-sm text-secondary">
+                    {{ "TUTOR" | translate }}: {{ datosAlumno.tutor_nombre }}
+                  </p>
+
+                  <!-- Badges de estado -->
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <!-- Indicador de alumno existente o nuevo -->
+                    <span
+                      *ngIf="datosAlumno.es_alumno_nuevo == 0"
+                      class="inline-flex items-center px-2 py-1 rounded-full bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 text-xs font-medium">
+                      <mat-icon
+                        svgIcon="mat:verified_user"
+                        class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                      {{ "GESTION_MATRICULA.ALUMNO_REGISTRADO" | translate }}
+                    </span>
+                    <span
+                      *ngIf="datosAlumno.es_alumno_nuevo == 1"
+                      class="inline-flex items-center px-2 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400 text-xs font-medium">
+                      <mat-icon
+                        svgIcon="mat:person_add"
+                        class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                      {{ "GESTION_MATRICULA.ALUMNO_NUEVO" | translate }}
+                    </span>
+                    <span
+                      *ngIf="datosAlumno.tiene_prematricula"
+                      class="inline-flex items-center px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-xs font-medium">
+                      <mat-icon
+                        svgIcon="mat:assignment_turned_in"
+                        class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                      {{ "GESTION_MATRICULA.TIENE_PREMATRICULA" | translate }}
+                    </span>
+                    <span
+                      *ngIf="datosAlumno.curso_anterior"
+                      class="inline-flex items-center px-2 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 text-xs font-medium">
+                      <mat-icon
+                        svgIcon="mat:history_edu"
+                        class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                      {{ "GESTION_MATRICULA.HISTORIAL_DISPONIBLE" | translate }}
+                    </span>
+                    <span
+                      *ngIf="datosAlumno.esta_matriculado"
+                      class="inline-flex items-center px-2 py-1 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-medium">
+                      <mat-icon
+                        svgIcon="mat:check_circle"
+                        class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                      {{ "GESTION_MATRICULA.YA_MATRICULADO" | translate }}:
+                      {{ datosAlumno.codigo_clase_actual }}
+                    </span>
+                    <span
+                      *ngIf="!datosAlumno.esta_matriculado"
+                      class="inline-flex items-center px-2 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-medium">
+                      <mat-icon
+                        svgIcon="mat:pending"
+                        class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                      {{ "GESTION_MATRICULA.PENDIENTE_MATRICULA" | translate }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECCIÓN 3: Mat-tabs verticales -->
+            <mat-tab-group
+              [(selectedIndex)]="tabActivo"
+              class="vertical-tabs"
+              animationDuration="300ms">
+              <!-- TAB 1: Prematrícula -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex items-center gap-2 py-2">
+                    <mat-icon
+                      svgIcon="mat:history_edu"
+                      class="!w-5 !h-5"></mat-icon>
+                    <span class="hidden sm:inline">{{
+                      "PREMATRICULA_TITULO" | translate
+                    }}</span>
+                  </div>
+                </ng-template>
+                <div class="p-4">
+                  <ng-container
+                    *ngIf="
+                      datosAlumno.tiene_prematricula &&
+                        datosAlumno.prematricula;
+                      else noPrematricula
+                    ">
+                    <!-- Card de prematrícula con solo borde azul -->
+                    <div
+                      class="p-5 rounded-lg bg-card border-2 border-blue-400 dark:border-blue-500 shadow-sm">
+                      <div class="flex items-center gap-3 mb-4">
+                        <div
+                          class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                          <mat-icon
+                            svgIcon="mat:assignment"
+                            class="text-blue-600 dark:text-blue-400 !w-5 !h-5"></mat-icon>
+                        </div>
+                        <div>
+                          <h4 class="font-semibold text-foreground">
+                            {{
+                              "GESTION_MATRICULA.INFO_PREMATRICULA" | translate
+                            }}
+                          </h4>
+                          <p class="text-xs text-secondary">
+                            {{ "LOCALIZADOR" | translate }}:
+                            {{ datosAlumno.prematricula.localizador }}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center p-3 rounded-lg bg-foreground/5">
+                          <p class="text-xs text-secondary uppercase mb-1">
+                            {{ "CLASE_ASIGNADA" | translate }}
+                          </p>
+                          <p
+                            class="text-lg font-bold text-blue-600 dark:text-blue-400">
+                            {{ datosAlumno.prematricula.codigo_clase_asignada }}
+                          </p>
+                        </div>
+                        <div class="text-center p-3 rounded-lg bg-foreground/5">
+                          <p class="text-xs text-secondary uppercase mb-1">
+                            {{ "HORARIO" | translate }}
+                          </p>
+                          <p class="text-sm font-semibold text-foreground">
+                            {{ datosAlumno.prematricula.horario_asignado }}
+                          </p>
+                        </div>
+                        <div class="text-center p-3 rounded-lg bg-foreground/5">
+                          <p class="text-xs text-secondary uppercase mb-1">
+                            {{ "PUNTOS" | translate }}
+                          </p>
+                          <p class="text-lg font-bold text-primary">
+                            {{ datosAlumno.prematricula.puntuacion }}
+                          </p>
+                        </div>
+                        <div class="text-center p-3 rounded-lg bg-foreground/5">
+                          <p class="text-xs text-secondary uppercase mb-1">
+                            {{ "ESTADO" | translate }}
+                          </p>
+                          <span
+                            class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
+                            [ngClass]="{
+                              'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400':
+                                datosAlumno.prematricula.estado ===
+                                'MATRICULADO',
+                              'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400':
+                                datosAlumno.prematricula.estado === 'ASIGNADO',
+                              'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400':
+                                datosAlumno.prematricula.estado === 'PENDIENTE'
+                            }">
+                            {{ datosAlumno.prematricula.estado }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <ng-template #noPrematricula>
+                    <div
+                      class="flex flex-col items-center justify-center py-12 text-center">
+                      <mat-icon
+                        svgIcon="mat:assignment_late"
+                        class="!w-16 !h-16 text-secondary/30 mb-4"></mat-icon>
+                      <h3 class="text-lg font-medium text-secondary">
+                        {{ "GESTION_MATRICULA.SIN_PREMATRICULA" | translate }}
+                      </h3>
+                      <p class="text-sm text-secondary/70 mt-1">
+                        {{
+                          "GESTION_MATRICULA.SIN_PREMATRICULA_DESC" | translate
+                        }}
+                      </p>
+                    </div>
+                  </ng-template>
+                </div>
+              </mat-tab>
+
+              <!-- TAB 2: Curso anterior -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex items-center gap-2 py-2">
+                    <mat-icon
+                      svgIcon="mat:history_edu"
+                      class="!w-5 !h-5"></mat-icon>
+                    <span class="hidden sm:inline">{{
+                      "CURSO_ANTERIOR" | translate
+                    }}</span>
+                  </div>
+                </ng-template>
+                <div class="p-4">
+                  <ng-container
+                    *ngIf="datosAlumno.curso_anterior; else noCursoAnterior">
+                    <!-- KPIs del curso anterior con solo borde coloreado -->
+                    <div
+                      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"
+                      @stagger>
+                      <div
+                        class="p-4 rounded-lg bg-card border-2 hover:shadow-md transition-shadow duration-300"
+                        [ngClass]="
+                          datosAlumno.curso_anterior.aprueba == 1
+                            ? 'border-green-400 dark:border-green-500'
+                            : 'border-red-400 dark:border-red-500'
+                        "
+                        @fadeInUp>
+                        <div class="flex items-center gap-2 mb-2">
+                          <mat-icon
+                            svgIcon="mat:school"
+                            class="!w-5 !h-5"
+                            [ngClass]="getResultadoColor()"></mat-icon>
+                          <span
+                            class="text-xs font-medium text-secondary uppercase"
+                            >{{ "CURSO" | translate }}</span
+                          >
+                        </div>
+                        <p class="text-lg font-bold text-foreground">
+                          {{ datosAlumno.curso_anterior.codigo_curso }}
+                        </p>
+                      </div>
+
+                      <div
+                        class="p-4 rounded-lg bg-card border-2 hover:shadow-md transition-shadow duration-300"
+                        [ngClass]="
+                          datosAlumno.curso_anterior.aprueba == 1
+                            ? 'border-green-400 dark:border-green-500'
+                            : 'border-red-400 dark:border-red-500'
+                        "
+                        @fadeInUp>
+                        <div class="flex items-center gap-2 mb-2">
+                          <mat-icon
+                            svgIcon="mat:class"
+                            class="!w-5 !h-5"
+                            [ngClass]="getResultadoColor()"></mat-icon>
+                          <span
+                            class="text-xs font-medium text-secondary uppercase"
+                            >{{ "CLASE" | translate }}</span
+                          >
+                        </div>
+                        <p class="text-lg font-bold text-foreground">
+                          {{ datosAlumno.curso_anterior.codigo_clase }}
+                        </p>
+                        <p class="text-xs text-secondary">
+                          {{ datosAlumno.curso_anterior.codigo_clase_horario }}
+                        </p>
+                      </div>
+
+                      <div
+                        class="p-4 rounded-lg bg-card border-2 hover:shadow-md transition-shadow duration-300"
+                        [ngClass]="
+                          datosAlumno.curso_anterior.aprueba == 1
+                            ? 'border-green-400 dark:border-green-500'
+                            : 'border-red-400 dark:border-red-500'
+                        "
+                        @fadeInUp>
+                        <div class="flex items-center gap-2 mb-2">
+                          <mat-icon
+                            svgIcon="mat:grade"
+                            class="!w-5 !h-5"
+                            [ngClass]="getResultadoColor()"></mat-icon>
+                          <span
+                            class="text-xs font-medium text-secondary uppercase"
+                            >{{ "NOTA" | translate }}</span
+                          >
+                        </div>
+                        <p
+                          class="text-lg font-bold"
+                          [ngClass]="getResultadoColor()">
+                          {{
+                            datosAlumno.curso_anterior.nota_final_curso_peso
+                              | number: "1.2-2"
+                          }}
+                        </p>
+                      </div>
+
+                      <div
+                        class="p-4 rounded-lg bg-card border-2 hover:shadow-md transition-shadow duration-300"
+                        [ngClass]="
+                          datosAlumno.curso_anterior.aprueba == 1
+                            ? 'border-green-400 dark:border-green-500'
+                            : 'border-red-400 dark:border-red-500'
+                        "
+                        @fadeInUp>
+                        <div class="flex items-center gap-2 mb-2">
+                          <mat-icon
+                            [svgIcon]="
+                              datosAlumno.curso_anterior.aprueba == 1
+                                ? 'mat:trending_up'
+                                : 'mat:trending_down'
+                            "
+                            class="!w-5 !h-5"
+                            [ngClass]="getResultadoColor()"></mat-icon>
+                          <span
+                            class="text-xs font-medium text-secondary uppercase"
+                            >{{ "RESULTADO" | translate }}</span
+                          >
+                        </div>
+                        <p
+                          class="text-lg font-bold"
+                          [ngClass]="getResultadoColor()">
+                          {{
+                            (datosAlumno.curso_anterior.aprueba == 1
+                              ? "APROBADO"
+                              : "SUSPENDIDO"
+                            ) | translate
+                          }}
+                        </p>
+                        <p
+                          *ngIf="datosAlumno.curso_anterior.forzar_curso == 1"
+                          class="text-xs text-amber-600 dark:text-amber-400 italic">
+                          {{ "ALUMNO_REPITE_CURSO_FORZADO" | translate }}
+                        </p>
+                        <p
+                          *ngIf="datosAlumno.curso_anterior.forzar_curso == 2"
+                          class="text-xs text-amber-600 dark:text-amber-400 italic">
+                          {{ "ALUMNO_SUPERA_CURSO_FORZADO" | translate }}
+                        </p>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <ng-template #noCursoAnterior>
+                    <div
+                      class="flex flex-col items-center justify-center py-12 text-center">
+                      <mat-icon
+                        svgIcon="mat:history"
+                        class="!w-16 !h-16 text-secondary/30 mb-4"></mat-icon>
+                      <h3 class="text-lg font-medium text-secondary">
+                        {{ "GESTION_MATRICULA.SIN_CURSO_ANTERIOR" | translate }}
+                      </h3>
+                      <p class="text-sm text-secondary/70 mt-1">
+                        {{
+                          "GESTION_MATRICULA.SIN_CURSO_ANTERIOR_DESC"
+                            | translate
+                        }}
+                      </p>
+                    </div>
+                  </ng-template>
+                </div>
+              </mat-tab>
+
+              <!-- TAB 3: Matrícula -->
+              <mat-tab>
+                <ng-template mat-tab-label>
+                  <div class="flex items-center gap-2 py-2">
+                    <mat-icon
+                      svgIcon="mat:how_to_reg"
+                      class="!w-5 !h-5"></mat-icon>
+                    <span class="hidden sm:inline">{{
+                      "MATRICULA" | translate
+                    }}</span>
+                  </div>
+                </ng-template>
+                <div class="p-4">
+                  <!-- ============================================= -->
+                  <!-- CASO A: YA MATRICULADO - Mostrar info actual   -->
+                  <!-- ============================================= -->
+                  <ng-container *ngIf="datosAlumno.esta_matriculado">
+                    <!-- Sección: Información de matrícula actual -->
+                    <div
+                      class="p-5 rounded-lg bg-card border-2 border-blue-400 dark:border-blue-500 shadow-sm">
+                      <div class="flex items-start gap-3">
+                        <mat-icon
+                          svgIcon="mat:school"
+                          class="text-blue-600 dark:text-blue-400 !w-6 !h-6 flex-shrink-0 mt-0.5"></mat-icon>
+                        <div class="flex-1">
+                          <h4
+                            class="font-semibold text-blue-700 dark:text-blue-400 mb-3">
+                            {{
+                              "GESTION_MATRICULA.INFO_MATRICULA_ACTUAL"
+                                | translate
+                            }}
+                          </h4>
+                          <div
+                            class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                            <div>
+                              <span
+                                class="text-blue-600/70 dark:text-blue-300/70"
+                                >{{ "CLASE" | translate }}:</span
+                              >
+                              <p
+                                class="font-semibold text-blue-700 dark:text-blue-400">
+                                {{ datosAlumno.codigo_clase_actual }}
+                              </p>
+                            </div>
+                            <div>
+                              <span
+                                class="text-blue-600/70 dark:text-blue-300/70"
+                                >{{ "HORARIO" | translate }}:</span
+                              >
+                              <p
+                                class="font-semibold text-blue-700 dark:text-blue-400">
+                                {{ datosAlumno.horario_actual || "-" }}
+                              </p>
+                            </div>
+                            <div *ngIf="datosAlumno.sala_actual">
+                              <span
+                                class="text-blue-600/70 dark:text-blue-300/70"
+                                >{{ "SALA" | translate }}:</span
+                              >
+                              <p
+                                class="font-semibold text-blue-700 dark:text-blue-400">
+                                {{ datosAlumno.sala_actual }}
+                              </p>
+                            </div>
+                            <div *ngIf="datosAlumno.capacidad_clase_actual">
+                              <span
+                                class="text-blue-600/70 dark:text-blue-300/70"
+                                >{{ "CAPACIDAD" | translate }}:</span
+                              >
+                              <p
+                                class="font-semibold text-blue-700 dark:text-blue-400">
+                                {{ datosAlumno.capacidad_clase_actual }}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Ocupación de la clase actual -->
+                    <div
+                      *ngIf="ocupacionClase"
+                      class="mb-6 p-4 rounded-lg bg-foreground/5 border border-foreground/10">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-secondary">{{
+                          "OCUPACION_DE_LA_CLASE" | translate
+                        }}</span>
+                        <span
+                          class="text-sm font-bold"
+                          [ngClass]="getOcupacionTextColor()">
+                          {{ ocupacionClase.total_alumnos }}/{{
+                            ocupacionClase.total_capacidad
+                          }}
+                          ({{
+                            ocupacionClase.ocupacion_porcentaje
+                              | number: "1.0-0"
+                          }}%)
+                        </span>
+                      </div>
+                      <div
+                        class="w-full h-3 bg-foreground/10 rounded-full overflow-hidden border border-foreground/20">
+                        <div
+                          class="h-full rounded-full transition-all duration-300"
+                          [ngClass]="getOcupacionColor()"
+                          [style.width.%]="
+                            ocupacionClase.ocupacion_porcentaje
+                          "></div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- ============================================= -->
+                  <!-- CASO B: NO MATRICULADO + TIENE PREMATRÍCULA   -->
+                  <!-- ============================================= -->
+                  <ng-container
+                    *ngIf="
+                      !datosAlumno.esta_matriculado &&
+                      datosAlumno.tiene_prematricula &&
+                      datosAlumno.prematricula
+                    ">
+                    <!-- Info de prematrícula (solo borde azul, sin fondo) -->
+                    <div
+                      class="mb-6 p-4 rounded-lg bg-card border-2 border-blue-400 dark:border-blue-500 shadow-sm">
+                      <div class="flex items-start gap-3">
+                        <div
+                          class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+                          <mat-icon
+                            svgIcon="mat:assignment"
+                            class="text-blue-600 dark:text-blue-400 !w-5 !h-5"></mat-icon>
+                        </div>
+                        <div class="flex-1">
+                          <h4 class="font-semibold text-foreground mb-2">
+                            {{
+                              "GESTION_MATRICULA.INFO_PREMATRICULA" | translate
+                            }}
+                          </h4>
+                          <div
+                            class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                            <div>
+                              <span class="text-secondary"
+                                >{{ "LOCALIZADOR" | translate }}:</span
+                              >
+                              <p
+                                class="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                                {{ datosAlumno.prematricula.localizador }}
+                              </p>
+                            </div>
+                            <div>
+                              <span class="text-secondary"
+                                >{{ "CLASE_ASIGNADA" | translate }}:</span
+                              >
+                              <p
+                                class="font-semibold text-blue-600 dark:text-blue-400">
+                                {{
+                                  datosAlumno.prematricula.codigo_clase_asignada
+                                }}
+                              </p>
+                            </div>
+                            <div>
+                              <span class="text-secondary"
+                                >{{ "HORARIO" | translate }}:</span
+                              >
+                              <p class="font-semibold text-foreground">
+                                {{ datosAlumno.prematricula.horario_asignado }}
+                              </p>
+                            </div>
+                            <div>
+                              <span class="text-secondary"
+                                >{{ "PUNTOS" | translate }}:</span
+                              >
+                              <p class="font-semibold text-primary">
+                                {{ datosAlumno.prematricula.puntuacion }}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Ocupación de clase de prematrícula -->
+                    <div
+                      *ngIf="ocupacionClase && modoMatricula === 'confirmar'"
+                      class="mb-6 p-4 rounded-lg bg-foreground/5 border border-foreground/10">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-secondary">{{
+                          "OCUPACION_DE_LA_CLASE" | translate
+                        }}</span>
+                        <span
+                          class="text-sm font-bold"
+                          [ngClass]="getOcupacionTextColor()">
+                          {{ ocupacionClase.total_alumnos }}/{{
+                            ocupacionClase.total_capacidad
+                          }}
+                          ({{
+                            ocupacionClase.ocupacion_porcentaje
+                              | number: "1.0-0"
+                          }}%)
+                        </span>
+                      </div>
+                      <div
+                        class="w-full h-3 bg-foreground/10 rounded-full overflow-hidden border border-foreground/20">
+                        <div
+                          class="h-full rounded-full transition-all duration-300"
+                          [ngClass]="getOcupacionColor()"
+                          [style.width.%]="
+                            ocupacionClase.ocupacion_porcentaje
+                          "></div>
+                      </div>
+                    </div>
+
+                    <!-- Opciones: Confirmar prematrícula o Matrícula manual -->
+                    <div class="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <!-- Opción 1: Confirmar prematrícula (recomendada) -->
+                      <div
+                        class="p-4 rounded-lg border-2 cursor-pointer transition-all duration-200"
+                        [ngClass]="
+                          modoMatricula === 'confirmar'
+                            ? 'border-green-500 bg-green-50 dark:bg-green-900/20'
+                            : 'border-foreground/20 hover:border-green-300'
+                        "
+                        (click)="seleccionarModoMatricula('confirmar')">
+                        <div class="flex items-center gap-3 mb-2">
+                          <mat-icon
+                            svgIcon="mat:check_circle"
+                            [ngClass]="
+                              modoMatricula === 'confirmar'
+                                ? 'text-green-600'
+                                : 'text-secondary'
+                            "></mat-icon>
+                          <span
+                            class="font-semibold"
+                            [ngClass]="
+                              modoMatricula === 'confirmar'
+                                ? 'text-green-700 dark:text-green-400'
+                                : ''
+                            ">
+                            {{
+                              "GESTION_MATRICULA.CONFIRMAR_PREMATRICULA"
+                                | translate
+                            }}
+                          </span>
+                          <span
+                            class="ml-auto text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-700 dark:bg-green-800 dark:text-green-300">
+                            {{ "RECOMENDADO" | translate }}
+                          </span>
+                        </div>
+                        <p class="text-sm text-secondary">
+                          {{
+                            "GESTION_MATRICULA.CONFIRMAR_PREMATRICULA_DESC"
+                              | translate
+                          }}
+                        </p>
+                      </div>
+
+                      <!-- Opción 2: Matrícula manual (con advertencia) -->
+                      <div
+                        class="p-4 rounded-lg border-2 cursor-pointer transition-all duration-200"
+                        [ngClass]="
+                          modoMatricula === 'manual'
+                            ? 'border-amber-500 bg-amber-50 dark:bg-amber-900/20'
+                            : 'border-foreground/20 hover:border-amber-300'
+                        "
+                        (click)="seleccionarModoMatricula('manual')">
+                        <div class="flex items-center gap-3 mb-2">
+                          <mat-icon
+                            svgIcon="mat:warning"
+                            [ngClass]="
+                              modoMatricula === 'manual'
+                                ? 'text-amber-600'
+                                : 'text-secondary'
+                            "></mat-icon>
+                          <span
+                            class="font-semibold"
+                            [ngClass]="
+                              modoMatricula === 'manual'
+                                ? 'text-amber-700 dark:text-amber-400'
+                                : ''
+                            ">
+                            {{
+                              "GESTION_MATRICULA.MATRICULA_MANUAL" | translate
+                            }}
+                          </span>
+                        </div>
+                        <p class="text-sm text-secondary">
+                          {{
+                            "GESTION_MATRICULA.MATRICULA_MANUAL_DESC"
+                              | translate
+                          }}
+                        </p>
+                        <p
+                          *ngIf="modoMatricula === 'manual'"
+                          class="text-xs text-amber-600 dark:text-amber-400 mt-2 italic">
+                          {{
+                            "GESTION_MATRICULA.ADVERTENCIA_SALTARSE_PREMATRICULA"
+                              | translate
+                          }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Selectores de nivel y clase (solo si modo manual y no bloqueado por deudas) -->
+                    <div
+                      *ngIf="
+                        modoMatricula === 'manual' && !bloqueadoPorDeudas()
+                      "
+                      class="mb-6">
+                      <!-- Selector de nivel -->
+                      <div class="mb-4">
+                        <label
+                          class="block text-sm font-medium text-secondary mb-2">
+                          {{ "NIVEL" | translate }} *
+                        </label>
+                        <nivel-selector
+                          [optionToExecute]="'onlyactiveniveles'"
+                          [required]="true"
+                          (selected)="onNivelSeleccionado($event)">
+                        </nivel-selector>
+                      </div>
+
+                      <!-- Selector de clase (habilitado solo si hay nivel seleccionado) -->
+                      <div *ngIf="idNivelSeleccionado">
+                        <label
+                          class="block text-sm font-medium text-secondary mb-2">
+                          {{
+                            "GESTION_MATRICULA.CLASE_A_MATRICULAR" | translate
+                          }}
+                          *
+                        </label>
+                        <clase-selector
+                          [optionToExecute]="'getclasesbynivelandcourse'"
+                          [data]="{
+                            id_curso_matricula: idCursoSeleccionado,
+                            id_nivel: idNivelSeleccionado
+                          }"
+                          [required]="true"
+                          (selected)="onClaseSeleccionada($event)">
+                        </clase-selector>
+                      </div>
+
+                      <!-- Ocupación de clase manual -->
+                      <div
+                        *ngIf="ocupacionClase && idClaseSeleccionada"
+                        class="mt-4 p-4 rounded-lg bg-foreground/5 border border-foreground/10">
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="text-sm font-medium text-secondary">{{
+                            "OCUPACION_DE_LA_CLASE" | translate
+                          }}</span>
+                          <span
+                            class="text-sm font-bold"
+                            [ngClass]="getOcupacionTextColor()">
+                            {{ ocupacionClase.total_alumnos }}/{{
+                              ocupacionClase.total_capacidad
+                            }}
+                            ({{
+                              ocupacionClase.ocupacion_porcentaje
+                                | number: "1.0-0"
+                            }}%)
+                          </span>
+                        </div>
+                        <div
+                          class="w-full h-3 bg-foreground/10 rounded-full overflow-hidden border border-foreground/20">
+                          <div
+                            class="h-full rounded-full transition-all duration-300"
+                            [ngClass]="getOcupacionColor()"
+                            [style.width.%]="
+                              ocupacionClase.ocupacion_porcentaje
+                            "></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Botón de acción -->
+                    <div class="flex justify-end">
+                      <span
+                        [matTooltip]="
+                          (_permissionService.hasPermission('e', 'w') | async)
+                            ? (!permitirMatriculaConDeuda ? ('GESTION_MATRICULA.NO_PERMITIDO_CON_DEUDA' | translate) : ('GESTION_MATRICULA.FORMALIZAR_MATRICULA' | translate))
+                            : ('SIN_PERMISOS' | translate)
+                        ">
+                        <button
+                          mat-flat-button
+                          [color]="
+                            modoMatricula === 'confirmar' ? 'primary' : 'warn'
+                          "
+                          [disabled]="
+                            !puedeMatricular() ||
+                            procesandoMatricula ||
+                            !modoMatricula ||
+                            !(
+                              _permissionService.hasPermission('e', 'w') | async
+                            )
+                          "
+                          (click)="confirmarMatricula()"
+                          class="!px-6">
+                          <mat-spinner
+                            *ngIf="procesandoMatricula"
+                            diameter="20"
+                            class="ltr:mr-2 rtl:ml-2"></mat-spinner>
+                          <mat-icon
+                            *ngIf="!procesandoMatricula"
+                            svgIcon="mat:how_to_reg"
+                            class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                          {{
+                            "GESTION_MATRICULA.FORMALIZAR_MATRICULA" | translate
+                          }}
+                        </button>
+                      </span>
+                    </div>
+                  </ng-container>
+
+                  <!-- ============================================= -->
+                  <!-- CASO C: NO MATRICULADO + SIN PREMATRÍCULA     -->
+                  <!-- ============================================= -->
+                  <ng-container
+                    *ngIf="
+                      !datosAlumno.esta_matriculado &&
+                      !datosAlumno.tiene_prematricula
+                    ">
+                    <!-- Advertencia sin prematrícula -->
+                    <div
+                      class="mb-6 p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                      <div class="flex items-start gap-3">
+                        <mat-icon
+                          svgIcon="mat:warning"
+                          class="text-amber-600 dark:text-amber-400 !w-6 !h-6 flex-shrink-0 mt-0.5"></mat-icon>
+                        <div>
+                          <h4
+                            class="font-semibold text-amber-700 dark:text-amber-400 mb-1">
+                            {{
+                              "GESTION_MATRICULA.SIN_PREMATRICULA" | translate
+                            }}
+                          </h4>
+                          <p class="text-sm text-amber-600 dark:text-amber-300">
+                            {{
+                              "GESTION_MATRICULA.SIN_PREMATRICULA_DESC"
+                                | translate
+                            }}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Selectores y ocupación (ocultos si bloqueado por deudas) -->
+                    <ng-container *ngIf="!bloqueadoPorDeudas()">
+                      <!-- Selector de nivel -->
+                      <div class="mb-4">
+                        <label
+                          class="block text-sm font-medium text-secondary mb-2">
+                          {{ "NIVEL" | translate }} *
+                        </label>
+                        <nivel-selector
+                          [optionToExecute]="'onlyactiveniveles'"
+                          [required]="true"
+                          (selected)="onNivelSeleccionado($event)">
+                        </nivel-selector>
+                      </div>
+
+                      <!-- Selector de clase (habilitado solo si hay nivel seleccionado) -->
+                      <div *ngIf="idNivelSeleccionado" class="mb-6">
+                        <label
+                          class="block text-sm font-medium text-secondary mb-2">
+                          {{
+                            "GESTION_MATRICULA.CLASE_A_MATRICULAR" | translate
+                          }}
+                          *
+                        </label>
+                        <clase-selector
+                          [optionToExecute]="'getclasesbynivelandcourse'"
+                          [data]="{
+                            id_curso_matricula: idCursoSeleccionado,
+                            id_nivel: idNivelSeleccionado
+                          }"
+                          [required]="true"
+                          (selected)="onClaseSeleccionada($event)">
+                        </clase-selector>
+                      </div>
+
+                      <!-- Ocupación de clase -->
+                      <div
+                        *ngIf="ocupacionClase"
+                        class="mb-6 p-4 rounded-lg bg-foreground/5 border border-foreground/10">
+                        <div class="flex items-center justify-between mb-2">
+                          <span class="text-sm font-medium text-secondary">{{
+                            "OCUPACION_DE_LA_CLASE" | translate
+                          }}</span>
+                          <span
+                            class="text-sm font-bold"
+                            [ngClass]="getOcupacionTextColor()">
+                            {{ ocupacionClase.total_alumnos }}/{{
+                              ocupacionClase.total_capacidad
+                            }}
+                            ({{
+                              ocupacionClase.ocupacion_porcentaje
+                                | number: "1.0-0"
+                            }}%)
+                          </span>
+                        </div>
+                        <div
+                          class="w-full h-3 bg-foreground/10 rounded-full overflow-hidden border border-foreground/20">
+                          <div
+                            class="h-full rounded-full transition-all duration-300"
+                            [ngClass]="getOcupacionColor()"
+                            [style.width.%]="
+                              ocupacionClase.ocupacion_porcentaje
+                            "></div>
+                        </div>
+                      </div>
+                    </ng-container>
+
+                    <!-- Botón de acción -->
+                    <div class="flex justify-end">
+                      <span
+                        [matTooltip]="
+                          (_permissionService.hasPermission('e', 'w') | async)
+                            ? (!permitirMatriculaConDeuda ? ('GESTION_MATRICULA.NO_PERMITIDO_CON_DEUDA' | translate) : ('GESTION_MATRICULA.FORMALIZAR_MATRICULA' | translate))
+                            : ('SIN_PERMISOS' | translate)
+                        ">
+                        <button
+                          mat-flat-button
+                          color="primary"
+                          [disabled]="
+                            !puedeMatricular() ||
+                            procesandoMatricula ||
+                            !(
+                              _permissionService.hasPermission('e', 'w') | async
+                            )
+                          "
+                          (click)="confirmarMatricula()"
+                          class="!px-6">
+                          <mat-spinner
+                            *ngIf="procesandoMatricula"
+                            diameter="20"
+                            class="ltr:mr-2 rtl:ml-2"></mat-spinner>
+                          <mat-icon
+                            *ngIf="!procesandoMatricula"
+                            svgIcon="mat:how_to_reg"
+                            class="ltr:mr-2 rtl:ml-2"></mat-icon>
+                          {{
+                            "GESTION_MATRICULA.FORMALIZAR_MATRICULA" | translate
+                          }}
+                        </button>
+                      </span>
+                    </div>
+                  </ng-container>
+                </div>
+              </mat-tab>
+            </mat-tab-group>
+          </div>
+        </div>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

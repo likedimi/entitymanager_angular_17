@@ -1,0 +1,605 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "ALTA_INGRESOS_GASTOS" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <h1
+        class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-primary-600 to-primary-600 text-center mt-4">
+        <div
+          [matTooltip]="
+            (_permissionService.hasPermission('i', 'w') | async)
+              ? ('NUEVO_INGRESO_GASTO' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            (click)="openCreateDialog()"
+            [disabled]="!(_permissionService.hasPermission('i', 'w') | async)"
+            class="ml-4 flex-none"
+            color="primary"
+            mat-mini-fab
+            type="button">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </div>
+      </h1>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <!-- CONTENT -->
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- YEAR SELECTOR CARD -->
+    <div @fadeInUp class="card mb-6 overflow-hidden shadow-lg">
+      <div class="px-6 py-4">
+        <anyo-selector
+          [optionToExecute]="anyoOptionToExecute"
+          [anyoASeleccionar]="anyoASeleccionar"
+          [required]="true"
+          (selected)="onAnyoSelected($event)">
+        </anyo-selector>
+      </div>
+    </div>
+
+    <!-- TABS: INGRESOS Y GASTOS -->
+    <div
+      @fadeInUp
+      class="card overflow-hidden shadow-lg"
+      [hidden]="!selectedYear">
+      <mat-tab-group>
+        <!-- TAB INGRESOS -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="flex items-center gap-2">
+              <mat-icon
+                svgIcon="mat:trending_up"
+                class="text-green-600"></mat-icon>
+              <span class="text-green-600 font-medium">{{
+                "INGRESOS" | translate
+              }}</span>
+            </div>
+          </ng-template>
+
+          <div class="p-4">
+            <!-- Header con buscador -->
+            <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+              <div class="flex-none w-full sm:w-auto">
+                <mat-form-field
+                  class="w-full sm:w-48"
+                  subscriptSizing="dynamic">
+                  <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+                  <input
+                    matInput
+                    [formControl]="searchCtrlIngresos"
+                    placeholder="{{ 'BUSCAR' | translate }}"
+                    type="text" />
+                </mat-form-field>
+              </div>
+              <h2 class="m-0 title text-lg text-green-600 dark:text-green-300">
+                {{ "INGRESOS_DE" | translate }} {{ selectedYear?.anyo }}
+              </h2>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Tabla Ingresos -->
+            <div class="overflow-auto">
+              <table
+                mat-table
+                [dataSource]="dataSourceIngresos"
+                #sortIngresos="matSort"
+                matSort
+                class="w-full">
+                <!-- Fecha Column -->
+                <ng-container matColumnDef="fecha">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "FECHA" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.fecha }}
+                  </td>
+                </ng-container>
+
+                <!-- Concepto Column -->
+                <ng-container matColumnDef="concepto">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "CONCEPTO" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.concepto }}
+                  </td>
+                </ng-container>
+
+                <!-- Descripción Column -->
+                <ng-container matColumnDef="descripcion">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "DESCRIPCION" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.descripcion }}
+                  </td>
+                </ng-container>
+
+                <!-- Cantidad Column -->
+                <ng-container matColumnDef="cantidad">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center whitespace-nowrap">
+                    {{ "CANTIDAD" | translate }} ({{ "" | currencySymbol }})
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.cantidad | number: "1.2-2" }}
+                  </td>
+                </ng-container>
+
+                <!-- Adjunto Column -->
+                <ng-container matColumnDef="adjunto">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "ADJUNTO" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div class="flex justify-center">
+                      <button
+                        mat-icon-button
+                        (click)="downloadFile(i, 'ingresos')"
+                        [disabled]="!row?.adjunto"
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-green-600 bg-green-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:file_download"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Activo Column -->
+                <ng-container matColumnDef="activo">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "ACTIVO" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'd') | async)
+                          ? ''
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <mat-slide-toggle
+                        [checked]="
+                          row?.activoBool === 'true' || row?.activoBool === true
+                        "
+                        (change)="activateDisactivate(i, $event, 'ingresos')"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'd') | async)
+                        "
+                        color="primary">
+                      </mat-slide-toggle>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Editar Column -->
+                <ng-container matColumnDef="editar">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "EDITAR" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'u') | async)
+                          ? ('EDITAR' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="openUpdateDialog(i, 'ingresos')"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'u') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-accent-600 bg-accent-600/10">
+                        <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Eliminar Column -->
+                <ng-container matColumnDef="eliminar">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "ELIMINAR" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'd') | async)
+                          ? ('ELIMINAR' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="
+                          openDeleteDialog(confirmDeleteDialog, i, 'ingresos')
+                        "
+                        [disabled]="
+                          row?.activoBool === 'false' ||
+                          row?.activoBool === false ||
+                          !(_permissionService.hasPermission('i', 'd') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-red-600 bg-red-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:delete"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="[
+                    'fecha',
+                    'concepto',
+                    'descripcion',
+                    'cantidad',
+                    'adjunto',
+                    'activo',
+                    'editar',
+                    'eliminar'
+                  ]"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="
+                    let row;
+                    columns: [
+                      'fecha',
+                      'concepto',
+                      'descripcion',
+                      'cantidad',
+                      'adjunto',
+                      'activo',
+                      'editar',
+                      'eliminar'
+                    ]
+                  "></tr>
+              </table>
+
+              <mat-paginator
+                #paginatorIngresos
+                [pageSizeOptions]="[10, 25, 50, 100]"
+                [pageSize]="10"
+                showFirstLastButtons
+                class="sticky left-0">
+              </mat-paginator>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- TAB GASTOS -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="flex items-center gap-2">
+              <mat-icon
+                svgIcon="mat:trending_down"
+                class="text-red-600"></mat-icon>
+              <span class="text-red-600 font-medium">{{
+                "GASTOS" | translate
+              }}</span>
+            </div>
+          </ng-template>
+
+          <div class="p-4">
+            <!-- Header con buscador -->
+            <div class="flex items-center justify-between gap-4 flex-wrap mb-4">
+              <div class="flex-none w-full sm:w-auto">
+                <mat-form-field
+                  class="w-full sm:w-48"
+                  subscriptSizing="dynamic">
+                  <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+                  <input
+                    matInput
+                    [formControl]="searchCtrlGastos"
+                    placeholder="{{ 'BUSCAR' | translate }}"
+                    type="text" />
+                </mat-form-field>
+              </div>
+              <h2 class="m-0 title text-lg text-red-600 dark:text-red-300">
+                {{ "GASTOS_DE" | translate }} {{ selectedYear?.anyo }}
+              </h2>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Tabla Gastos -->
+            <div class="overflow-auto">
+              <table
+                mat-table
+                [dataSource]="dataSourceGastos"
+                #sortGastos="matSort"
+                matSort
+                class="w-full">
+                <!-- Fecha Column -->
+                <ng-container matColumnDef="fecha">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center">
+                    {{ "FECHA" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.fecha }}
+                  </td>
+                </ng-container>
+
+                <!-- Concepto Column -->
+                <ng-container matColumnDef="concepto">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "CONCEPTO" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.concepto }}
+                  </td>
+                </ng-container>
+
+                <!-- Descripción Column -->
+                <ng-container matColumnDef="descripcion">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-start">
+                    {{ "DESCRIPCION" | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-start">
+                    {{ row?.descripcion }}
+                  </td>
+                </ng-container>
+
+                <!-- Cantidad Column -->
+                <ng-container matColumnDef="cantidad">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="text-center whitespace-nowrap">
+                    {{ "CANTIDAD" | translate }} ({{ "" | currencySymbol }})
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="text-center">
+                    {{ row?.cantidad | number: "1.2-2" }}
+                  </td>
+                </ng-container>
+
+                <!-- Adjunto Column -->
+                <ng-container matColumnDef="adjunto">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "ADJUNTO" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div class="flex justify-center">
+                      <button
+                        mat-icon-button
+                        (click)="downloadFile(i, 'gastos')"
+                        [disabled]="!row?.adjunto"
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-red-600 bg-red-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:file_download"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Activo Column -->
+                <ng-container matColumnDef="activo">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "ACTIVO" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'd') | async)
+                          ? ''
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <mat-slide-toggle
+                        [checked]="
+                          row?.activoBool === 'true' || row?.activoBool === true
+                        "
+                        (change)="activateDisactivate(i, $event, 'gastos')"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'd') | async)
+                        "
+                        color="primary">
+                      </mat-slide-toggle>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Editar Column -->
+                <ng-container matColumnDef="editar">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "EDITAR" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'u') | async)
+                          ? ('EDITAR' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="openUpdateDialog(i, 'gastos')"
+                        [disabled]="
+                          !(_permissionService.hasPermission('i', 'u') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-accent-600 bg-accent-600/10">
+                        <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Eliminar Column -->
+                <ng-container matColumnDef="eliminar">
+                  <th mat-header-cell *matHeaderCellDef class="text-center">
+                    {{ "ELIMINAR" | translate }}
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let row; let i = index"
+                    class="text-center">
+                    <div
+                      class="flex justify-center"
+                      [matTooltip]="
+                        (_permissionService.hasPermission('i', 'd') | async)
+                          ? ('ELIMINAR' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                      ">
+                      <button
+                        mat-icon-button
+                        (click)="
+                          openDeleteDialog(confirmDeleteDialog, i, 'gastos')
+                        "
+                        [disabled]="
+                          row?.activoBool === 'false' ||
+                          row?.activoBool === false ||
+                          !(_permissionService.hasPermission('i', 'd') | async)
+                        "
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-red-600 bg-red-600/10">
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:delete"></mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="[
+                    'fecha',
+                    'concepto',
+                    'descripcion',
+                    'cantidad',
+                    'adjunto',
+                    'activo',
+                    'editar',
+                    'eliminar'
+                  ]"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="
+                    let row;
+                    columns: [
+                      'fecha',
+                      'concepto',
+                      'descripcion',
+                      'cantidad',
+                      'adjunto',
+                      'activo',
+                      'editar',
+                      'eliminar'
+                    ]
+                  "></tr>
+              </table>
+
+              <mat-paginator
+                #paginatorGastos
+                [pageSizeOptions]="[10, 25, 50, 100]"
+                [pageSize]="10"
+                showFirstLastButtons>
+              </mat-paginator>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>
+
+<!-- CONFIRM DELETE DIALOG -->
+<ng-template #confirmDeleteDialog>
+  <h2 mat-dialog-title>{{ "CONFIRMACION" | translate }}</h2>
+  <mat-dialog-content>
+    <p>{{ "DESEA_CONTINUAR" | translate }}</p>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="deleteIngresoGastoLine()">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

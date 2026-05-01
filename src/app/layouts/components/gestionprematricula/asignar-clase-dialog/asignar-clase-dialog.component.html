@@ -1,0 +1,59 @@
+<div class="w-full">
+  <!-- Header -->
+  <div
+    class="flex items-center justify-between px-6 py-4 bg-primary-600 border-b border-primary-700">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+        <mat-icon svgIcon="mat:swap_horiz" class="text-white !w-5 !h-5">
+        </mat-icon>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-semibold text-white">
+          {{ "GESTION_PREMATRICULA.ASIGNAR_MANUALMENTE" | translate }}
+        </h2>
+        <p class="text-sm text-white">
+          {{ data.alumno_nombre }}
+        </p>
+      </div>
+    </div>
+
+    <button
+      mat-icon-button
+      (click)="cancelar()"
+      class="text-white hover:text-white">
+      <mat-icon svgIcon="mat:close"></mat-icon>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="p-6">
+    <p class="text-sm text-secondary mb-4">
+      {{ "GESTION_PREMATRICULA.SELECCIONAR_CLASE_DESC" | translate }}
+    </p>
+
+    <clase-selector
+      [optionToExecute]="'getclasesofcourse'"
+      [data]="data.id_curso_matricula"
+      [required]="true"
+      (selected)="onClaseSelected($event)">
+    </clase-selector>
+  </div>
+
+  <!-- Footer -->
+  <div
+    class="flex justify-end gap-3 px-6 py-4 border-t border-foreground/10 bg-foreground/5">
+    <button mat-stroked-button (click)="cancelar()">
+      {{ "CANCELAR" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="confirmar()"
+      [disabled]="!idClaseSeleccionada">
+      <mat-icon svgIcon="mat:check" class="ltr:mr-2 rtl:ml-2"></mat-icon>
+      {{ "ASIGNAR" | translate }}
+    </button>
+  </div>
+</div>

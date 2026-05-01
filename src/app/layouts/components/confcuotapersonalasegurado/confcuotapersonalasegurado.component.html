@@ -1,0 +1,212 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "TARIFAS_PERSONALIZADAS" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div class="card overflow-auto -mt-16">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky start-0 flex items-center">
+        <h2
+          class="title my-0 ltr:pr-4 rtl:pl-4 ltr:mr-4 rtl:ml-4 ltr:border-r rtl:border-l flex-none">
+          <div>{{ "FUTUROS" | translate }}</div>
+          <mat-slide-toggle
+            [checked]="cpi_only"
+            color="primary"
+            (change)="setCpiOnly($event)"
+            labelPosition="before"></mat-slide-toggle>
+        </h2>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+          <input
+            matInput
+            [formControl]="searchCtrl"
+            placeholder="{{ 'BUSCAR' | translate }}"
+            type="text" />
+        </mat-form-field>
+
+        <span class="flex-1"></span>
+
+        <div
+          [matTooltip]="
+            (_permissionService.hasPermission('i', 'w') | async)
+              ? ('NUEVA_TARIFA' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            class="ltr:ml-4 rtl:mr-4 flex-none"
+            color="primary"
+            (click)="createCuotaPersonalizada()"
+            [disabled]="!(_permissionService.hasPermission('i', 'w') | async)"
+            mat-mini-fab
+            type="button">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSource"
+        class="w-full whitespace-nowrap text-center align-middle"
+        mat-table
+        matSort>
+        <!-- Foto Column -->
+        <ng-container matColumnDef="foto">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ "IMAGEN" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="w-10 min-w-10 pr-0">
+            <img
+              [src]="getImageUrl(row.foto)"
+              (error)="setImageOnError($event)"
+              class="avatar h-10 w-10 rounded-full object-cover"
+              loading="lazy" />
+          </td>
+        </ng-container>
+
+        <!-- DNI Column -->
+        <ng-container matColumnDef="dni">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "NUM_DOC" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.dni }}
+          </td>
+        </ng-container>
+
+        <!-- Num Persona Column -->
+        <ng-container matColumnDef="num_persona">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CODIGO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.num_persona }}
+          </td>
+        </ng-container>
+
+        <!-- Nombre Column -->
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "NOMBRE" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.nombre }}
+          </td>
+        </ng-container>
+
+        <!-- Año Column -->
+        <ng-container matColumnDef="anyo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "ANYO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.anyo }}
+          </td>
+        </ng-container>
+
+        <!-- Tarifa Column -->
+        <ng-container matColumnDef="tarifa">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "TARIFA" | translate }} ({{ "" | currencySymbol }})
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.tarifa }}
+          </td>
+        </ng-container>
+
+        <!-- Activo Column -->
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "ACTIVO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            <div
+              [matTooltip]="
+                (_permissionService.hasPermission('i', 'd') | async)
+                  ? ''
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <mat-slide-toggle
+                [checked]="row.activoBool === 'true'"
+                color="primary"
+                (change)="activateDisactivateCuotaPersonalizada(row, $event)"
+                [disabled]="
+                  !(_permissionService.hasPermission('i', 'd') | async)
+                "
+                labelPosition="before"></mat-slide-toggle>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ "EDITAR" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            <div
+              class="flex items-center justify-center text-center"
+              [matTooltip]="
+                (_permissionService.hasPermission('i', 'u') | async)
+                  ? ('EDITAR' | translate)
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <a
+                (click)="updateCuotaPersonalizada(row)"
+                [disabled]="
+                  !(_permissionService.hasPermission('i', 'u') | async)
+                "
+                class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-accent-600 bg-accent-600/10"
+                mat-icon-button>
+                <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+
+        <!-- No data row -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center py-6" [attr.colspan]="columns.length">
+            {{ "NO_ENCONTRADO_DATOS" | translate }}
+          </td>
+        </tr>
+      </table>
+
+      <mat-paginator
+        [pageSizeOptions]="[10, 25, 50, 75, 100]"
+        showFirstLastButtons></mat-paginator>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

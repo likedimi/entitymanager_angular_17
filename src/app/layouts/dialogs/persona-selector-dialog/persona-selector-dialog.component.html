@@ -1,0 +1,29 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <h1 mat-dialog-title class="text-xl font-semibold mb-2 mt-4">
+    {{ "SELECCIONE_UNA_PERSONA" | translate }}
+  </h1>
+  <div mat-dialog-content class="space-y-4">
+    <persona-selector
+      [required]="true"
+      [optionToExecute]="'onlyactivepersonas'"
+      formControlName="persona"
+      (personaSeleccionada)="onPersonaSeleccionada($event)">
+    </persona-selector>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <div mat-dialog-actions class="flex justify-between mt-2 mb-2">
+    <button
+      [mat-dialog-close]="form.controls.persona.value"
+      color="warn"
+      mat-flat-button
+      type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+
+    <button (click)="save()" color="primary" mat-flat-button type="button">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </div>
+</form>

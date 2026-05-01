@@ -1,0 +1,25 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ name ? name : ("HIJOS_A_CARGO" | translate) }}</mat-label>
+  <input
+    matInput
+    [formControl]="numHijosCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_NUMERO_HIJOS' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayNumHijos">
+    <mat-option
+      *ngFor="let numHijo of filteredNumHijos$ | async"
+      [value]="numHijo">
+      <div class="flex items-center space-x-2">
+        <span>{{ numHijo.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="numHijosCtrl.hasError('required') && numHijosCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

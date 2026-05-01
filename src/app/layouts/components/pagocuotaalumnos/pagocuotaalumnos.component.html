@@ -1,0 +1,584 @@
+<vex-page-layout class="mt-24">
+  <div
+    class="w-full flex flex-col md:flex-row items-center justify-center mt-8">
+    <div
+      class="w-full max-w-4xl flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+      <div class="w-full md:w-1/2 min-w-0 md:flex-1">
+        <curso-selector
+          [formControl]="cursoCtrl"
+          [optionToExecute]="'onlyactivecourses'"
+          class="w-full">
+        </curso-selector>
+      </div>
+      <div class="w-full md:w-1/2 min-w-0 md:flex-1">
+        <tutor-selector
+          [formControl]="tutorCtrl"
+          [optionToExecute]="'getalltutorsofcourse'"
+          class="w-full">
+        </tutor-selector>
+      </div>
+    </div>
+  </div>
+
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div class="flex-1">
+        <h1 class="title mt-0 mb-1">{{ "GESTION_CUOTAS" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="flex-1 flex justify-center gap-2 mt-4 sm:mt-0">
+        <div
+          [matTooltip]="
+            (_permissionService.hasPermission('e', 'w') | async)
+              ? ('NUEVO_PAGO' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            mat-mini-fab
+            color="primary"
+            type="button"
+            (click)="openInsertDialog(insertDialog)"
+            [disabled]="
+              ((!param?.id_tutor || param.id_tutor <= 0) &&
+                (!pagos?.length || !cursoCtrl.value || !tutorCtrl.value)) ||
+              !(_permissionService.hasPermission('e', 'w') | async)
+            ">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 hidden sm:flex justify-end ml-2">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    *ngIf="
+      pagos && pagos.length > 0 && pagos[0].id_histo_cuota_linea_alumno !== -1;
+      else noDataTemplate
+    "
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- TUTOR INFO & STATS -->
+    <div
+      *ngIf="
+        pagos && pagos.length > 0 && pagos[0].id_histo_cuota_linea_alumno !== -1
+      "
+      @fadeInUp
+      class="mb-6">
+      <!-- Tutor Info Card -->
+      <div class="card mb-6 overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b bg-primary/5">
+          <h2 class="m-0 title text-lg">
+            {{ "INFORMACION_DEL_TUTOR" | translate }}
+          </h2>
+        </div>
+        <div class="px-6 py-4">
+          <div class="flex flex-wrap items-center gap-6">
+            <img
+              [src]="getImageUrl(pagos[0].foto)"
+              (error)="setImageOnError($event)"
+              (mouseenter)="
+                openImageDialog(
+                  $event,
+                  getImageUrl(pagos[0].foto),
+                  pagos[0].num_tutor,
+                  pagos[0].nombre
+                )
+              "
+              (mouseleave)="closeImageDialog()"
+              class="avatar h-8 w-8 align-middle"
+              loading="lazy" />
+
+            <div
+              class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 flex-1">
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "NUM_DOC" | translate }}</span
+                >
+                <span class="text-sm">{{ pagos[0]?.dni }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "CODIGO" | translate }}</span
+                >
+                <span class="text-sm">{{ pagos[0]?.num_tutor }}</span>
+              </div>
+              <div class="flex flex-col col-span-2">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "NOMBRE_COMPLETO" | translate }}</span
+                >
+                <span class="text-sm font-medium">{{ pagos[0]?.nombre }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "FECHA_ALTA" | translate }}</span
+                >
+                <span class="text-sm">{{ pagos[0]?.fecha_alta }}</span>
+              </div>
+              <div class="flex flex-col items-start justify-center">
+                <div
+                  [matTooltip]="
+                    (_permissionService.hasPermission('e', 'r') | async)
+                      ? ('HIJOS' | translate)
+                      : ('SIN_PERMISOS' | translate)
+                  ">
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="openChildrenDialog(childrenDialog)"
+                    [disabled]="
+                      !(_permissionService.hasPermission('e', 'r') | async)
+                    ">
+                    <mat-icon svgIcon="mat:group"></mat-icon>
+                    {{ "HIJOS" | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div
+        class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6"
+        *ngIf="total_pagos">
+        <!-- TARIFA -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Línea lateral -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 bg-blue-600 dark:bg-blue-300 rounded-r"></div>
+
+          <div
+            class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300 flex items-center justify-center">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "TARIFA" | translate }}
+            </div>
+            <div class="text-xl font-bold text-default dark:text-default">
+              {{ total_pagos?.cuota_a_pagar | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGADO -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Línea lateral -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 bg-green-600 dark:bg-green-300 rounded-r"></div>
+
+          <div
+            class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-300 flex items-center justify-center">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "PAGADO" | translate }}
+            </div>
+            <div class="text-xl font-bold text-default dark:text-default">
+              {{ total_pagos?.qtt_pagada | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+
+        <!-- PENDIENTE -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Línea lateral dinámica -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 rounded-r"
+            [ngClass]="
+              total_pagos.qtt_pendiente > 0
+                ? 'bg-red-600 dark:bg-red-300'
+                : 'bg-primary-600 dark:bg-primary-300'
+            "></div>
+
+          <div
+            class="w-12 h-12 rounded-full flex items-center justify-center"
+            [ngClass]="
+              total_pagos.qtt_pendiente > 0
+                ? 'bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-300'
+                : 'bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
+            ">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div
+              class="text-sm"
+              [ngClass]="
+                total_pagos.qtt_pend_percent > 0
+                  ? 'text-red-600 dark:text-red-300'
+                  : 'text-primary-600 dark:text-primary-300'
+              ">
+              {{ "PENDIENTE" | translate }}
+            </div>
+            <div class="text-xl font-bold text-default dark:text-default">
+              {{ total_pagos?.qtt_pendiente | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WARNING NO DATA -->
+    <div
+      *ngIf="showNoDataAlert"
+      class="bg-orange-100 dark:bg-orange-900/20 border-l-4 border-orange-500 dark:border-orange-400 text-orange-700 dark:text-orange-300 p-4 mb-6 flex items-center justify-between"
+      role="alert">
+      <div class="flex items-center">
+        <mat-icon class="mr-2" svgIcon="mat:warning"></mat-icon>
+        <p class="font-bold m-0 mr-1">{{ "AVISO" | translate }}:</p>
+        <p class="m-0">{{ "NO_TARIFA_CONFIGURADA" | translate }}</p>
+      </div>
+    </div>
+
+    <!-- PAYMENTS TABLE -->
+    <div
+      class="card overflow-hidden"
+      *ngIf="
+        pagos && pagos.length > 0 && pagos[0].id_histo_cuota_linea_alumno !== -1
+      ">
+      <div
+        class="px-6 py-4 border-b flex items-center justify-between bg-primary/5"
+        [ngClass]="getStatusColorClass()">
+        <h2 class="m-0 title text-lg">{{ "CUOTAS_DE_ALUMNO" | translate }}</h2>
+      </div>
+
+      <div class="overflow-auto">
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          matSort
+          class="whitespace-nowrap mb-2">
+          <!-- Pagado Column -->
+          <ng-container matColumnDef="pagado">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "PAGADO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.qtt_pagada | number: "1.2-2" }}
+            </td>
+          </ng-container>
+
+          <!-- Fecha Column -->
+          <ng-container matColumnDef="fecha">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "FECHA_PAGO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.fecha_pago }}
+            </td>
+          </ng-container>
+
+          <!-- Notas Column -->
+          <ng-container matColumnDef="notas">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "NOTAS" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div
+                class="flex justify-center"
+                [matTooltip]="
+                  (_permissionService.hasPermission('e', 'r') | async)
+                    ? ('NOTAS' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <a
+                  mat-icon-button
+                  (click)="openObsDialog(obsDialog, row, i)"
+                  [disabled]="
+                    !row.observaciones ||
+                    row.observaciones.length <= 0 ||
+                    !(_permissionService.hasPermission('e', 'r') | async)
+                  "
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon
+                    class="icon-sm"
+                    svgIcon="mat:description"></mat-icon>
+                </a>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Recibo Column -->
+          <ng-container matColumnDef="recibo">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "RECIBO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              <div class="flex justify-center">
+                <button
+                  mat-icon-button
+                  (click)="printRecipt(row)"
+                  [disabled]="row.qtt_pagada <= 0.0 || !is_usr"
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:receipt"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Eliminar Column -->
+          <ng-container matColumnDef="eliminar">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "ELIMINAR" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div
+                class="flex justify-center"
+                [matTooltip]="
+                  (_permissionService.hasPermission('e', 'd') | async)
+                    ? ('ELIMINAR' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <button
+                  mat-icon-button
+                  color="warn"
+                  (click)="openConfirmDeleteDialog(confirmDeleteDialog, row, i)"
+                  [disabled]="
+                    !row.id_histo_cuota_linea_alumno ||
+                    !(_permissionService.hasPermission('e', 'd') | async)
+                  "
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-red-600 bg-red-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:delete"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="[
+              'pagado',
+              'fecha',
+              'notas',
+              'recibo',
+              'eliminar'
+            ]"></tr>
+          <tr
+            mat-row
+            *matRowDef="
+              let row;
+              columns: ['pagado', 'fecha', 'notas', 'recibo', 'eliminar']
+            "></tr>
+        </table>
+      </div>
+    </div>
+  </vex-page-layout-content>
+
+  <ng-template #noDataTemplate>
+    <div
+      class="w-full sm:col-span-3 lg:col-span-3 flex flex-col items-center justify-center">
+      <!-- Imagen SVG -->
+      <img
+        src="assets/img/illustrations/no_data.svg"
+        class="w-full max-w-md h-auto"
+        style="min-height: 300px" />
+
+      <strong
+        class="mt-4 text-lg font-semibold text-center align-middle items-center text-primary-600 dark:text-primary-300">
+        {{ "SIN_DATOS" | translate }}
+      </strong>
+    </div>
+  </ng-template>
+</vex-page-layout>
+
+<!-- DIALOGS -->
+
+<!-- Insert Dialog -->
+<ng-template #insertDialog>
+  <h2 mat-dialog-title>{{ "NUEVO_PAGO" | translate }}</h2>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-4">
+      <mat-form-field appearance="outline" class="w-full mt-4">
+        <mat-label
+          >{{ "CANTIDAD" | translate }} ({{ "" | currencySymbol }})</mat-label
+        >
+        <input
+          matInput
+          type="number"
+          [(ngModel)]="cantidadTemp"
+          min="0.01"
+          step="0.01"
+          required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+        <textarea matInput [(ngModel)]="observacionesTemp" rows="3"></textarea>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      color="primary"
+      (click)="insertPaymentLine()"
+      [disabled]="!cantidadTemp || cantidadTemp <= 0">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Children Dialog -->
+<ng-template #childrenDialog>
+  <h2 mat-dialog-title>{{ "HIJOS_A_CARGO" | translate }}</h2>
+  <mat-dialog-content>
+    <div
+      class="overflow-auto"
+      *ngIf="alumnos && alumnos.length > 0; else noChildren">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b">
+            <th class="p-2">{{ "IMAGEN" | translate }}</th>
+            <th class="p-2">{{ "NOMBRE_COMPLETO" | translate }}</th>
+            <th class="p-2">{{ "CLASE" | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let alumno of alumnos" class="border-b last:border-0">
+            <td class="p-2">
+              <img
+                [src]="getImageUrl(alumno.foto)"
+                (error)="setImageOnError($event)"
+                (mouseenter)="
+                  openImageDialog(
+                    $event,
+                    getImageUrl(alumno.foto),
+                    alumno.num_alumno,
+                    alumno.nombre
+                  )
+                "
+                (mouseleave)="closeImageDialog()"
+                class="avatar h-8 w-8 align-middle"
+                loading="lazy" />
+            </td>
+            <td class="p-2 font-medium">{{ alumno?.nombre }}</td>
+            <td class="p-2">{{ alumno?.clase }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #noChildren>
+      <p class="text-center text-gray-500 dark:text-gray-400 py-4">
+        {{ "SIN_DATOS" | translate }}
+      </p>
+    </ng-template>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-flat-button mat-dialog-close color="primary" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Observations Dialog -->
+<ng-template #obsDialog>
+  <h2 mat-dialog-title>{{ "OBSERVACIONES" | translate }}</h2>
+  <mat-dialog-content>
+    <p class="p-4 bg-gray-50 dark:bg-gray-800 rounded">
+      {{ observacionesTemp || ("SIN_DATOS" | translate) }}
+    </p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-flat-button color="primary" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Confirm Delete Dialog -->
+<ng-template #confirmDeleteDialog>
+  <h2 mat-dialog-title>{{ "CONFIRMACION" | translate }}</h2>
+  <mat-dialog-content>
+    <p>{{ "DESEA_CONTINUAR" | translate }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="deletePaymentLine()">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- PDF REPORT HIDDEN CONTAINER REMOVED TEMPORARILY -->

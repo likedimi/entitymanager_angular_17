@@ -1,0 +1,170 @@
+<vex-page-layout class="mt-24">
+  <form
+    [formGroup]="form"
+    class="w-full flex flex-col md:flex-row items-center justify-center mt-8">
+    <div
+      class="w-full max-w-4xl flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+      <curso-selector
+        class="w-full md:w-1/3 min-w-0 md:flex-1"
+        formControlName="curso"
+        [required]="true"
+        [optionToExecute]="'onlyactivecourses'">
+      </curso-selector>
+    </div>
+  </form>
+
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "ASISTENCIA" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div class="card overflow-auto -mt-16">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky left-0 flex flex-nowrap items-center">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+          <input
+            matInput
+            [formControl]="searchCtrl"
+            placeholder="{{ 'BUSCAR' | translate }}"
+            type="text" />
+        </mat-form-field>
+      </div>
+
+      <table
+        *ngIf="dataSource?.data?.length > 0; else noDataTemplate"
+        mat-table
+        [dataSource]="dataSource"
+        matSort
+        class="w-full whitespace-nowrap text-center align-middle">
+        <ng-container
+          *ngFor="let column of columns"
+          [matColumnDef]="column.property">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ column.label }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="py-2 px-4">
+            <ng-container [ngSwitch]="column.property">
+              <ng-container *ngSwitchCase="'foto'">
+                <img
+                  class="w-12 h-12 rounded-full object-cover mx-auto"
+                  [src]="getImageUrl(row.foto)"
+                  (error)="setImageOnError($event)"
+                  loading="lazy" />
+              </ng-container>
+              <ng-container *ngSwitchCase="'asistencias'">
+                <button
+                  type="button"
+                  (click)="loadDetail(row, 'asistencias')"
+                  [disabled]="!row.asistencias || row.asistencias == 0"
+                  class="w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium bg-green-100 text-green-800 hover:bg-green-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                  {{ row.asistencias }}
+                </button>
+              </ng-container>
+              <ng-container *ngSwitchCase="'ausencias'">
+                <button
+                  type="button"
+                  (click)="loadDetail(row, 'ausencias')"
+                  [disabled]="!row.ausencias || row.ausencias == 0"
+                  [ngClass]="{
+                    'bg-red-100 text-red-800 hover:bg-red-200':
+                      row.ausencias > 0,
+                    'bg-green-100 text-green-800 hover:bg-green-200':
+                      row.ausencias == 0
+                  }"
+                  class="w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                  {{ row.ausencias }}
+                </button>
+              </ng-container>
+              <ng-container *ngSwitchCase="'retrasos'">
+                <button
+                  type="button"
+                  (click)="loadDetail(row, 'retrasos')"
+                  [disabled]="!row.retrasos || row.retrasos == 0"
+                  [ngClass]="{
+                    'bg-red-100 text-red-800 hover:bg-red-200':
+                      row.retrasos > 0,
+                    'bg-green-100 text-green-800 hover:bg-green-200':
+                      row.retrasos == 0
+                  }"
+                  class="w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                  {{ row.retrasos }}
+                </button>
+              </ng-container>
+              <ng-container *ngSwitchCase="'infracciones'">
+                <button
+                  type="button"
+                  (click)="getInfringementsOfStudient(row)"
+                  [disabled]="!row.infracciones || row.infracciones == 0"
+                  [ngClass]="{
+                    'bg-red-100 text-red-800 hover:bg-red-200':
+                      row.infracciones > 0,
+                    'bg-green-100 text-green-800 hover:bg-green-200':
+                      row.infracciones == 0
+                  }"
+                  class="w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed">
+                  {{ row.infracciones }}
+                </button>
+              </ng-container>
+              <ng-container *ngSwitchDefault>
+                {{ row[column.property] }}
+              </ng-container>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="visibleColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: visibleColumns"></tr>
+      </table>
+
+      <mat-paginator
+        [style.display]="dataSource?.data?.length > 0 ? 'flex' : 'none'"
+        showFirstLastButtons="true"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageSize]="pageSize"
+        class="sticky left-0">
+      </mat-paginator>
+
+      <ng-template #noDataTemplate>
+        <div
+          class="w-full sm:col-span-3 lg:col-span-3 flex flex-col items-center justify-center">
+          <!-- Imagen SVG -->
+          <img
+            src="assets/img/illustrations/no_data.svg"
+            class="w-full max-w-md h-auto"
+            style="min-height: 300px" />
+
+          <strong
+            class="mt-4 text-lg font-semibold text-center align-middle items-center text-primary-600 dark:text-primary-300">
+            {{ "SIN_DATOS" | translate }}
+          </strong>
+        </div>
+      </ng-template>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

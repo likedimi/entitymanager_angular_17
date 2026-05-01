@@ -1,0 +1,24 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "MES" | translate }}</mat-label>
+  <input
+    type="text"
+    matInput
+    [formControl]="mesCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UNA_MENSUALIDAD' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayMes">
+    <mat-option *ngFor="let mes of filteredMeses$ | async" [value]="mes">
+      <div class="flex items-center space-x-2">
+        <span>{{ mes.mes_string }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="mesCtrl.hasError('required') && mesCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

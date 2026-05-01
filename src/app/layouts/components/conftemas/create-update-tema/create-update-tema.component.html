@@ -1,0 +1,108 @@
+<h2 mat-dialog-title>
+  {{
+    mode === "create"
+      ? ("NUEVO_TEMA" | translate)
+      : ("MODIFICAR_TEMA" | translate)
+  }}
+</h2>
+
+<mat-divider></mat-divider>
+
+<form [formGroup]="form" class="h-full overflow-auto p-4 space-y-4">
+  <!-- Selector de Curso -->
+  <curso-selector
+    [required]="true"
+    [optionToExecute]="'onlyactivecourses'"
+    formControlName="curso"
+    class="w-full">
+  </curso-selector>
+
+  <!-- Selector de Evaluación -->
+  <div [class.hidden]="!form.get('curso')?.value">
+    <evaluacion-selector
+      [required]="true"
+      [optionToExecute]="'getevalsbycourse'"
+      formControlName="evaluacion"
+      class="w-full">
+    </evaluacion-selector>
+  </div>
+
+  <!-- Selector de Clase -->
+  <div [class.hidden]="!form.get('evaluacion')?.value">
+    <clase-selector
+      [required]="true"
+      [optionToExecute]="'getclasesofevalmateria'"
+      formControlName="clase"
+      class="w-full">
+    </clase-selector>
+  </div>
+
+  <!-- Selector de Materia -->
+  <div [class.hidden]="!form.get('clase')?.value">
+    <materia-selector
+      [required]="true"
+      [optionToExecute]="'getmateriasofclase'"
+      formControlName="materia"
+      class="w-full">
+    </materia-selector>
+  </div>
+
+  <!-- Campo Código (Tema) -->
+  <div [class.hidden]="!form.get('materia')?.value">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "CODIGO" | translate }}</mat-label>
+      <input matInput formControlName="codigo" required />
+      <mat-error *ngIf="form.controls['codigo']?.hasError('required')">
+        {{ "CAMPO_OBLIGATORIO" | translate }}
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <!-- Campo Conversión -->
+  <div [class.hidden]="!form.get('codigo')?.value">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "CONVERSION" | translate }}</mat-label>
+      <input
+        matInput
+        formControlName="conversion"
+        type="number"
+        step="0.01"
+        min="0"
+        max="100"
+        required />
+      <mat-error *ngIf="form.controls['conversion']?.hasError('required')">
+        {{ "CAMPO_OBLIGATORIO" | translate }}
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <!-- Campo Peso -->
+  <div [class.hidden]="!form.get('conversion')?.value">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>{{ "PESO" | translate }} (%)</mat-label>
+      <input
+        matInput
+        formControlName="peso"
+        type="number"
+        step="0.01"
+        min="0"
+        max="100"
+        required />
+      <mat-error *ngIf="form.controls['peso']?.hasError('required')">
+        {{ "CAMPO_OBLIGATORIO" | translate }}
+      </mat-error>
+    </mat-form-field>
+  </div>
+</form>
+
+<mat-divider></mat-divider>
+
+<!-- Botones -->
+<mat-dialog-actions class="flex justify-between m-2">
+  <button mat-flat-button mat-dialog-close color="warn" type="button">
+    {{ "VOLVER" | translate }}
+  </button>
+  <button (click)="save()" color="primary" mat-flat-button type="button">
+    {{ "ACEPTAR" | translate }}
+  </button>
+</mat-dialog-actions>

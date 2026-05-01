@@ -1,0 +1,424 @@
+<vex-page-layout class="mt-24">
+  <!-- Filtros arriba del header -->
+  <form [formGroup]="form">
+    <div
+      class="w-full flex flex-col md:flex-row items-center justify-center mt-8">
+      <div
+        class="w-full max-w-4xl flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+        <div class="w-full md:w-1/2 min-w-0 md:flex-1">
+          <anyo-selector
+            formControlName="anyo"
+            [optionToExecute]="'getyears'"
+            class="w-full">
+          </anyo-selector>
+        </div>
+        <div class="w-full md:w-1/2 min-w-0 md:flex-1">
+          <socio-selector
+            formControlName="socio"
+            [anyo]="$any(form.get('anyo')?.value)?.anyo"
+            [optionToExecute]="'sociosofyear'"
+            class="w-full">
+          </socio-selector>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <!-- Título y breadcrumbs (izquierda) -->
+      <div class="flex-1">
+        <h1 class="title mt-0 mb-1">{{ "GESTION_CUOTAS" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <!-- Botones de acción (centro) -->
+      <div class="flex gap-2 justify-center flex-1 mt-4 sm:mt-0">
+        <span
+          [matTooltip]="
+            (_permissionService.hasPermission('s', 'w') | async)
+              ? ('PAGO_MASIVO' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            mat-mini-fab
+            color="primary"
+            type="button"
+            (click)="openMassivePayment()"
+            [disabled]="
+              !showPartnerCard ||
+              !pagos ||
+              pagos.length === 0 ||
+              !(_permissionService.hasPermission('s', 'w') | async)
+            ">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </span>
+        <button
+          mat-mini-fab
+          color="primary"
+          type="button"
+          (click)="printReceipt(-1)"
+          [disabled]="!showPartnerCard || !is_usr"
+          [matTooltip]="'RECIBO' | translate">
+          <mat-icon svgIcon="mat:description"></mat-icon>
+        </button>
+      </div>
+
+      <!-- Toggle boxed/fullwidth (derecha) -->
+      <div class="hidden sm:flex justify-end flex-1">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    *ngIf="pagos && pagos.length > 0; else noDataTemplate"
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- SOCIO INFO & STATS -->
+    <div *ngIf="pagos && pagos.length > 0" @fadeInUp class="mb-6">
+      <!-- Socio Info Card -->
+      <div class="card mb-6 overflow-hidden shadow-lg">
+        <div class="px-6 py-4 border-b bg-primary/5">
+          <h2 class="m-0 title text-lg">
+            {{ "INFORMACION_DEL_SOCIO" | translate }}
+          </h2>
+        </div>
+        <div class="px-6 py-4">
+          <div class="flex flex-wrap items-center gap-6">
+            <img
+              [src]="getImageUrl(pagos[0].foto)"
+              (error)="setImageOnError($event)"
+              (mouseenter)="
+                openImageDialog(
+                  $event,
+                  getImageUrl(pagos[0].foto),
+                  pagos[0].num_socio,
+                  pagos[0].nombre
+                )
+              "
+              (mouseleave)="closeImageDialog()"
+              class="avatar h-8 w-8 align-middle"
+              loading="lazy" />
+
+            <div
+              class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 flex-1">
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "NUM_DOC" | translate }}</span
+                >
+                <span class="text-sm">{{ pagos[0]?.dni }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "CODIGO" | translate }}</span
+                >
+                <span class="text-sm">{{ pagos[0]?.num_socio }}</span>
+              </div>
+              <div class="flex flex-col col-span-2">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "NOMBRE_COMPLETO" | translate }}</span
+                >
+                <span class="text-sm font-medium">{{ pagos[0]?.nombre }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "FECHA_ALTA" | translate }}</span
+                >
+                <span class="text-sm">{{ pagos[0]?.fecha_alta }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div
+        class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6"
+        *ngIf="total_pagos">
+        <!-- TARIFA -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Barra lateral -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 bg-blue-600 dark:bg-blue-300 rounded-r"></div>
+
+          <div
+            class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300 flex items-center justify-center">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "TARIFA" | translate }}
+            </div>
+            <div class="text-xl font-bold">
+              {{ total_pagos?.cuota_a_pagar | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGADO -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Barra lateral -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 bg-green-600 dark:bg-green-300 rounded-r"></div>
+
+          <div
+            class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-300 flex items-center justify-center">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "PAGADO" | translate }}
+            </div>
+            <div class="text-xl font-bold">
+              {{ total_pagos?.qtt_pagada | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+
+        <!-- PENDIENTE -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Barra lateral dinámica -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 rounded-r"
+            [ngClass]="
+              total_pagos.qtt_pendiente > 0
+                ? 'bg-red-600 dark:bg-red-300'
+                : 'bg-primary-600 dark:bg-primary-300'
+            "></div>
+
+          <div
+            class="w-12 h-12 rounded-full flex items-center justify-center"
+            [ngClass]="
+              total_pagos.qtt_pendiente > 0
+                ? 'bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-300'
+                : 'bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
+            ">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div
+              class="text-sm"
+              [ngClass]="
+                total_pagos.qtt_pend_percent > 0
+                  ? 'text-red-600 dark:text-red-300'
+                  : 'text-primary-600 dark:text-primary-300'
+              ">
+              {{ "PENDIENTE" | translate }}
+            </div>
+            <div class="text-xl font-bold">
+              {{ total_pagos?.qtt_pendiente | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS TABLE -->
+    <div class="card overflow-hidden" *ngIf="pagos && pagos.length > 0">
+      <div
+        class="px-6 py-4 border-b flex items-center justify-between bg-primary/5">
+        <h2 class="m-0 title text-lg">{{ "CUOTAS_DE_SOCIO" | translate }}</h2>
+      </div>
+
+      <div class="overflow-auto">
+        <table
+          mat-table
+          [dataSource]="dataSource"
+          matSort
+          class="whitespace-nowrap mb-2">
+          <!-- Mensualidad Column -->
+          <ng-container matColumnDef="mensualidad">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "MENSUALIDAD" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.mes_string }}
+            </td>
+          </ng-container>
+
+          <!-- Pagado Column -->
+          <ng-container matColumnDef="pagado">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "PAGADO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.qtt_pagada | number: "1.2-2" }}
+            </td>
+          </ng-container>
+
+          <!-- Fecha Column -->
+          <ng-container matColumnDef="fecha_pago">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "FECHA_PAGO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.fecha_pago }}
+            </td>
+          </ng-container>
+
+          <!-- Método Column -->
+          <ng-container matColumnDef="metodo">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "METODO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.tipopago_string | translate }}
+            </td>
+          </ng-container>
+
+          <!-- Acciones Column -->
+          <ng-container matColumnDef="acciones">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "ACCIONES" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              <div class="flex items-center justify-center gap-1">
+                <!-- Notas -->
+                <a
+                  mat-icon-button
+                  (click)="openNotes(obsDialog, row)"
+                  [disabled]="
+                    !row.observaciones || row.observaciones.length <= 0
+                  "
+                  [matTooltip]="'NOTAS' | translate"
+                  class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon
+                    class="icon-sm"
+                    svgIcon="mat:description"></mat-icon>
+                </a>
+
+                <!-- Pagar -->
+                <span
+                  [matTooltip]="
+                    (_permissionService.hasPermission('s', 'w') | async)
+                      ? ('PAGAR' | translate)
+                      : ('SIN_PERMISOS' | translate)
+                  ">
+                  <button
+                    mat-icon-button
+                    (click)="pay(row)"
+                    [disabled]="
+                      row.qtt_pagada > 0 ||
+                      row.tipopago == 1 ||
+                      !(_permissionService.hasPermission('s', 'w') | async)
+                    "
+                    class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-green-600 bg-green-600/10">
+                    <mat-icon
+                      class="icon-sm"
+                      svgIcon="mat:attach_money"></mat-icon>
+                  </button>
+                </span>
+
+                <!-- Recibo -->
+                <button
+                  mat-icon-button
+                  (click)="printReceipt(row)"
+                  [disabled]="row.qtt_pagada <= 0.0 || !is_usr"
+                  [matTooltip]="'RECIBO' | translate"
+                  class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:receipt"></mat-icon>
+                </button>
+
+                <!-- Eliminar -->
+                <span
+                  [matTooltip]="
+                    (_permissionService.hasPermission('s', 'd') | async)
+                      ? ('ELIMINAR' | translate)
+                      : ('SIN_PERMISOS' | translate)
+                  ">
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    (click)="deletePayment(row)"
+                    [disabled]="
+                      !row.id_histo_cuota_linea_socio ||
+                      row.qtt_pagada <= 0 ||
+                      !(_permissionService.hasPermission('s', 'd') | async)
+                    "
+                    class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-red-600 bg-red-600/10">
+                    <mat-icon class="icon-sm" svgIcon="mat:delete"></mat-icon>
+                  </button>
+                </span>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+    </div>
+  </vex-page-layout-content>
+
+  <ng-template #noDataTemplate>
+    <div
+      class="w-full sm:col-span-3 lg:col-span-3 flex flex-col items-center justify-center">
+      <!-- Imagen SVG -->
+      <img
+        src="assets/img/illustrations/no_data.svg"
+        class="w-full max-w-md h-auto"
+        style="min-height: 300px" />
+
+      <strong
+        class="mt-4 text-lg font-semibold text-center align-middle items-center text-primary-600 dark:text-primary-300">
+        {{ "SIN_DATOS" | translate }}
+      </strong>
+    </div>
+  </ng-template>
+</vex-page-layout>
+
+<!-- DIALOGS -->
+
+<!-- Observations Dialog -->
+<ng-template #obsDialog>
+  <h2 mat-dialog-title>{{ "OBSERVACIONES" | translate }}</h2>
+  <mat-dialog-content>
+    <p class="p-4 bg-gray-50 dark:bg-gray-800 rounded">
+      {{ observacionesTemp || ("SIN_DATOS" | translate) }}
+    </p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-flat-button color="primary" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

@@ -1,0 +1,756 @@
+<div class="p-4 sm:p-6 lg:p-8">
+  <!-- Main Content - Solo se muestra cuando los datos están cargados -->
+  <div *ngIf="!isLoading" @stagger>
+    <!-- Welcome Section -->
+    <div class="mb-6" @fadeInUp>
+      <div
+        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <img
+            [src]="getImageUrl(userPhoto)"
+            (error)="setImageOnError($event)"
+            (mouseenter)="
+              openImageDialog($event, getImageUrl(userPhoto), '', userName)
+            "
+            (mouseleave)="closeImageDialog()"
+            class="w-14 h-14 rounded-full object-cover ring-2 ring-primary-500/20 cursor-pointer transition-transform duration-200 hover:scale-105"
+            alt="Profile"
+            loading="lazy" />
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
+              {{ getGreeting() }}, {{ userName }}
+            </h1>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-0.5">
+              <ng-container *ngIf="getTotalAlerts() > 0">
+                {{ "TIENES" | translate }}
+                <span class="font-semibold text-amber-600">{{
+                  getTotalAlerts()
+                }}</span>
+                {{ "ALERTAS_PENDIENTES" | translate }}
+              </ng-container>
+              <ng-container *ngIf="getTotalAlerts() === 0">
+                {{ "SIN_ALERTAS_PENDIENTES" | translate }}
+              </ng-container>
+            </p>
+          </div>
+        </div>
+        <div class="text-sm text-gray-500 dark:text-gray-400">
+          <span class="font-medium">{{ currentYear }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Cards Section - Estilo con gradientes suaves e iconos de fondo -->
+    <section
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"
+      @stagger>
+      <!-- Balance Card -->
+      <div
+        @fadeInUp
+        *ngIf="isAdmin || canViewIngresos"
+        (click)="onBalanceClick()"
+        class="relative overflow-hidden rounded-xl p-5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg"
+        [class.bg-gradient-to-br]="true"
+        [class.from-emerald-400]="balanceValue >= 0"
+        [class.to-emerald-500]="balanceValue >= 0"
+        [class.from-rose-400]="balanceValue < 0"
+        [class.to-rose-500]="balanceValue < 0">
+        <div class="flex items-start justify-between">
+          <div class="text-white">
+            <p class="text-sm font-medium opacity-90">
+              {{ "BALANCE_INGRESOS_GASTOS" | translate }}
+            </p>
+            <p class="text-2xl font-bold mt-1">
+              <ng-container *ngIf="balanceValue >= 0">{{
+                "BALANCE_POSITIVO" | translate
+              }}</ng-container>
+              <ng-container *ngIf="balanceValue < 0">{{
+                "BALANCE_NEGATIVO" | translate
+              }}</ng-container>
+            </p>
+            <p class="text-sm mt-2 opacity-90">
+              {{ formatCurrency(balanceValue) }}
+            </p>
+          </div>
+          <div class="p-2 bg-white/20 rounded-lg">
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                *ngIf="balanceValue >= 0"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+              <path
+                *ngIf="balanceValue < 0"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+        </div>
+        <div class="absolute -bottom-4 -end-4 opacity-10">
+          <svg
+            class="w-24 h-24 text-white"
+            fill="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Inconsistencias Card -->
+      <div
+        @fadeInUp
+        (click)="onInconsistenciasClick()"
+        class="relative overflow-hidden rounded-xl p-5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg"
+        [class.bg-gradient-to-br]="true"
+        [class.from-emerald-400]="inconsistenciasCount === 0"
+        [class.to-emerald-500]="inconsistenciasCount === 0"
+        [class.from-rose-400]="inconsistenciasCount > 0"
+        [class.to-rose-500]="inconsistenciasCount > 0">
+        <div class="flex items-start justify-between">
+          <div class="text-white">
+            <p class="text-sm font-medium opacity-90">
+              {{ "INCONSISTENCIAS" | translate }}
+            </p>
+            <p class="text-2xl font-bold mt-1">
+              <ng-container *ngIf="inconsistenciasCount === 0">{{
+                "TODO_EN_ORDEN" | translate
+              }}</ng-container>
+              <ng-container *ngIf="inconsistenciasCount > 0"
+                >{{ inconsistenciasCount }}
+                {{ "TIPOS_DETECTADOS" | translate }}</ng-container
+              >
+            </p>
+            <p class="text-sm mt-2 opacity-90">
+              <ng-container *ngIf="inconsistenciasCount === 0">{{
+                "SIN_INCONSISTENCIAS_DETECTADAS" | translate
+              }}</ng-container>
+              <ng-container *ngIf="inconsistenciasCount > 0"
+                >{{ "TOTAL_DE" | translate }} {{ inconsistenciasTotal }}
+                {{ "ERRORES" | translate }}</ng-container
+              >
+            </p>
+          </div>
+          <div class="p-2 bg-white/20 rounded-lg">
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                *ngIf="inconsistenciasCount === 0"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <path
+                *ngIf="inconsistenciasCount > 0"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="absolute -bottom-4 -end-4 opacity-10">
+          <svg
+            class="w-24 h-24 text-white"
+            fill="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Vencimientos Card -->
+      <div
+        @fadeInUp
+        *ngIf="
+          isAdmin || canViewEducacion || canViewSocios || canViewAsegurados
+        "
+        (click)="onVencimientosClick()"
+        class="relative overflow-hidden rounded-xl p-5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg"
+        [class.bg-gradient-to-br]="true"
+        [class.from-emerald-400]="vencimientosTotal === 0"
+        [class.to-emerald-500]="vencimientosTotal === 0"
+        [class.from-amber-400]="vencimientosTotal > 0"
+        [class.to-amber-500]="vencimientosTotal > 0">
+        <div class="flex items-start justify-between">
+          <div class="text-white">
+            <p class="text-sm font-medium opacity-90">
+              {{ "VENCIMIENTOS" | translate }}
+            </p>
+            <p class="text-2xl font-bold mt-1">
+              <ng-container *ngIf="vencimientosTotal === 0">{{
+                "TODO_EN_ORDEN" | translate
+              }}</ng-container>
+              <ng-container *ngIf="vencimientosTotal > 0"
+                >{{ vencimientosTotal }}
+                {{ "CASOS_DETECTADOS" | translate }}</ng-container
+              >
+            </p>
+            <p class="text-sm mt-2 opacity-90">
+              <ng-container *ngIf="vencimientosTotal === 0">{{
+                "SIN_VENCIMIENTOS_DETECTADOS" | translate
+              }}</ng-container>
+              <ng-container *ngIf="vencimientosTotal > 0">{{
+                "AVISO_VENCIMIENTO_PAGO" | translate
+              }}</ng-container>
+            </p>
+          </div>
+          <div class="p-2 bg-white/20 rounded-lg">
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="absolute -bottom-4 -end-4 opacity-10">
+          <svg
+            class="w-24 h-24 text-white"
+            fill="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Seguros Caducados Card -->
+      <div
+        @fadeInUp
+        *ngIf="isAdmin || canViewAsegurados"
+        (click)="onSegurosClick()"
+        class="relative overflow-hidden rounded-xl p-5 cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg"
+        [class.bg-gradient-to-br]="true"
+        [class.from-emerald-400]="asegExpireTotal === 0"
+        [class.to-emerald-500]="asegExpireTotal === 0"
+        [class.from-amber-400]="asegExpireTotal > 0"
+        [class.to-amber-500]="asegExpireTotal > 0">
+        <div class="flex items-start justify-between">
+          <div class="text-white">
+            <p class="text-sm font-medium opacity-90">
+              {{ "CARNE_ASEGURADO" | translate }}
+            </p>
+            <p class="text-2xl font-bold mt-1">
+              <ng-container *ngIf="asegExpireTotal === 0">{{
+                "TODO_EN_ORDEN" | translate
+              }}</ng-container>
+              <ng-container *ngIf="asegExpireTotal > 0"
+                >{{ asegExpireTotal }}
+                {{ "CASOS_DETECTADOS" | translate }}</ng-container
+              >
+            </p>
+            <p class="text-sm mt-2 opacity-90">
+              <ng-container *ngIf="asegExpireTotal === 0">{{
+                "TODO_EN_ORDEN" | translate
+              }}</ng-container>
+              <ng-container *ngIf="asegExpireTotal > 0">{{
+                "AVISO_CADUCIDAD" | translate
+              }}</ng-container>
+            </p>
+          </div>
+          <div class="p-2 bg-white/20 rounded-lg">
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+        </div>
+        <div class="absolute -bottom-4 -end-4 opacity-10">
+          <svg
+            class="w-24 h-24 text-white"
+            fill="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions Section - Responsive grid -->
+    <div class="mb-6" @fadeInUp>
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+        {{ "ACCIONES_RAPIDAS" | translate }}
+      </h2>
+
+      <!-- Grid responsive: 2 columnas en móvil, 4 en desktop -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <!-- Gestión Personas -->
+        <div class="space-y-2">
+          <h3
+            class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            {{ "GESTION_PERSONAS" | translate }}
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <a
+              *ngIf="isAdmin || canViewEducacion"
+              routerLink="/layoutapp/alumnos/gestionalumnos"
+              class="inline-flex items-center px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+              {{ "ALUMNOS" | translate }}
+            </a>
+            <a
+              *ngIf="isAdmin || canViewEducacion"
+              routerLink="/layoutapp/tutores/gestiontutores"
+              class="inline-flex items-center px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+              {{ "TUTORES" | translate }}
+            </a>
+            <a
+              *ngIf="isAdmin || canViewEducacion"
+              routerLink="/layoutapp/profesores/gestionprofesores"
+              class="inline-flex items-center px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+              {{ "PROFESORES" | translate }}
+            </a>
+            <a
+              *ngIf="isAdmin || canViewSocios"
+              routerLink="/layoutapp/socios/gestionsocios"
+              class="inline-flex items-center px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+              {{ "SOCIOS" | translate }}
+            </a>
+            <a
+              *ngIf="isAdmin || canViewAsegurados"
+              routerLink="/layoutapp/asegurados/gestionasegurados"
+              class="inline-flex items-center px-3 py-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-md text-xs font-medium hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors">
+              {{ "ASEGURADOS" | translate }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Gestión Cuotas -->
+        <div class="space-y-2">
+          <h3
+            class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            {{ "GESTION_CUOTAS" | translate }}
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <a
+              *ngIf="isAdmin || canViewEducacion"
+              routerLink="/layoutapp/pagos/alumnos"
+              class="inline-flex items-center px-3 py-1.5 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-xs font-medium hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors">
+              {{ "CUOTAS_ALUMNOS" | translate }}
+            </a>
+            <a
+              *ngIf="isAdmin || canViewSocios"
+              routerLink="/layoutapp/pagos/socios"
+              class="inline-flex items-center px-3 py-1.5 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-xs font-medium hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors">
+              {{ "CUOTAS_SOCIOS" | translate }}
+            </a>
+            <a
+              *ngIf="isAdmin || canViewAsegurados"
+              routerLink="/layoutapp/pagos/asegurados"
+              class="inline-flex items-center px-3 py-1.5 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-md text-xs font-medium hover:bg-green-100 dark:hover:bg-green-900/50 transition-colors">
+              {{ "RENOVACION_ASEGURADO" | translate }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Contabilidad -->
+        <div class="space-y-2">
+          <h3
+            class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            {{ "CONTABILIDAD" | translate }}
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <a
+              *ngIf="isAdmin || canViewIngresos"
+              routerLink="/layoutapp/contabilidad/altaingresosgastos"
+              class="inline-flex items-center px-3 py-1.5 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-md text-xs font-medium hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors">
+              {{ "NUEVO_INGRESO_GASTO" | translate }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Notificaciones -->
+        <div *ngIf="isAdmin" class="space-y-2">
+          <h3
+            class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            {{ "NOTIFICACIONES" | translate }}
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            <a
+              routerLink="/layoutapp/notificaciones/enviarnotificacion"
+              class="inline-flex items-center px-3 py-1.5 bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-md text-xs font-medium hover:bg-purple-100 dark:hover:bg-purple-900/50 transition-colors">
+              {{ "ENVIAR_NOTIFICACIONES" | translate }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- KPIs + Chart Column -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- KPIs Grid - Mismo estilo que cards de alerta -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-4" @stagger>
+          <!-- Total Alumnos -->
+          <div
+            @fadeInUp
+            *ngIf="isAdmin || canViewEducacion"
+            class="relative overflow-hidden rounded-xl p-5 bg-gradient-to-br from-blue-400 to-blue-500 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg">
+            <div class="flex items-start justify-between">
+              <div class="text-white">
+                <p class="text-sm font-medium opacity-90">
+                  {{ "ALUMNOS" | translate }}
+                </p>
+                <p class="text-3xl font-bold mt-1">
+                  {{ kpis?.total_alumnos || 0 }}
+                </p>
+              </div>
+              <div class="p-2 bg-white/20 rounded-lg">
+                <svg
+                  class="w-6 h-6 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+              </div>
+            </div>
+            <div class="absolute -bottom-4 -end-4 opacity-10">
+              <svg
+                class="w-20 h-20 text-white"
+                fill="currentColor"
+                viewBox="0 0 24 24">
+                <path
+                  d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Total Socios -->
+          <div
+            @fadeInUp
+            *ngIf="isAdmin || canViewSocios"
+            class="relative overflow-hidden rounded-xl p-5 bg-gradient-to-br from-orange-400 to-orange-500 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg">
+            <div class="flex items-start justify-between">
+              <div class="text-white">
+                <p class="text-sm font-medium opacity-90">
+                  {{ "SOCIOS" | translate }}
+                </p>
+                <p class="text-3xl font-bold mt-1">
+                  {{ kpis?.total_socios || 0 }}
+                </p>
+              </div>
+              <div class="p-2 bg-white/20 rounded-lg">
+                <svg
+                  class="w-6 h-6 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+            </div>
+            <div class="absolute -bottom-4 -end-4 opacity-10">
+              <svg
+                class="w-20 h-20 text-white"
+                fill="currentColor"
+                viewBox="0 0 24 24">
+                <path
+                  d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Total Asegurados -->
+          <div
+            @fadeInUp
+            *ngIf="isAdmin || canViewAsegurados"
+            class="relative overflow-hidden rounded-xl p-5 bg-gradient-to-br from-purple-400 to-purple-500 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg">
+            <div class="flex items-start justify-between">
+              <div class="text-white">
+                <p class="text-sm font-medium opacity-90">
+                  {{ "ASEGURADOS" | translate }}
+                </p>
+                <p class="text-3xl font-bold mt-1">
+                  {{ kpis?.total_asegurados || 0 }}
+                </p>
+              </div>
+              <div class="p-2 bg-white/20 rounded-lg">
+                <svg
+                  class="w-6 h-6 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+            </div>
+            <div class="absolute -bottom-4 -end-4 opacity-10">
+              <svg
+                class="w-20 h-20 text-white"
+                fill="currentColor"
+                viewBox="0 0 24 24">
+                <path
+                  d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Balance YTD -->
+          <div
+            @fadeInUp
+            *ngIf="isAdmin || canViewIngresos"
+            class="relative overflow-hidden rounded-xl p-5 transition-all duration-300 hover:scale-[1.02] hover:shadow-lg"
+            [class.bg-gradient-to-br]="true"
+            [class.from-emerald-400]="balanceDetailValue >= 0"
+            [class.to-emerald-500]="balanceDetailValue >= 0"
+            [class.from-rose-400]="balanceDetailValue < 0"
+            [class.to-rose-500]="balanceDetailValue < 0">
+            <div class="flex items-start justify-between">
+              <div class="text-white">
+                <p class="text-sm font-medium opacity-90">
+                  {{ "SALDO_NETO" | translate }}
+                </p>
+                <p class="text-2xl font-bold mt-1">
+                  {{ formatCurrency(balanceDetailValue) }}
+                </p>
+                <p class="text-xs mt-1 opacity-75">{{ currentYear }}</p>
+              </div>
+              <div class="p-2 bg-white/20 rounded-lg">
+                <svg
+                  class="w-6 h-6 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <div class="absolute -bottom-4 -end-4 opacity-10">
+              <svg
+                class="w-20 h-20 text-white"
+                fill="currentColor"
+                viewBox="0 0 24 24">
+                <path
+                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z" />
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Main Chart - Evolución Mensual igual que dashboardcontabilidad -->
+        <div class="card dark:bg-gray-800 dark:border-gray-700" @fadeInUp>
+          <div
+            class="border-b py-4 px-6 flex items-center justify-between dark:border-gray-700">
+            <div class="flex items-center gap-3">
+              <svg
+                class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+              </svg>
+              <h3 class="font-semibold dark:text-white">
+                {{ "EVOLUCION_MENSUAL" | translate }}
+              </h3>
+            </div>
+            <div class="flex items-center gap-4 text-sm">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                <span class="text-secondary dark:text-gray-400">{{
+                  "INGRESOS" | translate
+                }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                <span class="text-secondary dark:text-gray-400">{{
+                  "GASTOS" | translate
+                }}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+                <span class="text-secondary dark:text-gray-400">{{
+                  "BALANCE" | translate
+                }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="h-[350px]" *ngIf="evolucionMensualSeries?.length > 0">
+              <vex-chart
+                [options]="evolucionMensualOptions"
+                [series]="evolucionMensualSeries"></vex-chart>
+            </div>
+            <div
+              *ngIf="!evolucionMensualSeries?.length"
+              class="h-[350px] flex items-center justify-center">
+              <div class="animate-pulse flex flex-col items-center gap-2">
+                <div
+                  class="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full"></div>
+                <div
+                  class="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity Timeline Column -->
+      <div class="lg:col-span-1" @fadeInUp>
+        <div
+          class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 h-full">
+          <div
+            class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              {{ "ACTIVIDAD_RECIENTE" | translate }}
+            </h3>
+            <a
+              routerLink="/layoutapp/usuarios/perfilusuarioadmin"
+              class="inline-flex items-center gap-1 text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
+              {{ "MAS_INFO" | translate }}
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+          <div class="p-4 sm:p-6 max-h-[500px] overflow-y-auto scrollbar-hide">
+            <div *ngIf="recentActivity.length === 0" class="text-center py-8">
+              <svg
+                class="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                {{ "SIN_ACTIVIDAD_RECIENTE" | translate }}
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <div
+                *ngFor="let activity of recentActivity; let last = last"
+                class="relative">
+                <div class="flex gap-3">
+                  <div class="flex-shrink-0">
+                    <div
+                      class="w-8 h-8 rounded-full flex items-center justify-center"
+                      [ngClass]="{
+                        'bg-green-100 dark:bg-green-900/30':
+                          activity.accion?.toLowerCase() === 'insert',
+                        'bg-blue-100 dark:bg-blue-900/30':
+                          activity.accion?.toLowerCase() === 'update',
+                        'bg-red-100 dark:bg-red-900/30':
+                          activity.accion?.toLowerCase() === 'delete',
+                        'bg-gray-100 dark:bg-gray-700': ![
+                          'insert',
+                          'update',
+                          'delete'
+                        ].includes(activity.accion?.toLowerCase())
+                      }">
+                      <svg
+                        class="w-4 h-4"
+                        [ngClass]="getActivityColor(activity.accion)"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path
+                          *ngIf="activity.accion?.toLowerCase() === 'insert'"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        <path
+                          *ngIf="activity.accion?.toLowerCase() === 'update'"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        <path
+                          *ngIf="activity.accion?.toLowerCase() === 'delete'"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        <path
+                          *ngIf="
+                            !['insert', 'update', 'delete'].includes(
+                              activity.accion?.toLowerCase()
+                            )
+                          "
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p
+                      class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      {{ activity.descripcion || activity.modulo | translate }}
+                    </p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      {{ activity.autor | translate }} ·
+                      {{ formatDate(activity.fecha) }}
+                    </p>
+                  </div>
+                </div>
+                <div
+                  *ngIf="!last"
+                  class="absolute top-8 start-4 w-px h-full bg-gray-200 dark:bg-gray-700 -translate-x-1/2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

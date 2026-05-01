@@ -1,0 +1,286 @@
+<vex-page-layout class="mt-24">
+  <form
+    [formGroup]="form"
+    class="w-full flex flex-col md:flex-row items-center justify-center mt-8">
+    <div
+      class="w-full max-w-4xl flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+      <mat-form-field class="w-full md:w-1/3 min-w-0">
+        <mat-label>{{ "FECHA" | translate }}</mat-label>
+        <input
+          [matDatepicker]="datepickerInicio"
+          formControlName="fecha"
+          matInput
+          required />
+        <mat-datepicker-toggle
+          [for]="datepickerInicio"
+          matIconPrefix></mat-datepicker-toggle>
+        <mat-datepicker #datepickerInicio></mat-datepicker>
+        <mat-error *ngIf="form.controls['fecha']?.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+      </mat-form-field>
+
+      <clase-selector
+        #clasesSelector
+        class="w-full md:w-1/3 min-w-0 md:flex-1"
+        [required]="true"
+        [optionToExecute]="'getclasesbyteacher'"
+        formControlName="clase">
+      </clase-selector>
+
+      <materia-selector
+        class="w-full md:w-1/3 min-w-0 md:flex-1"
+        [required]="true"
+        [optionToExecute]="'getmateriasbyteacherandclass'"
+        formControlName="materia">
+      </materia-selector>
+    </div>
+  </form>
+
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "ASISTENCIA" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div class="card overflow-auto -mt-16">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky left-0 flex flex-nowrap items-center"
+        [ngClass]="{
+          'bg-green-100':
+            dataSource?.data?.length > 0 &&
+            dataSource?.data?.[0]?.id_asistencia > 0,
+          'bg-red-100':
+            dataSource?.data?.length > 0 &&
+            dataSource?.data?.[0]?.id_asistencia <= 0
+        }">
+        <!-- 2. Buscador (fixed width en móvil, auto en sm+) -->
+        <div class="flex-none mx-4">
+          <mat-form-field
+            class="w-24 sm:w-32 md:w-auto"
+            subscriptSizing="dynamic">
+            <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+            <input
+              matInput
+              [formControl]="searchCtrl"
+              placeholder="{{ 'BUSCAR' | translate }}"
+              [disabled]="dataSource?.data?.length == 0"
+              type="text" />
+          </mat-form-field>
+        </div>
+
+        <!-- Empuja el botón de filtros a la derecha -->
+        <span class="flex-1"></span>
+
+        <div
+          [matTooltip]="
+            (_permissionService.hasPermission('e', 'u') | async) || is_teacher
+              ? ('GUARDAR' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            class="ml-4 flex-none"
+            color="primary"
+            mat-mini-fab
+            type="button"
+            matTooltip="{{ 'GUARDAR' | translate }}"
+            (click)="insertOrUpdateAsistencia()"
+            [disabled]="
+              dataSource?.data?.length == 0 ||
+              !(
+                (_permissionService.hasPermission('e', 'u') | async) ||
+                is_teacher
+              )
+            ">
+            <mat-icon svgIcon="mat:check"></mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSource"
+        class="w-full whitespace-nowrap"
+        mat-table
+        matSort
+        *ngIf="dataSource?.data?.length > 0; else noDataTemplate">
+        <ng-container matColumnDef="espacio">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let row" class="w-8 min-w-8 p-0" mat-cell></td>
+        </ng-container>
+
+        <ng-container matColumnDef="foto">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let row" class="w-8 min-w-8 p-0" mat-cell>
+            <img
+              [src]="getImageUrl(row.foto)"
+              (error)="setImageOnError($event)"
+              (mouseenter)="
+                openImageDialog(
+                  $event,
+                  getImageUrl(row.foto),
+                  row.num_socio,
+                  row.nombre
+                )
+              "
+              (mouseleave)="closeImageDialog()"
+              class="avatar h-8 w-8 align-middle"
+              loading="lazy" />
+          </td>
+        </ng-container>
+
+        <ng-container
+          *ngFor="
+            let column of columns;
+            let colIndex = index;
+            trackBy: trackByProperty
+          ">
+          <ng-container
+            [matColumnDef]="column.property"
+            *ngIf="column.property != 'espacio' && column.property != 'foto'">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>
+              {{ column.label }}
+            </th>
+            <td
+              *matCellDef="let row; let rowIndex = index"
+              [ngClass]="column.cssClasses"
+              mat-cell>
+              <span *ngIf="column.property === 'nombre'">
+                {{ row[column.property] }}
+              </span>
+
+              <div
+                *ngIf="column.property === 'asistencia'"
+                class="text-center"
+                [matTooltip]="
+                  (_permissionService.hasPermission('e', 'd') | async) ||
+                  (_permissionService.hasPermission('e', 'u') | async) ||
+                  is_teacher
+                    ? ''
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <mat-slide-toggle
+                  [disabled]="
+                    !(
+                      (_permissionService.hasPermission('e', 'd') | async) ||
+                      (_permissionService.hasPermission('e', 'u') | async) ||
+                      is_teacher
+                    )
+                  "
+                  color="primary"
+                  labelPosition="before"
+                  [checked]="row.asistioBool === 'true'"
+                  (change)="
+                    onToggleAsistencia(row, $event.checked)
+                  "></mat-slide-toggle>
+              </div>
+
+              <div *ngIf="column.property === 'retraso'" class="text-center">
+                <mat-form-field class="sm:w-2/3 mt-6">
+                  <input
+                    matInput
+                    type="number"
+                    min="0"
+                    class="dark:bg-gray-800 dark:text-white"
+                    [(ngModel)]="row.retraso" />
+                  <mat-icon matIconPrefix svgIcon="mat:alarm"></mat-icon>
+                </mat-form-field>
+              </div>
+
+              <div
+                *ngIf="column.property === 'infraccion'"
+                class="flex items-center justify-center text-center">
+                <a
+                  [matTooltip]="
+                    (_permissionService.hasPermission('e', 'r') | async) ||
+                    is_teacher
+                      ? ('OBSERVACIONES' | translate)
+                      : ('SIN_PERMISOS' | translate)
+                  "
+                  [disabled]="
+                    !(
+                      (_permissionService.hasPermission('e', 'r') | async) ||
+                      is_teacher
+                    )
+                  "
+                  class="w-12 h-12 p-1 flex items-center justify-center text-center text-primary-600 bg-primary-600/10 hover:bg-hover border-2 border-primary-600 rounded-full"
+                  (click)="openTextFillerDialogComponent(row)"
+                  mat-icon-button>
+                  <mat-icon class="icon-md" svgIcon="mat:edit"></mat-icon>
+                </a>
+              </div>
+            </td>
+          </ng-container>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="visibleColumns"></tr>
+        <tr
+          mat-row
+          @fadeInUp
+          *matRowDef="let row; columns: visibleColumns"></tr>
+      </table>
+
+      <mat-paginator
+        [style.display]="dataSource?.data?.length > 0 ? 'flex' : 'none'"
+        showFirstLastButtons="true"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageSize]="pageSize"
+        class="sticky left-0">
+      </mat-paginator>
+
+      <ng-template #noDataTemplate>
+        <div
+          class="w-full sm:col-span-3 lg:col-span-3 flex flex-col items-center justify-center">
+          <!-- Imagen SVG -->
+          <img
+            src="assets/img/illustrations/no_data.svg"
+            class="w-full max-w-md h-auto"
+            style="min-height: 300px" />
+
+          <strong
+            class="mt-4 text-lg font-semibold text-center align-middle items-center text-primary-600 dark:text-primary-300">
+            {{ "SIN_DATOS" | translate }}
+          </strong>
+        </div>
+      </ng-template>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>
+
+<mat-menu #columnFilterMenu="matMenu" xPosition="before" yPosition="below">
+  <button
+    (click)="toggleColumnVisibility(column, $event)"
+    *ngFor="let column of columns"
+    class="mat-menu-item block">
+    <mat-checkbox
+      (click)="$event.stopPropagation()"
+      [(ngModel)]="column.visible"
+      color="primary">
+      {{ column.label }}
+    </mat-checkbox>
+  </button>
+</mat-menu>

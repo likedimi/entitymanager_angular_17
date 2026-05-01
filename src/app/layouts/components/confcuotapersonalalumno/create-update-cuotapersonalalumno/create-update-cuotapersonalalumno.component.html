@@ -1,0 +1,116 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'create'">
+      {{ "NUEVA_TARIFA" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'update'">
+      {{ "MODIFICAR_TARIFA" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <!-- Curso selector (solo en modo crear) -->
+    <div class="flex flex-col sm:flex-row mt-4" *ngIf="mode === 'create'">
+      <curso-selector
+        class="flex-auto"
+        formControlName="id_curso_matricula"
+        [required]="true"
+        optionToExecute="onlyactivecourses"
+        (selected)="onCursoSelected($event)">
+      </curso-selector>
+    </div>
+
+    <!-- Curso (solo lectura en modo actualizar) -->
+    <div class="flex flex-col sm:flex-row mt-4" *ngIf="mode === 'update'">
+      <mat-form-field
+        appearance="outline"
+        class="flex-auto opacity-60 pointer-events-none">
+        <mat-label>{{ "CURSO" | translate }}</mat-label>
+        <input
+          [value]="data?.curso"
+          matInput
+          type="text"
+          autocomplete="off"
+          readonly
+          class="cursor-default" />
+      </mat-form-field>
+    </div>
+
+    <!-- Tutor selector (solo en modo crear, visible cuando hay curso seleccionado) -->
+    <div
+      class="flex flex-col sm:flex-row"
+      *ngIf="mode === 'create' && cursoData">
+      <tutor-selector
+        class="flex-auto"
+        formControlName="id_persona"
+        [required]="true"
+        optionToExecute="getalltutorsofcourse"
+        [data]="cursoData">
+      </tutor-selector>
+    </div>
+
+    <!-- Tutor (solo lectura en modo actualizar) -->
+    <div class="flex flex-col sm:flex-row" *ngIf="mode === 'update'">
+      <mat-form-field
+        appearance="outline"
+        class="flex-auto opacity-60 pointer-events-none">
+        <mat-label>{{ "TUTOR" | translate }}</mat-label>
+        <input
+          [value]="data?.nombre"
+          matInput
+          type="text"
+          autocomplete="off"
+          readonly
+          class="cursor-default" />
+      </mat-form-field>
+    </div>
+
+    <!-- Tarifa -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field appearance="outline" class="flex-auto">
+        <mat-label
+          >{{ "TARIFA" | translate }} ({{ "" | currencySymbol }})</mat-label
+        >
+        <input
+          formControlName="tarifa"
+          matInput
+          type="number"
+          autocomplete="off"
+          required
+          [step]="0.01"
+          [min]="0" />
+        <mat-error *ngIf="form.controls['tarifa']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-error *ngIf="form.controls['tarifa']?.hasError('min')">
+          {{ "VALOR_MINIMO_CERO" | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Observaciones -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field appearance="outline" class="flex-auto">
+        <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+        <textarea
+          formControlName="observaciones"
+          matInput
+          rows="3"
+          autocomplete="off"></textarea>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button (click)="save()" color="primary" mat-flat-button type="button">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

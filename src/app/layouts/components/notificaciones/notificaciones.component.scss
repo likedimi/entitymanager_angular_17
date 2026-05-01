@@ -1,0 +1,18 @@
+quill-editor {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* altura mínima cómoda */
+:host ::ng-deep .quill-box .ql-editor {
+  min-height: 20rem;     /* ajusta a tu gusto */
+}
+
+/* si NO quieres scroll interno y prefieres auto-crecimiento */
+:host ::ng-deep .quill-box .ql-container {
+  height: auto !important;
+}
+:host ::ng-deep .quill-box .ql-editor {
+  overflow-y: visible;    /* quita el scroll interno */
+}

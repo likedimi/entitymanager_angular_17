@@ -1,0 +1,24 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "SALA" | translate }}</mat-label>
+  <input
+    type="text"
+    matInput
+    [formControl]="salaCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UNA_SALA' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displaySala">
+    <mat-option *ngFor="let sala of filteredSalas$ | async" [value]="sala">
+      <div class="flex items-center space-x-2">
+        <span>{{ sala.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="salaCtrl?.hasError('required') && salaCtrl?.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

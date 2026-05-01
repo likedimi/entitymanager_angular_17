@@ -1,0 +1,86 @@
+<h2 mat-dialog-title class="text-xl font-medium">
+  {{
+    mode === "create"
+      ? ("NUEVO_HORARIO" | translate)
+      : ("MODIFICAR_HORARIO" | translate)
+  }}
+</h2>
+
+<mat-divider></mat-divider>
+
+<form [formGroup]="form" class="h-full overflow-auto p-6 space-y-4">
+  <!-- Curso Selector -->
+  <curso-selector
+    [required]="true"
+    [optionToExecute]="'onlyactivecourses'"
+    formControlName="curso"
+    class="w-full">
+  </curso-selector>
+
+  <!-- Evaluacion Selector -->
+  <div [class.hidden]="!form.get('curso')?.value">
+    <evaluacion-selector
+      [required]="true"
+      [optionToExecute]="'getevalsbycourse'"
+      formControlName="evaluacion"
+      class="w-full">
+    </evaluacion-selector>
+  </div>
+
+  <!-- Clase Selector -->
+  <div [class.hidden]="!form.get('evaluacion')?.value">
+    <clase-selector
+      [required]="true"
+      [optionToExecute]="'getclasesofevalmateria'"
+      formControlName="clase"
+      class="w-full">
+    </clase-selector>
+  </div>
+
+  <!-- Materia Selector -->
+  <div [class.hidden]="!form.get('clase')?.value">
+    <materia-selector
+      [required]="true"
+      [optionToExecute]="'getmateriasofclase'"
+      formControlName="materia"
+      class="w-full">
+    </materia-selector>
+  </div>
+
+  <!-- Sala Selector -->
+  <div [class.hidden]="!form.get('materia')?.value">
+    <sala-selector
+      [required]="true"
+      [optionToExecute]="'onlyactivesalas'"
+      formControlName="sala"
+      class="w-full">
+    </sala-selector>
+  </div>
+
+  <!-- Franja Selector -->
+  <div [class.hidden]="!form.get('sala')?.value">
+    <franja-selector
+      [required]="true"
+      [optionToExecute]="'onlyactivefranjas'"
+      formControlName="franja"
+      class="w-full">
+    </franja-selector>
+  </div>
+
+  <!-- Dia Selector -->
+  <div [class.hidden]="!form.get('franja')?.value">
+    <dia-selector [required]="true" formControlName="dia" class="w-full">
+    </dia-selector>
+  </div>
+</form>
+
+<mat-divider></mat-divider>
+
+<mat-dialog-actions class="flex justify-between m-2">
+  <button mat-flat-button mat-dialog-close color="warn" type="button">
+    {{ "VOLVER" | translate }}
+  </button>
+  <button (click)="save()" color="primary" mat-flat-button type="button">
+    {{ "ACEPTAR" | translate }}
+  </button>
+</mat-dialog-actions>

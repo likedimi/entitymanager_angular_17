@@ -1,0 +1,138 @@
+[2025-12-19 01:00:34] [INFO] === EM Crontab Service Started ===
+[2025-12-19 01:00:34] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-19 01:00:35] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-19 01:00:36] [ERROR] whatsapp/insertstudientsabsencewhatsapp -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_wp_h' no es válido.. Path 'error', line 1, position 187.
+[2025-12-19 01:00:36] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-19 01:00:36] [ERROR] whatsapp/insertstudientsdlyattendancewhatsapp -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_wp_h' no es válido.. Path 'error', line 1, position 187.
+[2025-12-19 01:00:36] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-19 01:00:36] [ERROR] whatsapp/insertstudientsinfringementswhatsapp -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_wp_h' no es válido.. Path 'error', line 1, position 187.
+[2025-12-19 01:00:36] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-19 01:00:36] [ERROR] pushnotif/insertstudientsabsencepushnotif -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_push_h' no es válido.. Path 'error', line 1, position 189.
+[2025-12-19 01:00:36] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-19 01:00:36] [ERROR] pushnotif/insertstudientsdlyattendancepushnotif -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_push_h' no es válido.. Path 'error', line 1, position 189.
+[2025-12-19 01:00:36] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-19 01:00:37] [ERROR] pushnotif/insertstudientsinfringementspushnotif -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_push_h' no es válido.. Path 'error', line 1, position 189.
+[2025-12-19 01:00:37] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-19 01:00:37] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_email_h' no es válido.. Path 'error', line 1, position 190.
+[2025-12-19 01:00:37] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-19 01:00:37] [ERROR] mail/insertstudientsdlyattendancemail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_email_h' no es válido.. Path 'error', line 1, position 190.
+[2025-12-19 01:00:37] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-19 01:00:37] [ERROR] mail/insertstudientsinfringementsmail -> JSON parse error: Could not convert string to boolean: SQLSTATE[42S02]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]El nombre de objeto 'comunicado_email_h' no es válido.. Path 'error', line 1, position 190.
+[2025-12-19 01:00:37] [INFO] --- MINUTELY jobs completed ---
+[2025-12-19 01:03:21] [INFO] === EM Crontab Service Started ===
+[2025-12-19 01:03:21] [INFO] --- Starting MINUTELY jobs ---
+[2025-12-19 01:03:21] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2025-12-19 01:03:22] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2025-12-19 01:03:22] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2025-12-19 01:03:22] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2025-12-19 01:03:22] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2025-12-19 01:03:23] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2025-12-19 01:03:23] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2025-12-19 01:03:23] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2025-12-19 01:03:23] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST mail/insertstudientsabsencemail
+[2025-12-19 01:03:23] [OK] mail/insertstudientsabsencemail -> [0] : 
+[2025-12-19 01:03:23] [INFO] POST mail/insertstudientsdlyattendancemail
+[2025-12-19 01:03:24] [OK] mail/insertstudientsdlyattendancemail -> [0] : 
+[2025-12-19 01:03:24] [INFO] POST mail/insertstudientsinfringementsmail
+[2025-12-19 01:03:24] [OK] mail/insertstudientsinfringementsmail -> [0] : 
+[2025-12-19 01:03:24] [INFO] --- MINUTELY jobs completed ---
+[2026-01-18 19:23:11] [INFO] === EM Crontab Service Started ===
+[2026-01-18 19:23:11] [INFO] --- Starting MINUTELY jobs ---
+[2026-01-18 19:23:11] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2026-01-18 19:23:13] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2026-01-18 19:23:13] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2026-01-18 19:23:14] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2026-01-18 19:23:14] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2026-01-18 19:23:14] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2026-01-18 19:23:14] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2026-01-18 19:23:14] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2026-01-18 19:23:14] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2026-01-18 19:23:14] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2026-01-18 19:23:14] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2026-01-18 19:23:14] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2026-01-18 19:23:14] [INFO] POST mail/insertstudientsabsencemail
+[2026-01-18 19:23:15] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-18 19:23:15] [INFO] POST mail/insertstudientsdlyattendancemail
+[2026-01-18 19:23:15] [ERROR] mail/insertstudientsdlyattendancemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-18 19:23:15] [INFO] POST mail/insertstudientsinfringementsmail
+[2026-01-18 19:23:15] [ERROR] mail/insertstudientsinfringementsmail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-18 19:23:15] [INFO] --- MINUTELY jobs completed ---
+[2026-01-18 19:23:40] [INFO] === EM Crontab Service Started ===
+[2026-01-18 19:23:40] [INFO] --- Starting MINUTELY jobs ---
+[2026-01-18 19:23:41] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2026-01-18 19:23:41] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2026-01-18 19:23:41] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2026-01-18 19:23:41] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2026-01-18 19:23:41] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2026-01-18 19:23:41] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2026-01-18 19:23:41] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2026-01-18 19:23:41] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2026-01-18 19:23:41] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2026-01-18 19:23:41] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2026-01-18 19:23:41] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2026-01-18 19:23:41] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2026-01-18 19:23:41] [INFO] POST mail/insertstudientsabsencemail
+[2026-01-18 19:23:42] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-18 19:23:42] [INFO] POST mail/insertstudientsdlyattendancemail
+[2026-01-18 19:23:42] [ERROR] mail/insertstudientsdlyattendancemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-18 19:23:42] [INFO] POST mail/insertstudientsinfringementsmail
+[2026-01-18 19:23:42] [ERROR] mail/insertstudientsinfringementsmail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-18 19:23:42] [INFO] --- MINUTELY jobs completed ---
+[2026-01-19 00:39:42] [INFO] === EM Crontab Service Started ===
+[2026-01-19 00:39:42] [INFO] --- Starting MINUTELY jobs ---
+[2026-01-19 00:39:42] [INFO] POST comunicado/processwhatsappmessages
+[2026-01-19 00:39:43] [OK] comunicado/processwhatsappmessages -> [200] PROCESO_COMPLETADO: Proceso de envío de WhatsApps completado
+[2026-01-19 00:39:43] [INFO] POST comunicado/processpushmessages
+[2026-01-19 00:39:43] [ERROR] comunicado/processpushmessages -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:39:43] [INFO] POST comunicado/processemailmessages
+[2026-01-19 00:39:43] [ERROR] comunicado/processemailmessages -> [500] PLANTILLA_NO_ENCONTRADA: No se encontró la plantilla de email
+[2026-01-19 00:39:43] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2026-01-19 00:39:44] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2026-01-19 00:39:44] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2026-01-19 00:39:44] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2026-01-19 00:39:44] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2026-01-19 00:39:44] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2026-01-19 00:39:44] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2026-01-19 00:39:44] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2026-01-19 00:39:44] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2026-01-19 00:39:45] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2026-01-19 00:39:45] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2026-01-19 00:39:45] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2026-01-19 00:39:45] [INFO] POST mail/insertstudientsabsencemail
+[2026-01-19 00:39:45] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:39:45] [INFO] POST mail/insertstudientsdlyattendancemail
+[2026-01-19 00:39:45] [ERROR] mail/insertstudientsdlyattendancemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:39:45] [INFO] POST mail/insertstudientsinfringementsmail
+[2026-01-19 00:39:45] [ERROR] mail/insertstudientsinfringementsmail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:39:45] [INFO] --- MINUTELY jobs completed ---
+[2026-01-19 00:40:49] [INFO] === EM Crontab Service Started ===
+[2026-01-19 00:40:49] [INFO] --- Starting MINUTELY jobs ---
+[2026-01-19 00:40:49] [INFO] POST comunicado/processwhatsappmessages
+[2026-01-19 00:40:50] [OK] comunicado/processwhatsappmessages -> [200] PROCESO_COMPLETADO: Proceso de envío de WhatsApps completado
+[2026-01-19 00:40:50] [INFO] POST comunicado/processpushmessages
+[2026-01-19 00:40:50] [ERROR] comunicado/processpushmessages -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:40:50] [INFO] POST comunicado/processemailmessages
+[2026-01-19 00:40:50] [ERROR] comunicado/processemailmessages -> [500] PLANTILLA_NO_ENCONTRADA: No se encontró la plantilla de email
+[2026-01-19 00:40:50] [INFO] POST whatsapp/insertstudientsabsencewhatsapp
+[2026-01-19 00:40:50] [OK] whatsapp/insertstudientsabsencewhatsapp -> [0] : 
+[2026-01-19 00:40:50] [INFO] POST whatsapp/insertstudientsdlyattendancewhatsapp
+[2026-01-19 00:40:50] [OK] whatsapp/insertstudientsdlyattendancewhatsapp -> [0] : 
+[2026-01-19 00:40:50] [INFO] POST whatsapp/insertstudientsinfringementswhatsapp
+[2026-01-19 00:40:50] [OK] whatsapp/insertstudientsinfringementswhatsapp -> [0] : 
+[2026-01-19 00:40:50] [INFO] POST pushnotif/insertstudientsabsencepushnotif
+[2026-01-19 00:40:50] [OK] pushnotif/insertstudientsabsencepushnotif -> [0] : 
+[2026-01-19 00:40:50] [INFO] POST pushnotif/insertstudientsdlyattendancepushnotif
+[2026-01-19 00:40:50] [OK] pushnotif/insertstudientsdlyattendancepushnotif -> [0] : 
+[2026-01-19 00:40:50] [INFO] POST pushnotif/insertstudientsinfringementspushnotif
+[2026-01-19 00:40:50] [OK] pushnotif/insertstudientsinfringementspushnotif -> [0] : 
+[2026-01-19 00:40:50] [INFO] POST mail/insertstudientsabsencemail
+[2026-01-19 00:40:51] [ERROR] mail/insertstudientsabsencemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:40:51] [INFO] POST mail/insertstudientsdlyattendancemail
+[2026-01-19 00:40:51] [ERROR] mail/insertstudientsdlyattendancemail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:40:51] [INFO] POST mail/insertstudientsinfringementsmail
+[2026-01-19 00:40:51] [ERROR] mail/insertstudientsinfringementsmail -> JSON parse error: Unexpected character encountered while parsing value: <. Path '', line 0, position 0.
+[2026-01-19 00:40:51] [INFO] --- MINUTELY jobs completed ---

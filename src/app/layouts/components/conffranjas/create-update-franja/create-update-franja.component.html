@@ -1,0 +1,63 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'create'">
+      {{ "NUEVA_FRANJA" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'update'">
+      {{ "MODIFICAR_FRANJA" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <div class="flex flex-col sm:flex-row mt-4">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "DESDE" | translate }}</mat-label>
+        <input
+          formControlName="desde"
+          matInput
+          type="time"
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls['desde']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:schedule"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "HASTA" | translate }}</mat-label>
+        <input
+          formControlName="hasta"
+          matInput
+          type="time"
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls['hasta']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:schedule"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row mt-4">
+      <mat-slide-toggle formControlName="horario_verano" color="primary">
+        {{ "HORARIO_VERANIEGO" | translate }}
+      </mat-slide-toggle>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button (click)="save()" color="primary" mat-flat-button type="button">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,231 @@
+<div class="ticket-print-container">
+  <div class="ticket-header text-center">
+    <!-- Centro -->
+    <h2 class="font-bold text-lg mb-1">
+      {{ data?.nombre_centro | uppercase }}
+    </h2>
+    <h3 *ngIf="data?.nombre_centro2" class="font-bold text-lg mb-2">
+      {{ data?.nombre_centro2 | uppercase }}
+    </h3>
+
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- Ticket para Alumno -->
+  <div class="ticket-body" *ngIf="!data?.tipo || data?.tipo === 'alumno'">
+    <!-- Concepto -->
+    <p class="mb-2 font-bold text-center concept-title">
+      {{ "TICKET_CONCEPTO_CUOTA_ALUMNO" | translate }}
+    </p>
+
+    <!-- Datos -->
+    <div class="ticket-row">
+      <span class="label">{{ "TICKET_CODIGO_DE_TUTOR" | translate }}:</span>
+      <span class="value">{{ data?.num_tutor }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "NOMBRE" | translate }}:</span>
+      <span class="value">{{ data?.nombre }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "CURSO" | translate }}:</span>
+      <span class="value">{{ data?.codigo_curso }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "CANTIDAD_ABONADA" | translate }}:</span>
+      <span class="value">{{ data?.qtt_pagada | number: "1.2-2" }} EUR</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "TARIFA" | translate }}:</span>
+      <span class="value">{{ data?.qtt_tarifa | number: "1.2-2" }} EUR</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "FECHA_ABONO" | translate }}:</span>
+      <span class="value">{{ data?.fecha_pago_hora }}</span>
+    </div>
+  </div>
+
+  <!-- Ticket para Socio Individual -->
+  <div class="ticket-body" *ngIf="data?.tipo === 'socio'">
+    <!-- Concepto -->
+    <p class="mb-2 font-bold text-center concept-title">
+      {{ "TICKET_CONCEPTO_CUOTA_SOCIO" | translate }}
+    </p>
+
+    <!-- Datos -->
+    <div class="ticket-row">
+      <span class="label">{{ "TICKET_CODIGO_DE_SOCIO" | translate }}:</span>
+      <span class="value">{{ data?.num_socio }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "NOMBRE" | translate }}:</span>
+      <span class="value">{{ data?.nombre }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "ANYO" | translate }}:</span>
+      <span class="value">{{ data?.anyo }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "MENSUALIDAD" | translate }}:</span>
+      <span class="value">{{ data?.mes_string }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "CANTIDAD_ABONADA" | translate }}:</span>
+      <span class="value">{{ data?.qtt_pagada | number: "1.2-2" }} EUR</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "TARIFA" | translate }}:</span>
+      <span class="value">{{ data?.qtt_tarifa | number: "1.2-2" }} EUR</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "FECHA_ABONO" | translate }}:</span>
+      <span class="value">{{ data?.fecha_pago_hora }}</span>
+    </div>
+  </div>
+
+  <!-- Ticket para Socio General (Múltiples mensualidades) -->
+  <div class="ticket-body" *ngIf="data?.tipo === 'socio_multiple'">
+    <!-- Concepto -->
+    <p class="mb-2 font-bold text-center concept-title">
+      {{ "TICKET_CONCEPTO_CUOTA_SOCIO" | translate }}
+    </p>
+
+    <!-- Datos -->
+    <div class="ticket-row">
+      <span class="label">{{ "TICKET_CODIGO_DE_SOCIO" | translate }}:</span>
+      <span class="value">{{ data?.num_socio }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "NOMBRE" | translate }}:</span>
+      <span class="value">{{ data?.nombre }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "ANYO" | translate }}:</span>
+      <span class="value">{{ data?.anyo }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "PERIODO" | translate }}:</span>
+      <span class="value">{{ data?.periodo }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "MESES_PAGADOS" | translate }}:</span>
+      <span class="value">{{ data?.meses_pagados }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "CANTIDAD_ABONADA" | translate }}:</span>
+      <span class="value"
+        >{{ data?.qtt_pagada_multiple | number: "1.2-2" }} EUR</span
+      >
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "FECHA_ABONO" | translate }}:</span>
+      <span class="value">{{ data?.fecha_pago_hora }}</span>
+    </div>
+  </div>
+
+  <!-- Ticket para Asegurado -->
+  <div class="ticket-body" *ngIf="data?.tipo === 'insured'">
+    <!-- Concepto -->
+    <p class="mb-2 font-bold text-center concept-title">
+      {{ "TICKET_CONCEPTO_CODIGO_ASEGURADO" | translate }}
+    </p>
+
+    <!-- Datos -->
+    <div class="ticket-row">
+      <span class="label">{{ "TICKET_CODIGO_DE_ASEGURADO" | translate }}:</span>
+      <span class="value">{{ data?.num_asegurado }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "NOMBRE" | translate }}:</span>
+      <span class="value">{{ data?.nombre }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "CANTIDAD_ABONADA" | translate }}:</span>
+      <span class="value">{{ data?.qtt_pagada | number: "1.2-2" }} EUR</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "TARIFA" | translate }}:</span>
+      <span class="value">{{ data?.qtt_tarifa | number: "1.2-2" }} EUR</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "FECHA_ABONO" | translate }}:</span>
+      <span class="value">{{ data?.fecha_pago_hora }}</span>
+    </div>
+  </div>
+
+  <!-- Ticket para Previsión -->
+  <div class="ticket-body" *ngIf="data?.tipo === 'prevision'">
+    <!-- Concepto -->
+    <p class="mb-2 font-bold text-center concept-title">
+      {{ "PREVISIONES" | translate }}
+    </p>
+
+    <!-- Datos -->
+    <div class="ticket-row">
+      <span class="label">{{ "NOMBRE" | translate }}:</span>
+      <span class="value">{{ data?.nombre }}</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "CANTIDAD_ABONADA" | translate }}:</span>
+      <span class="value">{{ data?.qtt_pagada | number: "1.2-2" }} EUR</span>
+    </div>
+
+    <div class="ticket-row">
+      <span class="label">{{ "FECHA_ABONO" | translate }}:</span>
+      <span class="value">{{ data?.fecha_pago_hora }}</span>
+    </div>
+  </div>
+
+  <div class="ticket-footer text-center mt-4">
+    <div class="divider-line"></div>
+
+    <!-- Info Centro Pie - Ahora usando clase footer-text para igualar tamaño -->
+    <div class="footer-info">
+      <p class="mb-1 font-bold">
+        {{ data?.nombre_centro }} {{ data?.nombre_centro2 }}
+      </p>
+      <p class="mb-1" *ngIf="data?.direccion">{{ data?.direccion }}</p>
+      <p class="mb-1">
+        <span *ngIf="data?.cod_post">{{ data?.cod_post }}, </span>
+        <span *ngIf="data?.poblacion">{{ data?.poblacion }}, </span>
+        <span *ngIf="data?.provincia">{{ data?.provincia }}</span>
+      </p>
+      <p class="mb-1">
+        <span *ngIf="data?.tel">{{ data?.tel }}</span>
+      </p>
+      <p class="mb-1" *ngIf="data?.email">
+        {{ data?.email }}
+      </p>
+    </div>
+
+    <div class="divider-line mt-2"></div>
+
+    <p class="font-bold mt-2 text-xl">
+      {{ "GRACIAS_POR_SU_VISITA" | translate | uppercase }}
+    </p>
+
+    <div class="divider-line mt-2"></div>
+  </div>
+</div>

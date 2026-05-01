@@ -1,0 +1,21 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "DIA" | translate }}</mat-label>
+  <input
+    matInput
+    [formControl]="dayCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_DIA' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayDay">
+    <mat-option *ngFor="let day of filteredDays$ | async" [value]="day">
+      <span>{{ day.name }}</span>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="dayCtrl.hasError('required') && dayCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

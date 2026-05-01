@@ -1,0 +1,27 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "CLASE" | translate }}</mat-label>
+  <input
+    type="text"
+    matInput
+    [formControl]="claseCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UNA_CLASE' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete
+    #auto="matAutocomplete"
+    [displayWith]="displayClase"
+    (optionSelected)="onSelectClase($event.option.value.id_clase)">
+    <mat-option *ngFor="let clase of filteredClases$ | async" [value]="clase">
+      <div class="flex items-center space-x-2">
+        <span>{{ clase.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="claseCtrl?.hasError('required') && claseCtrl?.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

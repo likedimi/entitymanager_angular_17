@@ -1,0 +1,183 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-gutter]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between">
+      <div>
+        <h1 class="title mt-0 mb-1 flex items-center">
+          <mat-icon
+            class="ltr:mr-4 rtl:ml-4 text-secondary"
+            svgIcon="mat:assessment"></mat-icon>
+          <span @fadeInUp>{{ "INFORMES_ASEGURADOS" | translate }}</span>
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs" @fadeInUp></vex-breadcrumbs>
+      </div>
+      <div class="flex items-center gap-4 mt-4 sm:mt-0">
+        <anyo-selector
+          [optionToExecute]="'getyears'"
+          [required]="true"
+          (selected)="onAnyoSelected($event)">
+        </anyo-selector>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-gutter]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- LISTADOS -->
+    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2" @fadeInUp>
+      <mat-icon class="text-primary" svgIcon="mat:list_alt"></mat-icon>
+      {{ "LISTADOS" | translate }}
+    </h2>
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+      @stagger>
+      @for (report of reportCards.listados; track report.id) {
+        <mat-card
+          class="p-4 hover:shadow-lg transition-shadow cursor-pointer"
+          @fadeInUp>
+          <div class="flex items-start gap-3">
+            <div class="rounded-full p-3 bg-primary/10">
+              <mat-icon class="text-primary" [svgIcon]="report.icon"></mat-icon>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-medium text-sm">
+                {{ report.title | translate }}
+              </h3>
+              <p class="text-xs text-secondary mt-1">
+                {{ report.description | translate }}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4 justify-end">
+            <button
+              mat-icon-button
+              color="primary"
+              [matTooltip]="'DESCARGAR_PDF' | translate"
+              (click)="generateReport(report.id, 'pdf')"
+              [disabled]="!selectedAnyo || isLoading">
+              <mat-icon svgIcon="mat:picture_as_pdf"></mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="accent"
+              [matTooltip]="'DESCARGAR_EXCEL' | translate"
+              (click)="generateReport(report.id, 'excel')"
+              [disabled]="!selectedAnyo || isLoading">
+              <mat-icon svgIcon="mat:table_chart"></mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+
+    <!-- ECONÓMICOS -->
+    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2" @fadeInUp>
+      <mat-icon class="text-green-500" svgIcon="mat:attach_money"></mat-icon>
+      {{ "ECONOMICOS" | translate }}
+    </h2>
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+      @stagger>
+      @for (report of reportCards.economicos; track report.id) {
+        <mat-card
+          class="p-4 hover:shadow-lg transition-shadow cursor-pointer"
+          @fadeInUp>
+          <div class="flex items-start gap-3">
+            <div class="rounded-full p-3 bg-green-500/10">
+              <mat-icon
+                class="text-green-500"
+                [svgIcon]="report.icon"></mat-icon>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-medium text-sm">
+                {{ report.title | translate }}
+              </h3>
+              <p class="text-xs text-secondary mt-1">
+                {{ report.description | translate }}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4 justify-end">
+            <button
+              mat-icon-button
+              color="primary"
+              [matTooltip]="'DESCARGAR_PDF' | translate"
+              (click)="generateReport(report.id, 'pdf')"
+              [disabled]="!selectedAnyo || isLoading">
+              <mat-icon svgIcon="mat:picture_as_pdf"></mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="accent"
+              [matTooltip]="'DESCARGAR_EXCEL' | translate"
+              (click)="generateReport(report.id, 'excel')"
+              [disabled]="!selectedAnyo || isLoading">
+              <mat-icon svgIcon="mat:table_chart"></mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+
+    <!-- ANALÍTICOS -->
+    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2" @fadeInUp>
+      <mat-icon class="text-purple-500" svgIcon="mat:analytics"></mat-icon>
+      {{ "ANALITICOS" | translate }}
+    </h2>
+    <div
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+      @stagger>
+      @for (report of reportCards.analiticos; track report.id) {
+        <mat-card
+          class="p-4 hover:shadow-lg transition-shadow cursor-pointer"
+          @fadeInUp>
+          <div class="flex items-start gap-3">
+            <div class="rounded-full p-3 bg-purple-500/10">
+              <mat-icon
+                class="text-purple-500"
+                [svgIcon]="report.icon"></mat-icon>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-medium text-sm">
+                {{ report.title | translate }}
+              </h3>
+              <p class="text-xs text-secondary mt-1">
+                {{ report.description | translate }}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4 justify-end">
+            <button
+              mat-icon-button
+              color="primary"
+              [matTooltip]="'DESCARGAR_PDF' | translate"
+              (click)="generateReport(report.id, 'pdf')"
+              [disabled]="!selectedAnyo || isLoading">
+              <mat-icon svgIcon="mat:picture_as_pdf"></mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="accent"
+              [matTooltip]="'DESCARGAR_EXCEL' | translate"
+              (click)="generateReport(report.id, 'excel')"
+              [disabled]="!selectedAnyo || isLoading">
+              <mat-icon svgIcon="mat:table_chart"></mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>
+
+<!-- Loading overlay -->
+@if (isLoading) {
+  <div class="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+}

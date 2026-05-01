@@ -1,0 +1,26 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "EVALUACION" | translate }}</mat-label>
+  <input
+    type="text"
+    matInput
+    [formControl]="evaluacionCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UNA_EVALUACION' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayEvaluacion">
+    <mat-option
+      *ngFor="let evaluacion of filteredEvaluaciones$ | async"
+      [value]="evaluacion">
+      <div class="flex items-center space-x-2">
+        <span>{{ evaluacion.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="evaluacionCtrl?.hasError('required') && evaluacionCtrl?.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

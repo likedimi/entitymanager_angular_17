@@ -1,0 +1,53 @@
+<form (ngSubmit)="save()" [formGroup]="form" class="p-4">
+  <div class="flex flex-col items-center mb-6">
+    <img
+      [src]="getImageUrl(data.foto)"
+      (error)="setImageOnError($event)"
+      class="avatar w-20 h-20 rounded-full"
+      loading="lazy" />
+
+    <p class="mt-2 text-lg font-medium dark:text-white text-center">
+      {{ data.nombre }}
+    </p>
+  </div>
+
+  <mat-form-field class="w-full mb-4">
+    <mat-label>{{ "TEMA" | translate }}</mat-label>
+    <input
+      matInput
+      [value]="data.codigo"
+      disabled
+      class="dark:bg-gray-800 dark:text-white" />
+    <mat-icon matIconPrefix svgIcon="mat:menu_book"></mat-icon>
+  </mat-form-field>
+
+  <mat-form-field class="w-full mb-6">
+    <mat-label>{{ "NOTA" | translate }}</mat-label>
+    <input
+      matInput
+      type="number"
+      min="0"
+      step="0.01"
+      formControlName="valor"
+      class="dark:bg-gray-800 dark:text-white" />
+    <mat-error *ngIf="form.controls.valor.hasError('required')">{{
+      "CAMPO_OBLIGATORIO" | translate
+    }}</mat-error>
+    <mat-icon matIconPrefix svgIcon="mat:edit"></mat-icon>
+  </mat-form-field>
+
+  <mat-divider class="mb-4 dark:border-gray-600"></mat-divider>
+
+  <div class="flex justify-between m-2">
+    <button
+      [mat-dialog-close]="null"
+      color="warn"
+      mat-flat-button
+      type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button type="submit" color="primary" mat-flat-button>
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,902 @@
+<vex-page-layout>
+  <!-- Header -->
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      class="w-full flex flex-col sm:flex-row justify-between items-center px-6">
+      <div class="pt-4 sm:pt-0">
+        <h1 class="title mt-0 mb-1 flex items-center gap-3">
+          <mat-icon svgIcon="mat:campaign" class="text-primary"></mat-icon>
+          {{ "PANEL_NOTIFICACIONES" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <!-- Botón Refrescar -->
+      <div class="flex items-center gap-4 mt-4 sm:mt-0">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="loadDashboardData()"
+          [disabled]="loading()"
+          [matTooltip]="'ACTUALIZAR_DATOS' | translate"
+          class="flex items-center gap-2">
+          <mat-icon
+            svgIcon="mat:refresh"
+            [class.animate-spin]="loading()"></mat-icon>
+          {{ "ACTUALIZAR" | translate }}
+        </button>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content class="container py-gutter">
+    <!-- Dashboard Content -->
+    <div [@stagger] class="flex flex-col gap-6">
+      <!-- =============================================
+           KPIs PRINCIPALES (6 tarjetas)
+           ============================================= -->
+      <section class="-mt-[5rem]" @stagger>
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          <!-- Total Mensajes -->
+          <div
+            @fadeInUp
+            class="card p-6 hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 cursor-pointer group">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <mat-icon
+                  class="text-indigo-600 dark:text-indigo-400"
+                  svgIcon="mat:send"></mat-icon>
+              </div>
+            </div>
+            <h3 class="text-3xl font-bold dark:text-white">
+              {{ kpisAnimados.total_mensajes | number }}
+            </h3>
+            <p class="text-secondary text-sm mt-1 dark:text-gray-400">
+              {{ "TOTAL_MENSAJES" | translate }}
+            </p>
+          </div>
+
+          <!-- Enviados Hoy -->
+          <div
+            @fadeInUp
+            class="card p-6 hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 cursor-pointer group">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 rounded-full bg-cyan-100 dark:bg-cyan-900/50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <mat-icon
+                  class="text-cyan-600 dark:text-cyan-400"
+                  svgIcon="mat:today"></mat-icon>
+              </div>
+            </div>
+            <h3 class="text-3xl font-bold dark:text-white">
+              {{ kpisAnimados.total_hoy | number }}
+            </h3>
+            <p class="text-secondary text-sm mt-1 dark:text-gray-400">
+              {{ "ENVIADOS_HOY" | translate }}
+            </p>
+          </div>
+
+          <!-- Tasa de Éxito -->
+          <div
+            @fadeInUp
+            class="card p-6 hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 cursor-pointer group">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <mat-icon
+                  class="text-emerald-600 dark:text-emerald-400"
+                  svgIcon="mat:verified"></mat-icon>
+              </div>
+            </div>
+            <h3
+              class="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+              {{ kpisAnimados.tasa_exito }}%
+            </h3>
+            <p class="text-secondary text-sm mt-1 dark:text-gray-400">
+              {{ "TASA_EXITO" | translate }}
+            </p>
+          </div>
+
+          <!-- Exitosos -->
+          <div
+            @fadeInUp
+            class="card p-6 hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 cursor-pointer group">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <mat-icon
+                  class="text-green-600 dark:text-green-400"
+                  svgIcon="mat:check_circle"></mat-icon>
+              </div>
+            </div>
+            <h3 class="text-3xl font-bold text-green-600 dark:text-green-400">
+              {{ kpisAnimados.total_exito | number }}
+            </h3>
+            <p class="text-secondary text-sm mt-1 dark:text-gray-400">
+              {{ "ENVIADOS_CORRECTAMENTE" | translate }}
+            </p>
+          </div>
+
+          <!-- Con Error -->
+          <div
+            @fadeInUp
+            class="card p-6 hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 cursor-pointer group">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <mat-icon
+                  class="text-red-600 dark:text-red-400"
+                  svgIcon="mat:error"></mat-icon>
+              </div>
+            </div>
+            <h3 class="text-3xl font-bold text-red-600 dark:text-red-400">
+              {{ kpisAnimados.total_error | number }}
+            </h3>
+            <p class="text-secondary text-sm mt-1 dark:text-gray-400">
+              {{ "CON_ERROR" | translate }}
+            </p>
+          </div>
+
+          <!-- Pendientes -->
+          <div
+            @fadeInUp
+            class="card p-6 hover:shadow-lg transition-all duration-300 dark:bg-gray-800 dark:border-gray-700 cursor-pointer group">
+            <div class="flex items-center justify-between mb-4">
+              <div
+                class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center group-hover:scale-110 transition-transform"
+                [class.animate-pulse]="kpisAnimados.total_pendiente > 0">
+                <mat-icon
+                  class="text-amber-600 dark:text-amber-400"
+                  svgIcon="mat:schedule"></mat-icon>
+              </div>
+            </div>
+            <h3 class="text-3xl font-bold text-amber-600 dark:text-amber-400">
+              {{ kpisAnimados.total_pendiente | number }}
+            </h3>
+            <p class="text-secondary text-sm mt-1 dark:text-gray-400">
+              {{ "PENDIENTES" | translate }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================
+           TABLA DE COMUNICADOS (ahora justo debajo de KPIs)
+           ============================================= -->
+      <section @fadeInUp class="card dark:bg-gray-800 dark:border-gray-700">
+        <div
+          class="border-b py-4 px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 dark:border-gray-700">
+          <div class="flex items-center gap-3">
+            <mat-icon
+              class="text-gray-600 dark:text-gray-400"
+              svgIcon="mat:list_alt"></mat-icon>
+            <h3 class="font-semibold dark:text-white">
+              {{ "HISTORIAL_COMUNICADOS" | translate }}
+            </h3>
+            <span
+              class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300">
+              {{ comunicadosFiltrados.length }}
+              {{ "REGISTROS" | translate | lowercase }}
+            </span>
+          </div>
+
+          <!-- Filtros -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Filtro por canal -->
+            <div
+              class="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+              <button
+                (click)="onFiltroCanal('todos')"
+                [matTooltip]="'FILTRAR_TODOS_CANALES' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
+                [class.bg-white]="filtroCanal === 'todos'"
+                [class.dark:bg-gray-600]="filtroCanal === 'todos'"
+                [class.shadow-sm]="filtroCanal === 'todos'"
+                [class.text-gray-500]="filtroCanal !== 'todos'"
+                [class.dark:text-gray-400]="filtroCanal !== 'todos'">
+                {{ "TODOS" | translate }}
+              </button>
+              <button
+                (click)="onFiltroCanal('email')"
+                [matTooltip]="'FILTRAR_EMAIL' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-1"
+                [class.bg-blue-500]="filtroCanal === 'email'"
+                [class.text-white]="filtroCanal === 'email'"
+                [class.text-gray-500]="filtroCanal !== 'email'"
+                [class.dark:text-gray-400]="filtroCanal !== 'email'">
+                <mat-icon svgIcon="mat:email" class="icon-xs"></mat-icon>
+              </button>
+              <button
+                (click)="onFiltroCanal('push')"
+                [matTooltip]="'FILTRAR_PUSH' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-1"
+                [class.bg-purple-500]="filtroCanal === 'push'"
+                [class.text-white]="filtroCanal === 'push'"
+                [class.text-gray-500]="filtroCanal !== 'push'"
+                [class.dark:text-gray-400]="filtroCanal !== 'push'">
+                <mat-icon
+                  svgIcon="mat:notifications"
+                  class="icon-xs"></mat-icon>
+              </button>
+              <button
+                (click)="onFiltroCanal('whatsapp')"
+                [matTooltip]="'FILTRAR_WHATSAPP' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-1"
+                [class.bg-green-500]="filtroCanal === 'whatsapp'"
+                [class.text-white]="filtroCanal === 'whatsapp'"
+                [class.text-gray-500]="filtroCanal !== 'whatsapp'"
+                [class.dark:text-gray-400]="filtroCanal !== 'whatsapp'">
+                <fa-icon [icon]="faWhatsapp" class="text-sm"></fa-icon>
+              </button>
+            </div>
+
+            <!-- Filtro por estado -->
+            <div
+              class="flex items-center gap-1 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+              <button
+                (click)="onFiltroEstado('todos')"
+                [matTooltip]="'FILTRAR_TODOS_ESTADOS' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
+                [class.bg-white]="filtroEstado === 'todos'"
+                [class.dark:bg-gray-600]="filtroEstado === 'todos'"
+                [class.shadow-sm]="filtroEstado === 'todos'"
+                [class.text-gray-500]="filtroEstado !== 'todos'"
+                [class.dark:text-gray-400]="filtroEstado !== 'todos'">
+                {{ "TODOS" | translate }}
+              </button>
+              <button
+                (click)="onFiltroEstado('COMPLETADO')"
+                [matTooltip]="'FILTRAR_COMPLETADOS' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
+                [class.bg-green-500]="filtroEstado === 'COMPLETADO'"
+                [class.text-white]="filtroEstado === 'COMPLETADO'"
+                [class.text-gray-500]="filtroEstado !== 'COMPLETADO'"
+                [class.dark:text-gray-400]="filtroEstado !== 'COMPLETADO'">
+                ✓
+              </button>
+              <button
+                (click)="onFiltroEstado('PROCESANDO')"
+                [matTooltip]="'FILTRAR_PROCESANDO' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
+                [class.bg-blue-500]="filtroEstado === 'PROCESANDO'"
+                [class.text-white]="filtroEstado === 'PROCESANDO'"
+                [class.text-gray-500]="filtroEstado !== 'PROCESANDO'"
+                [class.dark:text-gray-400]="filtroEstado !== 'PROCESANDO'">
+                ⟳
+              </button>
+              <button
+                (click)="onFiltroEstado('PENDIENTE')"
+                [matTooltip]="'FILTRAR_PENDIENTES' | translate"
+                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
+                [class.bg-amber-500]="filtroEstado === 'PENDIENTE'"
+                [class.text-white]="filtroEstado === 'PENDIENTE'"
+                [class.text-gray-500]="filtroEstado !== 'PENDIENTE'"
+                [class.dark:text-gray-400]="filtroEstado !== 'PENDIENTE'">
+                ⏳
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de comunicados -->
+        <div class="divide-y dark:divide-gray-700 max-h-[600px] overflow-auto">
+          <div
+            *ngFor="let comunicado of comunicadosFiltrados; let i = index"
+            class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
+            [class.hidden]="!tieneLineasVisibles(comunicado)">
+            <!-- Fila principal del comunicado -->
+            <div
+              class="px-6 py-4 cursor-pointer"
+              (click)="toggleExpand(comunicado)">
+              <div class="flex items-center justify-between gap-4">
+                <!-- Iconos de canales (siempre 3, tachados si no se usó) -->
+                <div class="flex items-center gap-2 min-w-[100px]">
+                  <!-- Email -->
+                  <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center relative"
+                    [ngClass]="
+                      tieneCanal(comunicado, 'email')
+                        ? 'bg-blue-100 dark:bg-blue-900/50'
+                        : 'bg-gray-100 dark:bg-gray-700'
+                    "
+                    [matTooltip]="'Email'">
+                    <mat-icon
+                      svgIcon="mat:email"
+                      class="icon-sm"
+                      [ngClass]="
+                        tieneCanal(comunicado, 'email')
+                          ? 'text-blue-600 dark:text-blue-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      "></mat-icon>
+                    <div
+                      *ngIf="!tieneCanal(comunicado, 'email')"
+                      class="absolute inset-0 flex items-center justify-center">
+                      <div
+                        class="w-full h-0.5 bg-gray-400 dark:bg-gray-500 -rotate-45"></div>
+                    </div>
+                  </div>
+                  <!-- Push -->
+                  <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center relative"
+                    [ngClass]="
+                      tieneCanal(comunicado, 'push')
+                        ? 'bg-purple-100 dark:bg-purple-900/50'
+                        : 'bg-gray-100 dark:bg-gray-700'
+                    "
+                    [matTooltip]="'Push'">
+                    <mat-icon
+                      svgIcon="mat:notifications"
+                      class="icon-sm"
+                      [ngClass]="
+                        tieneCanal(comunicado, 'push')
+                          ? 'text-purple-600 dark:text-purple-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      "></mat-icon>
+                    <div
+                      *ngIf="!tieneCanal(comunicado, 'push')"
+                      class="absolute inset-0 flex items-center justify-center">
+                      <div
+                        class="w-full h-0.5 bg-gray-400 dark:bg-gray-500 -rotate-45"></div>
+                    </div>
+                  </div>
+                  <!-- WhatsApp -->
+                  <div
+                    class="w-8 h-8 rounded-full flex items-center justify-center relative"
+                    [ngClass]="
+                      tieneCanal(comunicado, 'whatsapp')
+                        ? 'bg-green-100 dark:bg-green-900/50'
+                        : 'bg-gray-100 dark:bg-gray-700'
+                    "
+                    [matTooltip]="'WhatsApp'">
+                    <fa-icon
+                      [icon]="faWhatsapp"
+                      class="text-sm"
+                      [ngClass]="
+                        tieneCanal(comunicado, 'whatsapp')
+                          ? 'text-green-600 dark:text-green-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      "></fa-icon>
+                    <div
+                      *ngIf="!tieneCanal(comunicado, 'whatsapp')"
+                      class="absolute inset-0 flex items-center justify-center">
+                      <div
+                        class="w-full h-0.5 bg-gray-400 dark:bg-gray-500 -rotate-45"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Asunto/Mensaje y Usuario -->
+                <div class="flex-1 min-w-0">
+                  <p class="font-medium dark:text-white truncate">
+                    {{ comunicado.asunto || ("COMUNICADO" | translate) }}
+                  </p>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    {{
+                      comunicado.usuario === "SISTEMA"
+                        ? ("AUTOMATICO" | translate)
+                        : comunicado.usuario
+                    }}
+                  </p>
+                </div>
+
+                <!-- Destinatarios y progreso -->
+                <div class="hidden md:flex items-center gap-4">
+                  <div class="text-center">
+                    <p class="text-lg font-bold dark:text-white">
+                      {{ comunicado.total_destinatarios }}
+                    </p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                      {{ "DESTINATARIOS" | translate }}
+                    </p>
+                  </div>
+
+                  <div class="w-32">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="text-gray-500 dark:text-gray-400">{{
+                        "PROGRESO" | translate
+                      }}</span>
+                      <span class="font-medium dark:text-white"
+                        >{{ getProgressPercent(comunicado) }}%</span
+                      >
+                    </div>
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="getProgressPercent(comunicado)"
+                      [color]="
+                        comunicado.estado_general === 'COMPLETADO'
+                          ? 'primary'
+                          : 'accent'
+                      ">
+                    </mat-progress-bar>
+                  </div>
+
+                  <div class="w-24 text-center">
+                    <p
+                      class="text-lg font-bold text-green-600 dark:text-green-400">
+                      {{ getSuccessPercent(comunicado) }}%
+                    </p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                      {{ "EXITO" | translate }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Estado -->
+                <div class="flex items-center gap-3">
+                  <span
+                    class="px-3 py-1 rounded-full text-xs font-medium"
+                    [ngClass]="getEstadoClass(comunicado.estado_general)">
+                    {{ comunicado.estado_general }}
+                  </span>
+
+                  <div class="text-right hidden sm:block">
+                    <p class="text-sm font-medium dark:text-white">
+                      {{ formatDate(comunicado.insert_date) }}
+                    </p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                      {{ formatDateTime(comunicado.insert_date).split(",")[1] }}
+                    </p>
+                  </div>
+
+                  <mat-icon
+                    svgIcon="mat:expand_more"
+                    class="text-gray-400 transition-transform duration-200"
+                    [class.rotate-180]="comunicado.expanded"></mat-icon>
+                </div>
+              </div>
+            </div>
+
+            <!-- Detalle expandido -->
+            <div
+              *ngIf="comunicado.expanded"
+              class="bg-gray-50 dark:bg-gray-900/50 px-6 py-4 border-t dark:border-gray-700"
+              @fadeInUp>
+              <!-- Cards de canales clicables (solo borde coloreado) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                <!-- Email Card -->
+                <div
+                  class="p-4 rounded-lg bg-card border-2 cursor-pointer transition-all duration-200 hover:shadow-md"
+                  [ngClass]="
+                    tieneCanal(comunicado, 'email')
+                      ? comunicado.canalSeleccionado === 'email'
+                        ? 'border-blue-500 dark:border-blue-400 ring-2 ring-blue-200 dark:ring-blue-800'
+                        : 'border-blue-400 dark:border-blue-500'
+                      : 'border-gray-200 dark:border-gray-600 opacity-50 cursor-not-allowed'
+                  "
+                  (click)="seleccionarCanalDetalle(comunicado, 'email')">
+                  <div class="flex items-center gap-2 mb-2">
+                    <mat-icon
+                      svgIcon="mat:email"
+                      class="text-blue-600 dark:text-blue-400"></mat-icon>
+                    <span class="font-medium dark:text-white">Email</span>
+                    <span
+                      *ngIf="tieneCanal(comunicado, 'email')"
+                      class="ltr:ml-auto rtl:mr-auto px-2 py-0.5 rounded text-xs font-medium"
+                      [ngClass]="
+                        getEstadoClass(
+                          getCanalData(comunicado, 'email')?.estado_envio || ''
+                        )
+                      ">
+                      {{ getCanalData(comunicado, "email")?.estado_envio }}
+                    </span>
+                    <span
+                      *ngIf="!tieneCanal(comunicado, 'email')"
+                      class="ltr:ml-auto rtl:mr-auto text-xs text-gray-400">
+                      {{ "NO_ENVIADO" | translate }}
+                    </span>
+                  </div>
+                  <div
+                    *ngIf="tieneCanal(comunicado, 'email')"
+                    class="grid grid-cols-3 gap-2 text-center text-sm">
+                    <div>
+                      <p class="font-bold dark:text-white">
+                        {{
+                          getCanalData(comunicado, "email")?.total_destinatarios
+                        }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Total
+                      </p>
+                    </div>
+                    <div>
+                      <p class="font-bold text-green-600 dark:text-green-400">
+                        {{ getCanalData(comunicado, "email")?.exitosos }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ "EXITO" | translate }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="font-bold text-red-600 dark:text-red-400">
+                        {{
+                          (getCanalData(comunicado, "email")
+                            ?.total_destinatarios || 0) -
+                            (getCanalData(comunicado, "email")?.exitosos || 0)
+                        }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ "ERROR" | translate }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Push Card -->
+                <div
+                  class="p-4 rounded-lg bg-card border-2 cursor-pointer transition-all duration-200 hover:shadow-md"
+                  [ngClass]="
+                    tieneCanal(comunicado, 'push')
+                      ? comunicado.canalSeleccionado === 'push'
+                        ? 'border-purple-500 dark:border-purple-400 ring-2 ring-purple-200 dark:ring-purple-800'
+                        : 'border-purple-400 dark:border-purple-500'
+                      : 'border-gray-200 dark:border-gray-600 opacity-50 cursor-not-allowed'
+                  "
+                  (click)="seleccionarCanalDetalle(comunicado, 'push')">
+                  <div class="flex items-center gap-2 mb-2">
+                    <mat-icon
+                      svgIcon="mat:notifications"
+                      class="text-purple-600 dark:text-purple-400"></mat-icon>
+                    <span class="font-medium dark:text-white">Push</span>
+                    <span
+                      *ngIf="tieneCanal(comunicado, 'push')"
+                      class="ltr:ml-auto rtl:mr-auto px-2 py-0.5 rounded text-xs font-medium"
+                      [ngClass]="
+                        getEstadoClass(
+                          getCanalData(comunicado, 'push')?.estado_envio || ''
+                        )
+                      ">
+                      {{ getCanalData(comunicado, "push")?.estado_envio }}
+                    </span>
+                    <span
+                      *ngIf="!tieneCanal(comunicado, 'push')"
+                      class="ltr:ml-auto rtl:mr-auto text-xs text-gray-400">
+                      {{ "NO_ENVIADO" | translate }}
+                    </span>
+                  </div>
+                  <div
+                    *ngIf="tieneCanal(comunicado, 'push')"
+                    class="grid grid-cols-3 gap-2 text-center text-sm">
+                    <div>
+                      <p class="font-bold dark:text-white">
+                        {{
+                          getCanalData(comunicado, "push")?.total_destinatarios
+                        }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Total
+                      </p>
+                    </div>
+                    <div>
+                      <p class="font-bold text-green-600 dark:text-green-400">
+                        {{ getCanalData(comunicado, "push")?.exitosos }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ "EXITO" | translate }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="font-bold text-red-600 dark:text-red-400">
+                        {{
+                          (getCanalData(comunicado, "push")
+                            ?.total_destinatarios || 0) -
+                            (getCanalData(comunicado, "push")?.exitosos || 0)
+                        }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ "ERROR" | translate }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- WhatsApp Card -->
+                <div
+                  class="p-4 rounded-lg bg-card border-2 cursor-pointer transition-all duration-200 hover:shadow-md"
+                  [ngClass]="
+                    tieneCanal(comunicado, 'whatsapp')
+                      ? comunicado.canalSeleccionado === 'whatsapp'
+                        ? 'border-green-500 dark:border-green-400 ring-2 ring-green-200 dark:ring-green-800'
+                        : 'border-green-400 dark:border-green-500'
+                      : 'border-gray-200 dark:border-gray-600 opacity-50 cursor-not-allowed'
+                  "
+                  (click)="seleccionarCanalDetalle(comunicado, 'whatsapp')">
+                  <div class="flex items-center gap-2 mb-2">
+                    <fa-icon
+                      [icon]="faWhatsapp"
+                      class="text-green-600 dark:text-green-400"></fa-icon>
+                    <span class="font-medium dark:text-white">WhatsApp</span>
+                    <span
+                      *ngIf="tieneCanal(comunicado, 'whatsapp')"
+                      class="ltr:ml-auto rtl:mr-auto px-2 py-0.5 rounded text-xs font-medium"
+                      [ngClass]="
+                        getEstadoClass(
+                          getCanalData(comunicado, 'whatsapp')?.estado_envio ||
+                            ''
+                        )
+                      ">
+                      {{ getCanalData(comunicado, "whatsapp")?.estado_envio }}
+                    </span>
+                    <span
+                      *ngIf="!tieneCanal(comunicado, 'whatsapp')"
+                      class="ltr:ml-auto rtl:mr-auto text-xs text-gray-400">
+                      {{ "NO_ENVIADO" | translate }}
+                    </span>
+                  </div>
+                  <div
+                    *ngIf="tieneCanal(comunicado, 'whatsapp')"
+                    class="grid grid-cols-3 gap-2 text-center text-sm">
+                    <div>
+                      <p class="font-bold dark:text-white">
+                        {{
+                          getCanalData(comunicado, "whatsapp")
+                            ?.total_destinatarios
+                        }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        Total
+                      </p>
+                    </div>
+                    <div>
+                      <p class="font-bold text-green-600 dark:text-green-400">
+                        {{ getCanalData(comunicado, "whatsapp")?.exitosos }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ "EXITO" | translate }}
+                      </p>
+                    </div>
+                    <div>
+                      <p class="font-bold text-red-600 dark:text-red-400">
+                        {{
+                          (getCanalData(comunicado, "whatsapp")
+                            ?.total_destinatarios || 0) -
+                            (getCanalData(comunicado, "whatsapp")?.exitosos ||
+                              0)
+                        }}
+                      </p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ "ERROR" | translate }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabla de líneas filtradas por canal seleccionado -->
+              <div
+                class="bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-sm">
+                <div
+                  class="px-4 py-3 border-b dark:border-gray-700 flex items-center justify-between">
+                  <h4 class="font-medium dark:text-white">
+                    {{ "DETALLE_DESTINATARIOS" | translate }}
+                    <span
+                      class="text-sm font-normal text-gray-500 dark:text-gray-400 ltr:ml-2 rtl:mr-2">
+                      ({{ comunicado.canalSeleccionado | titlecase }})
+                    </span>
+                  </h4>
+                  <span class="text-sm text-gray-500 dark:text-gray-400">
+                    {{ comunicado.lineasFiltradas?.length || 0 }}
+                    {{ "REGISTROS" | translate | lowercase }}
+                  </span>
+                </div>
+
+                <div class="max-h-80 overflow-auto">
+                  <table *ngIf="comunicado.lineasCargadas" class="w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-700 sticky top-0">
+                      <tr>
+                        <th
+                          class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+                          {{ "PERSONA" | translate }}
+                        </th>
+                        <th
+                          class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+                          {{ "CONTACTO" | translate }}
+                        </th>
+                        <th
+                          class="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+                          {{ "TIPO" | translate }}
+                        </th>
+                        <th
+                          class="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+                          {{ "ESTADO" | translate }}
+                        </th>
+                        <th
+                          class="px-4 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase">
+                          {{ "FECHA" | translate }}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        *ngFor="
+                          let linea of comunicado.lineasFiltradas;
+                          let idx = index
+                        "
+                        class="transition-colors cursor-pointer"
+                        [ngClass]="[
+                          getLineaEstadoClass(linea),
+                          idx % 2 === 0
+                            ? 'bg-white dark:bg-gray-800'
+                            : 'bg-gray-50 dark:bg-gray-750'
+                        ]"
+                        (click)="verDetalleLinea(linea)">
+                        <td class="px-4 py-3">
+                          <span class="font-medium dark:text-white">{{
+                            linea.nombre_completo
+                          }}</span>
+                        </td>
+                        <td
+                          class="px-4 py-3 text-gray-500 dark:text-gray-400 text-sm">
+                          {{ linea.contacto || "-" }}
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                          <span
+                            class="px-2 py-1 rounded text-xs font-medium bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300">
+                            {{ getTipoPersonaLabel(linea.id_tipopersona) }}
+                          </span>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                          <ng-container *ngIf="linea.message_processed == 0">
+                            <mat-icon
+                              svgIcon="mat:schedule"
+                              class="text-amber-500 icon-sm"
+                              [matTooltip]="'PENDIENTE' | translate"></mat-icon>
+                          </ng-container>
+                          <ng-container
+                            *ngIf="
+                              linea.message_processed == 1 &&
+                              (linea.response_status == '1' ||
+                                linea.response_status == null)
+                            ">
+                            <mat-icon
+                              svgIcon="mat:check_circle"
+                              class="text-green-500 icon-sm"
+                              [matTooltip]="'ENVIADO' | translate"></mat-icon>
+                          </ng-container>
+                          <ng-container
+                            *ngIf="
+                              linea.message_processed == 1 &&
+                              linea.response_status == '0'
+                            ">
+                            <mat-icon
+                              svgIcon="mat:error"
+                              class="text-red-500 icon-sm"
+                              [matTooltip]="
+                                (linea.response_message | translate) ||
+                                ('ERROR' | translate)
+                              "></mat-icon>
+                          </ng-container>
+                        </td>
+                        <td
+                          class="px-4 py-3 text-right text-sm text-gray-500 dark:text-gray-400">
+                          {{
+                            linea.date_processed
+                              ? formatDateTime(linea.date_processed)
+                              : "-"
+                          }}
+                        </td>
+                      </tr>
+                      <tr *ngIf="comunicado.lineasFiltradas?.length === 0">
+                        <td
+                          colspan="5"
+                          class="px-4 py-8 text-center text-gray-400">
+                          {{ "SIN_DATOS" | translate }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sin datos -->
+          <div
+            *ngIf="comunicadosFiltrados.length === 0"
+            class="px-6 py-16 text-center">
+            <mat-icon
+              svgIcon="mat:inbox"
+              class="text-gray-300 dark:text-gray-600 mb-4"
+              style="font-size: 64px; width: 64px; height: 64px"></mat-icon>
+            <p class="text-gray-500 dark:text-gray-400">
+              {{ "SIN_COMUNICADOS" | translate }}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================
+           GRÁFICAS: Envíos por día + Distribución por canal (al final)
+           ============================================= -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Envíos por día (2/3) -->
+        <div
+          @fadeInUp
+          class="card lg:col-span-2 dark:bg-gray-800 dark:border-gray-700">
+          <div
+            class="border-b py-4 px-6 flex items-center gap-3 dark:border-gray-700">
+            <mat-icon
+              class="text-indigo-600 dark:text-indigo-400"
+              svgIcon="mat:show_chart"></mat-icon>
+            <h3 class="font-semibold dark:text-white">
+              {{ "ENVIOS_ULTIMOS_30_DIAS" | translate }}
+            </h3>
+          </div>
+          <div class="p-4">
+            <vex-chart
+              *ngIf="enviosPorDiaSeries.length > 0"
+              [options]="enviosPorDiaOptions"
+              [series]="enviosPorDiaSeries"></vex-chart>
+            <div
+              *ngIf="enviosPorDiaSeries.length === 0"
+              class="h-64 flex items-center justify-center text-gray-400">
+              {{ "SIN_DATOS" | translate }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Distribución por canal (1/3) -->
+        <div @fadeInUp class="card dark:bg-gray-800 dark:border-gray-700">
+          <div
+            class="border-b py-4 px-6 flex items-center gap-3 dark:border-gray-700">
+            <mat-icon
+              class="text-purple-600 dark:text-purple-400"
+              svgIcon="mat:pie_chart"></mat-icon>
+            <h3 class="font-semibold dark:text-white">
+              {{ "DISTRIBUCION_POR_CANAL" | translate }}
+            </h3>
+          </div>
+          <div class="p-4">
+            <vex-chart
+              *ngIf="distribucionCanalSeries.length > 0"
+              [options]="distribucionCanalOptions"
+              [series]="distribucionCanalSeries"></vex-chart>
+            <div
+              *ngIf="distribucionCanalSeries.length === 0"
+              class="h-64 flex items-center justify-center text-gray-400">
+              {{ "SIN_DATOS" | translate }}
+            </div>
+          </div>
+
+          <!-- KPIs por canal debajo del donut -->
+          <div class="px-6 pb-4 space-y-3">
+            <div
+              *ngFor="let kpi of kpisPorCanal"
+              class="flex items-center justify-between p-3 rounded-lg"
+              [ngClass]="getCanalBgColor(kpi.canal)">
+              <div class="flex items-center gap-3">
+                <ng-container
+                  *ngIf="kpi.canal === 'whatsapp'; else otherIconChart">
+                  <fa-icon
+                    [icon]="faWhatsapp"
+                    class="text-xl"
+                    [ngClass]="getCanalColor(kpi.canal)"></fa-icon>
+                </ng-container>
+                <ng-template #otherIconChart>
+                  <mat-icon
+                    [svgIcon]="getCanalIcon(kpi.canal)"
+                    [ngClass]="getCanalColor(kpi.canal)"></mat-icon>
+                </ng-template>
+                <span class="font-medium dark:text-white capitalize">{{
+                  kpi.canal
+                }}</span>
+              </div>
+              <div class="text-right">
+                <span class="font-bold dark:text-white">{{
+                  kpi.total | number
+                }}</span>
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 ltr:ml-2 rtl:mr-2">
+                  ({{ kpi.pendientes }}
+                  {{ "PENDIENTES" | translate | lowercase }})
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

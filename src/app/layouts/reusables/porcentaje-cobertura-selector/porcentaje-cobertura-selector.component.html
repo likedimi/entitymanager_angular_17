@@ -1,0 +1,22 @@
+<mat-form-field appearance="outline" class="w-full">
+    <mat-label>{{ 'COBERTURA' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="porcentajeCtrl"
+      [matAutocomplete]="auto"
+      placeholder="{{ 'SELECCIONE_UN_PORCENTAJE' | translate }}"
+      class="w-full"
+      autocomplete="off"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayPorcentaje">
+      <mat-option *ngFor="let porcentaje of filteredPorcentajes$ | async" [value]="porcentaje">
+        <div class="flex items-center space-x-2">
+          <span>{{ porcentaje.codigo }}</span>
+        </div>
+      </mat-option>
+    </mat-autocomplete>
+  
+    <mat-error *ngIf="porcentajeCtrl.hasError('required') && porcentajeCtrl.touched" class="text-sm text-red-600">
+      {{ 'CAMPO_OBLIGATORIO' | translate }}
+    </mat-error>
+  </mat-form-field>

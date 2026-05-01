@@ -1,0 +1,1494 @@
+<vex-page-layout class="mt-24">
+  <!-- FILTER SECTION -->
+  <div
+    *ngIf="is_usr"
+    class="w-full flex flex-col md:flex-row items-center justify-center mt-8">
+    <div class="w-full max-w-2xl">
+      <asegurado-selector
+        [formControl]="aseguradoCtrl"
+        [optionToExecute]="'onlyactiveasegurados'"
+        class="w-full">
+      </asegurado-selector>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div class="flex-1">
+        <h1 class="title mt-0 mb-1">{{ "RENOVAR_CARNE" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="flex-1 flex items-center justify-center">
+        <button
+          *ngIf="responsable && responsable.id_renovacion_asegurado"
+          mat-flat-button
+          color="primary"
+          (click)="openRenovarDialog(renovarDialog)"
+          class="flex items-center gap-2">
+          <mat-icon svgIcon="mat:autorenew"></mat-icon>
+          {{ "RENOVAR_SEGURO" | translate }}
+        </button>
+      </div>
+
+      <div class="flex-1 hidden sm:flex justify-end ml-2">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <!-- CONTENT -->
+  <vex-page-layout-content
+    *ngIf="
+      responsable && responsable.id_renovacion_asegurado;
+      else noDataTemplate
+    "
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <!-- ASEGURADO INFO CARD -->
+    <div @fadeInUp class="mb-6">
+      <div class="card mb-6 overflow-hidden shadow-lg">
+        <div
+          class="px-6 py-4 border-b bg-primary/5"
+          [ngClass]="getStatusColorClass()">
+          <h2 class="m-0 title text-lg">
+            {{ "INFORMACION_DEL_ASEGURADO" | translate }}
+          </h2>
+        </div>
+        <div class="px-6 py-4">
+          <div class="flex flex-wrap items-center gap-6">
+            <img
+              [src]="getImageUrl(responsable.foto)"
+              (error)="setImageOnError($event)"
+              (mouseenter)="
+                openImageDialog(
+                  $event,
+                  getImageUrl(responsable.foto),
+                  responsable.num_asegurado,
+                  responsable.nombre
+                )
+              "
+              (mouseleave)="closeImageDialog()"
+              class="avatar h-20 w-20 align-middle rounded-full"
+              loading="lazy" />
+
+            <div
+              class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "CODIGO" | translate }}</span
+                >
+                <span class="text-sm flex items-center min-h-[40px]">{{
+                  responsable?.num_asegurado
+                }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "NOMBRE_COMPLETO" | translate }}</span
+                >
+                <span
+                  class="text-sm font-medium flex items-center min-h-[40px]"
+                  >{{ responsable?.nombre }}</span
+                >
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "RENOVACION" | translate }}</span
+                >
+                <span class="text-sm flex items-center min-h-[40px]">{{
+                  responsable?.fecha_renovacion
+                }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "EXPEDIDO" | translate }}</span
+                >
+                <span class="text-sm flex items-center min-h-[40px]">{{
+                  responsable?.fecha_exped
+                }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "CADUCIDAD" | translate }}</span
+                >
+                <span class="text-sm flex items-center min-h-[40px]">{{
+                  responsable?.fecha_expire
+                }}</span>
+              </div>
+              <div class="flex flex-col">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold"
+                  >{{ "ESTADO_CIVIL" | translate }}</span
+                >
+                <span class="text-sm flex items-center min-h-[40px]">{{
+                  responsable?.estado_civil_str | translate
+                }}</span>
+              </div>
+              <div class="flex flex-col items-start justify-center">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold mb-1"
+                  >{{ "PROXIMA_RENOVACION" | translate }}</span
+                >
+                <div
+                  [ngClass]="{
+                    'bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300 border-primary-600/20 dark:border-primary-500/30':
+                      responsable?.prox_renov > 15,
+                    'bg-accent-100 dark:bg-accent-900/20 text-accent-600 dark:text-accent-300 border-accent-600/20 dark:border-accent-500/30':
+                      responsable?.prox_renov > 0 &&
+                      responsable?.prox_renov <= 15,
+                    'bg-warn-100 dark:bg-warn-900/20 text-warn-600 dark:text-warn-300 border-warn-600/20 dark:border-warn-500/30':
+                      responsable?.prox_renov <= 0
+                  }"
+                  class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 font-medium">
+                  <mat-icon
+                    [svgIcon]="
+                      responsable?.prox_renov > 15
+                        ? 'mat:check_circle'
+                        : responsable?.prox_renov > 0
+                          ? 'mat:warning'
+                          : 'mat:cancel'
+                    "
+                    class="icon-sm"></mat-icon>
+                  <span class="text-sm font-semibold">
+                    {{ responsable?.prox_renov }} {{ "DIAS" | translate }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-start justify-center">
+                <span
+                  class="text-xs text-gray-500 dark:text-gray-400 font-semibold mb-1"
+                  >{{ "ESTADO" | translate }}</span
+                >
+                <div
+                  [ngClass]="
+                    responsable?.prox_renov > 0
+                      ? 'bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300 border-primary-600/20 dark:border-primary-500/30'
+                      : 'bg-warn-100 dark:bg-warn-900/20 text-warn-600 dark:text-warn-300 border-warn-600/20 dark:border-warn-500/30'
+                  "
+                  class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border-2 font-medium">
+                  <mat-icon
+                    *ngIf="responsable?.prox_renov > 0"
+                    [svgIcon]="'mat:check_circle'"
+                    class="icon-sm"></mat-icon>
+                  <mat-icon
+                    *ngIf="responsable?.prox_renov <= 0"
+                    [svgIcon]="'mat:cancel'"
+                    class="icon-sm"></mat-icon>
+                  <span class="text-sm font-semibold">{{
+                    responsable?.prox_renov > 0
+                      ? ("EN_VIGOR" | translate)
+                      : ("CADUCADO" | translate)
+                  }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS CARDS -->
+      <div
+        class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6"
+        *ngIf="total_pagos">
+        <!-- TARIFA -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Barra lateral -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 bg-blue-600 dark:bg-blue-300 rounded-r"></div>
+
+          <div
+            class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300 flex items-center justify-center">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "TARIFA" | translate }}
+            </div>
+            <div class="text-xl font-bold">
+              {{ total_pagos?.cuota_a_pagar | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGADO -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Barra lateral -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 bg-green-600 dark:bg-green-300 rounded-r"></div>
+
+          <div
+            class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/20 text-green-600 dark:text-green-300 flex items-center justify-center">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "PAGADO" | translate }}
+            </div>
+            <div class="text-xl font-bold">
+              {{ total_pagos?.qtt_pagada | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+
+        <!-- PENDIENTE -->
+        <div class="relative card p-4 pl-6 flex items-center gap-4">
+          <!-- Barra lateral dinámica -->
+          <div
+            class="absolute left-0 top-0 h-full w-1 rounded-r"
+            [ngClass]="
+              total_pagos.qtt_pendiente > 0
+                ? 'bg-red-600 dark:bg-red-300'
+                : 'bg-primary-600 dark:bg-primary-300'
+            "></div>
+
+          <div
+            class="w-12 h-12 rounded-full flex items-center justify-center"
+            [ngClass]="
+              total_pagos.qtt_pendiente > 0
+                ? 'bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-300'
+                : 'bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-300'
+            ">
+            <mat-icon svgIcon="mat:euro_symbol"></mat-icon>
+          </div>
+          <div>
+            <div
+              class="text-sm"
+              [ngClass]="
+                total_pagos.qtt_pend_percent > 0
+                  ? ' text-red-600 dark:text-red-300'
+                  : 'text-primary-600 dark:text-primary-300'
+              ">
+              {{ "PENDIENTE" | translate }}
+            </div>
+            <div class="text-xl font-bold">
+              {{ total_pagos?.qtt_pendiente | number: "1.2-2" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RENOVACIONES TABLE -->
+    <div
+      class="card overflow-hidden mb-6"
+      *ngIf="
+        top_renovaciones_asegurado && top_renovaciones_asegurado.length > 0
+      ">
+      <div
+        class="px-6 py-4 border-b flex items-center justify-between bg-primary/5"
+        [ngClass]="getStatusColorClass()">
+        <h2 class="m-0 title text-lg">
+          {{ "ULTIMAS_RENOVACIONES" | translate }}
+        </h2>
+      </div>
+
+      <div class="overflow-auto">
+        <table
+          mat-table
+          [dataSource]="dataSourceRenovaciones"
+          #sortRenovaciones="matSort"
+          matSort
+          class="whitespace-nowrap mb-2">
+          <!-- Renovacion Column -->
+          <ng-container matColumnDef="renovacion">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "RENOVACION" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.fecha_renovacion }}
+            </td>
+          </ng-container>
+
+          <!-- Expedicion Column -->
+          <ng-container matColumnDef="expedicion">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "EXPEDICION" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.fecha_exped }}
+            </td>
+          </ng-container>
+
+          <!-- Caducidad Column -->
+          <ng-container matColumnDef="caducidad">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "CADUCIDAD" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.fecha_expire }}
+            </td>
+          </ng-container>
+          <!-- Pagado Column -->
+          <ng-container matColumnDef="pagado">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "PAGADO" | translate }} ({{ "" | currencySymbol }})
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.qtt_pagada | number: "1.2-2" }}
+            </td>
+          </ng-container>
+
+          <!-- Editar Column -->
+          <ng-container matColumnDef="editar" *ngIf="is_usr">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "EDITAR" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div
+                class="flex justify-center"
+                [matTooltip]="
+                  (_permissionService.hasPermission('a', 'u') | async)
+                    ? ('EDITAR' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <button
+                  mat-icon-button
+                  (click)="
+                    openUpdateRenovacionDialog(updateRenovacionDialog, row)
+                  "
+                  [disabled]="
+                    row.id_renovacion_asegurado !=
+                      top_id_renovacion_asegurado ||
+                    !(_permissionService.hasPermission('a', 'u') | async)
+                  "
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Pagar Column -->
+          <ng-container matColumnDef="pagar" *ngIf="is_usr">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "PAGAR" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div class="flex justify-center">
+                <button
+                  mat-icon-button
+                  color="primary"
+                  (click)="openInsertPaymentDialog(insertPaymentDialog, i)"
+                  [disabled]="row.qtt_pagada > 0 || row.tipopago == 1"
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-green-600 bg-green-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:payments"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Recibo Column -->
+          <ng-container matColumnDef="recibo">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "RECIBO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              <div class="flex justify-center">
+                <button
+                  mat-icon-button
+                  (click)="printReceipt(row)"
+                  [disabled]="row.qtt_pagada <= 0.0 || !is_usr"
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:receipt"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Eliminar Pago Column -->
+          <ng-container matColumnDef="eliminarpago" *ngIf="is_usr">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "PAGO" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div
+                class="flex justify-center"
+                [matTooltip]="
+                  (_permissionService.hasPermission('a', 'd') | async)
+                    ? ('ELIMINAR' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <button
+                  mat-icon-button
+                  color="warn"
+                  (click)="
+                    openConfirmDeletePaymentDialog(
+                      confirmDeletePaymentDialog,
+                      i
+                    )
+                  "
+                  [disabled]="
+                    row.qtt_pagada <= 0 ||
+                    row.id_renovacion_asegurado !=
+                      top_id_renovacion_asegurado ||
+                    !(_permissionService.hasPermission('a', 'd') | async)
+                  "
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-red-600 bg-red-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:delete"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Adjunto Column -->
+          <ng-container matColumnDef="adjunto">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "ADJUNTO" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div class="flex justify-center gap-2">
+                <button
+                  mat-icon-button
+                  (click)="downloadFile(i)"
+                  [disabled]="!row.adjunto"
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:download"></mat-icon>
+                </button>
+                <span
+                  *ngIf="is_usr && !row.adjunto"
+                  [matTooltip]="
+                    (_permissionService.hasPermission('a', 'u') | async)
+                      ? ('SUBIR_ADJUNTO' | translate)
+                      : ('SIN_PERMISOS' | translate)
+                  ">
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    (click)="
+                      openUploadDocDialog(
+                        uploadDocDialog,
+                        row.id_renovacion_asegurado
+                      )
+                    "
+                    [disabled]="
+                      row.id_renovacion_asegurado !=
+                        top_id_renovacion_asegurado ||
+                      !(_permissionService.hasPermission('a', 'u') | async)
+                    "
+                    style="
+                      width: 32px;
+                      height: 32px;
+                      min-width: 32px;
+                      min-height: 32px;
+                      border-radius: 50%;
+                      padding: 0;
+                    "
+                    class="leading-none flex items-center justify-center hover:bg-hover text-green-600 bg-green-600/10">
+                    <mat-icon class="icon-sm" svgIcon="mat:add"></mat-icon>
+                  </button>
+                </span>
+                <span
+                  *ngIf="is_usr && row.adjunto"
+                  [matTooltip]="
+                    (_permissionService.hasPermission('a', 'u') | async)
+                      ? ('EDITAR_ADJUNTO' | translate)
+                      : ('SIN_PERMISOS' | translate)
+                  ">
+                  <button
+                    mat-icon-button
+                    (click)="
+                      openUpdateDocDialog(
+                        updateDocDialog,
+                        row.id_renovacion_asegurado,
+                        row.adjunto
+                      )
+                    "
+                    [disabled]="
+                      row.id_renovacion_asegurado !=
+                        top_id_renovacion_asegurado ||
+                      !(_permissionService.hasPermission('a', 'u') | async)
+                    "
+                    style="
+                      width: 32px;
+                      height: 32px;
+                      min-width: 32px;
+                      min-height: 32px;
+                      border-radius: 50%;
+                      padding: 0;
+                    "
+                    class="leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                    <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+                  </button>
+                </span>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="
+              is_usr
+                ? [
+                    'renovacion',
+                    'expedicion',
+                    'caducidad',
+                    'pagado',
+                    'editar',
+                    'pagar',
+                    'recibo',
+                    'eliminarpago',
+                    'adjunto'
+                  ]
+                : [
+                    'renovacion',
+                    'expedicion',
+                    'caducidad',
+                    'pagado',
+                    'recibo',
+                    'adjunto'
+                  ]
+            "></tr>
+          <tr
+            mat-row
+            *matRowDef="
+              let row;
+              columns: is_usr
+                ? [
+                    'renovacion',
+                    'expedicion',
+                    'caducidad',
+                    'pagado',
+                    'editar',
+                    'pagar',
+                    'recibo',
+                    'eliminarpago',
+                    'adjunto'
+                  ]
+                : [
+                    'renovacion',
+                    'expedicion',
+                    'caducidad',
+                    'pagado',
+                    'recibo',
+                    'adjunto'
+                  ]
+            "></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- FAMILIARES TABLE -->
+    <div
+      class="card overflow-hidden"
+      *ngIf="familiares && familiares.length > 0 && !familiares[0].code">
+      <div
+        class="px-6 py-4 border-b bg-primary/5"
+        [ngClass]="getStatusColorClass()">
+        <h2 class="m-0 title text-lg">{{ "FAMILIARES" | translate }}</h2>
+      </div>
+
+      <div class="overflow-auto">
+        <table
+          mat-table
+          [dataSource]="dataSourceFamiliares"
+          #sortFamiliares="matSort"
+          matSort
+          class="whitespace-nowrap mb-2">
+          <!-- DNI Column -->
+          <ng-container matColumnDef="dni">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "NUM_DOC" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.dni }}
+            </td>
+          </ng-container>
+
+          <!-- Nombre Column -->
+          <ng-container matColumnDef="nombre">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "NOMBRE_COMPLETO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.nombre }}
+            </td>
+          </ng-container>
+
+          <!-- Fecha Nacimiento Column -->
+          <ng-container matColumnDef="fecha_nacimiento">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "FECHA_NACIMIENTO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.fecha_nacimiento }}
+            </td>
+          </ng-container>
+
+          <!-- Parentesco Column -->
+          <ng-container matColumnDef="parentesco">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              class="text-center align-middle">
+              {{ "PARENTESCO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              {{ row.parent }}
+            </td>
+          </ng-container>
+
+          <!-- Genero Column -->
+          <ng-container matColumnDef="genero">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "GENERO" | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row" class="text-center align-middle">
+              <mat-icon *ngIf="row.sexo == 'h'" class="text-blue-600"
+                >male</mat-icon
+              >
+              <mat-icon *ngIf="row.sexo == 'm'" class="text-pink-600"
+                >female</mat-icon
+              >
+            </td>
+          </ng-container>
+
+          <!-- Modificar Column -->
+          <ng-container matColumnDef="modificar">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "MODIFICAR" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div
+                class="flex justify-center"
+                [matTooltip]="
+                  (_permissionService.hasPermission('a', 'u') | async)
+                    ? ('MODIFICAR' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <button
+                  mat-icon-button
+                  (click)="openUpdateFamilyDialog(updateFamilyDialog, i)"
+                  [disabled]="
+                    !(_permissionService.hasPermission('a', 'u') | async)
+                  "
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Eliminar Column -->
+          <ng-container matColumnDef="eliminar">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="text-center align-middle">
+              {{ "ELIMINAR" | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              class="text-center align-middle">
+              <div
+                class="flex justify-center"
+                [matTooltip]="
+                  (_permissionService.hasPermission('a', 'd') | async)
+                    ? ('ELIMINAR' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <button
+                  mat-icon-button
+                  color="warn"
+                  (click)="openDeleteFamilyDialog(deleteFamilyDialog, i)"
+                  [disabled]="
+                    !(_permissionService.hasPermission('a', 'd') | async)
+                  "
+                  style="
+                    width: 32px;
+                    height: 32px;
+                    min-width: 32px;
+                    min-height: 32px;
+                    border-radius: 50%;
+                    padding: 0;
+                  "
+                  class="leading-none flex items-center justify-center hover:bg-hover text-red-600 bg-red-600/10">
+                  <mat-icon class="icon-sm" svgIcon="mat:delete"></mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr
+            mat-header-row
+            *matHeaderRowDef="[
+              'dni',
+              'nombre',
+              'fecha_nacimiento',
+              'parentesco',
+              'genero',
+              'modificar',
+              'eliminar'
+            ]"></tr>
+          <tr
+            mat-row
+            *matRowDef="
+              let row;
+              columns: [
+                'dni',
+                'nombre',
+                'fecha_nacimiento',
+                'parentesco',
+                'genero',
+                'modificar',
+                'eliminar'
+              ]
+            "></tr>
+        </table>
+      </div>
+    </div>
+  </vex-page-layout-content>
+
+  <!-- NO DATA TEMPLATE -->
+  <ng-template #noDataTemplate>
+    <div
+      class="w-full sm:col-span-3 lg:col-span-3 flex flex-col items-center justify-center">
+      <img
+        src="assets/img/illustrations/no_data.svg"
+        class="w-full max-w-md h-auto"
+        style="min-height: 300px" />
+      <strong
+        class="mt-4 text-lg font-semibold text-center align-middle items-center text-primary-600 dark:text-primary-300">
+        {{ "SIN_DATOS" | translate }}
+      </strong>
+    </div>
+  </ng-template>
+</vex-page-layout>
+
+<!-- DIALOGS -->
+
+<!-- Insert Payment Dialog -->
+<ng-template #insertPaymentDialog>
+  <h2 mat-dialog-title>{{ "NUEVO_PAGO" | translate }}</h2>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-4">
+      <mat-form-field appearance="outline" class="w-full mt-4">
+        <mat-label
+          >{{ "CANTIDAD" | translate }} ({{ "" | currencySymbol }})</mat-label
+        >
+        <input
+          matInput
+          type="number"
+          [(ngModel)]="param_insert.cantidad"
+          min="0.01"
+          step="0.01"
+          required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+        <textarea
+          matInput
+          [(ngModel)]="param_insert.observaciones"
+          rows="3"></textarea>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      color="primary"
+      (click)="insertPayment()"
+      [disabled]="!param_insert.cantidad || param_insert.cantidad <= 0">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Confirm Delete Payment Dialog -->
+<ng-template #confirmDeletePaymentDialog>
+  <h2 mat-dialog-title>{{ "CONFIRMACION" | translate }}</h2>
+  <mat-dialog-content>
+    <p>{{ "DESEA_CONTINUAR" | translate }}</p>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="deletePayment()">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Update Renovacion Dialog -->
+<ng-template #updateRenovacionDialog>
+  <h2 mat-dialog-title>{{ "MODIFICAR_RENOVACION" | translate }}</h2>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-4 mt-4">
+      <mat-form-field appearance="outline" class="w-full mt-4">
+        <mat-label>{{ "CODIGO" | translate }}</mat-label>
+        <input
+          matInput
+          [(ngModel)]="responsableUpdate.num_asegurado"
+          required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "F_EXPEDICION" | translate }}</mat-label>
+        <input
+          [matDatepicker]="pickerExpedicion"
+          [(ngModel)]="responsableUpdate.fecha_exped"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-datepicker-toggle
+          [for]="pickerExpedicion"
+          matIconPrefix></mat-datepicker-toggle>
+        <mat-datepicker #pickerExpedicion></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "F_CADUCIDAD" | translate }}</mat-label>
+        <input
+          [matDatepicker]="pickerCaducidad"
+          [(ngModel)]="responsableUpdate.fecha_expire"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-datepicker-toggle
+          [for]="pickerCaducidad"
+          matIconPrefix></mat-datepicker-toggle>
+        <mat-datepicker #pickerCaducidad></mat-datepicker>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="updateRenovacionAsegurado()">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Add Family Member Dialog -->
+<!--
+<ng-template #addFamilyDialog>
+  <h2 mat-dialog-title>{{ "NUEVO_FAMILIAR" | translate }}</h2>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-4 mt-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "NUM_DOC" | translate }}</mat-label>
+        <input matInput [(ngModel)]="addFamilyMember.dni" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "F_NACIMIENTO" | translate }}</mat-label>
+        <input
+          matInput
+          type="date"
+          [(ngModel)]="addFamilyMember.fecha_nacimiento"
+          required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "NOMBRE" | translate }}</mat-label>
+        <input matInput [(ngModel)]="addFamilyMember.nombre" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "APELLIDOS" | translate }}</mat-label>
+        <input matInput [(ngModel)]="addFamilyMember.apellidos" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "PARENTESCO" | translate }}</mat-label>
+        <mat-select [(ngModel)]="addFamilyMember.id_parent" required>
+          <mat-option
+            *ngFor="let option of parentOptions"
+            [value]="option.value">
+            {{ option.key | translate }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="flex gap-4">
+        <mat-radio-group [(ngModel)]="addFamilyMember.sexo" class="flex gap-4">
+          <mat-radio-button value="h">
+            <mat-icon class="text-blue-600">male</mat-icon>
+            {{ "MASCULINO" | translate }}
+          </mat-radio-button>
+          <mat-radio-button value="m">
+            <mat-icon class="text-pink-600">female</mat-icon>
+            {{ "FEMENINO" | translate }}
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="saveFamilyMember()"
+      [disabled]="
+        !addFamilyMember.dni ||
+        !addFamilyMember.fecha_nacimiento ||
+        !addFamilyMember.nombre ||
+        !addFamilyMember.apellidos ||
+        !addFamilyMember.sexo
+      ">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+-->
+
+<!-- Update Family Member Dialog -->
+
+<ng-template #updateFamilyDialog>
+  <h2 mat-dialog-title>{{ "MODIFICAR_FAMILIAR" | translate }}</h2>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-4 mt-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "NUM_DOC" | translate }}</mat-label>
+        <input matInput [(ngModel)]="updateFamilyMember.dni" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "F_NACIMIENTO" | translate }}</mat-label>
+        <input
+          matInput
+          type="date"
+          [(ngModel)]="updateFamilyMember.fecha_nacimiento"
+          required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "NOMBRE" | translate }}</mat-label>
+        <input
+          matInput
+          [(ngModel)]="updateFamilyMember.nombre_single"
+          required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "APELLIDOS" | translate }}</mat-label>
+        <input matInput [(ngModel)]="updateFamilyMember.apellido1" required />
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "PARENTESCO" | translate }}</mat-label>
+        <mat-select [(ngModel)]="updateFamilyMember.id_parent" required>
+          <mat-option
+            *ngFor="let option of parentOptions"
+            [value]="option.value">
+            {{ option.key | translate }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="flex gap-4">
+        <mat-radio-group
+          [(ngModel)]="updateFamilyMember.sexo"
+          class="flex gap-4">
+          <mat-radio-button value="h">
+            <mat-icon class="text-blue-600">male</mat-icon>
+            {{ "MASCULINO" | translate }}
+          </mat-radio-button>
+          <mat-radio-button value="m">
+            <mat-icon class="text-pink-600">female</mat-icon>
+            {{ "FEMENINO" | translate }}
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="updateFamilyMemberAction()">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Delete Family Member Dialog -->
+<ng-template #deleteFamilyDialog>
+  <h2 mat-dialog-title>{{ "CONFIRMACION" | translate }}</h2>
+  <mat-dialog-content>
+    <p>{{ "DESEA_CONTINUAR" | translate }}</p>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="deleteFamilyMemberAction()">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Upload Document Dialog -->
+<ng-template #uploadDocDialog>
+  <h2 mat-dialog-title>{{ "DOCUMENTO_ADJUNTO" | translate }}</h2>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-6 mt-4">
+      <!-- Hidden file input -->
+      <input
+        type="file"
+        accept="image/*,.pdf"
+        (change)="fileChangeEventUpload($event)"
+        #fileInput
+        class="hidden" />
+
+      <!-- Upload Area -->
+      <div
+        (click)="fileInput.click()"
+        (dragover)="$event.preventDefault()"
+        (drop)="handleDrop($event, fileInput)"
+        class="relative border-2 border-dashed rounded-xl p-8 transition-all duration-300 cursor-pointer group"
+        [ngClass]="
+          paramUploadDoc.adjunto
+            ? 'border-primary-500 dark:border-primary-400 bg-primary-50 dark:bg-primary-900/10'
+            : 'border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500 bg-gray-50 dark:bg-gray-800/50 hover:bg-primary-50/50 dark:hover:bg-primary-900/5'
+        ">
+        <div class="flex flex-col items-center justify-center gap-4">
+          <!-- Icon -->
+          <div
+            class="w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300"
+            [ngClass]="
+              paramUploadDoc.adjunto
+                ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/30 group-hover:text-primary-600 dark:group-hover:text-primary-300'
+            ">
+            <mat-icon
+              *ngIf="paramUploadDoc.adjunto"
+              class="text-5xl"
+              svgIcon="mat:description"></mat-icon>
+            <mat-icon
+              *ngIf="!paramUploadDoc.adjunto"
+              class="text-5xl"
+              svgIcon="mat:cloud_upload"></mat-icon>
+          </div>
+
+          <!-- Text -->
+          <div class="text-center">
+            <p
+              class="text-lg font-semibold mb-1"
+              [ngClass]="
+                paramUploadDoc.adjunto
+                  ? 'text-primary-600 dark:text-primary-300'
+                  : 'text-gray-700 dark:text-gray-300'
+              ">
+              {{
+                paramUploadDoc.adjunto
+                  ? paramUploadDoc.fileName || ("ADJUNTAR_ARCHIVO" | translate)
+                  : ("ADJUNTAR_ARCHIVO" | translate)
+              }}
+            </p>
+            <p
+              *ngIf="!paramUploadDoc.adjunto"
+              class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "CLIC_PARA_SELECCIONAR" | translate }}
+            </p>
+            <p
+              *ngIf="!paramUploadDoc.adjunto"
+              class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              PDF, JPG, PNG (máx. 5MB)
+            </p>
+          </div>
+
+          <!-- Button -->
+          <button
+            *ngIf="!paramUploadDoc.adjunto"
+            type="button"
+            mat-stroked-button
+            color="primary"
+            class="mt-2">
+            <mat-icon svgIcon="mat:attach_file" class="mr-2"></mat-icon>
+            {{ "SELECCIONAR" | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- File Info (when selected) -->
+      <div
+        *ngIf="paramUploadDoc.adjunto"
+        class="flex items-center justify-between p-4 bg-primary-50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-700 rounded-lg">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <mat-icon
+            class="text-primary-600 dark:text-primary-300"
+            svgIcon="mat:description"></mat-icon>
+          <div class="flex-1 min-w-0">
+            <p
+              class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+              {{
+                paramUploadDoc.fileName || ("ARCHIVO_SELECCIONADO" | translate)
+              }}
+            </p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              {{ "LISTO_PARA_SUBIR" | translate }}
+            </p>
+          </div>
+        </div>
+        <button
+          mat-icon-button
+          color="warn"
+          (click)="reseedDoc(); $event.stopPropagation()"
+          [matTooltip]="'ELIMINAR' | translate">
+          <mat-icon svgIcon="mat:delete"></mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="uploadFile('insert')"
+      [disabled]="!paramUploadDoc.adjunto">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Renovar Asegurado Dialog -->
+<ng-template #renovarDialog>
+  <h2 mat-dialog-title>{{ "RENOVAR_SEGURO" | translate }}</h2>
+  <mat-divider></mat-divider>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-4">
+      <mat-radio-group [(ngModel)]="renovacionTipo" class="flex flex-col gap-3">
+        <mat-radio-button value="anual">
+          {{ "RENOVAR_POR_UN_ANO" | translate }}
+        </mat-radio-button>
+        <mat-radio-button value="custom">
+          {{ "FECHA_CUSTOM" | translate }}
+        </mat-radio-button>
+      </mat-radio-group>
+
+      <div *ngIf="renovacionTipo === 'custom'" class="flex flex-col gap-4">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ "F_EXPEDICION" | translate }}</mat-label>
+          <input
+            [matDatepicker]="pickerExpedicionRenovar"
+            [(ngModel)]="fechaExpedCustom"
+            matInput
+            autocomplete="off"
+            required />
+          <mat-datepicker-toggle
+            [for]="pickerExpedicionRenovar"
+            matIconPrefix></mat-datepicker-toggle>
+          <mat-datepicker #pickerExpedicionRenovar></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>{{ "F_CADUCIDAD" | translate }}</mat-label>
+          <input
+            [matDatepicker]="pickerCaducidadRenovar"
+            [(ngModel)]="fechaExpireCustom"
+            matInput
+            autocomplete="off"
+            required />
+          <mat-datepicker-toggle
+            [for]="pickerCaducidadRenovar"
+            matIconPrefix></mat-datepicker-toggle>
+          <mat-datepicker #pickerCaducidadRenovar></mat-datepicker>
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="confirmarRenovacion()"
+      [disabled]="
+        renovacionTipo === 'custom' && (!fechaExpedCustom || !fechaExpireCustom)
+      ">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<!-- Update Document Dialog -->
+<ng-template #updateDocDialog>
+  <h2 mat-dialog-title>{{ "DOCUMENTO_ADJUNTO" | translate }}</h2>
+  <mat-divider></mat-divider>
+  <mat-dialog-content>
+    <div class="flex flex-col gap-6 mt-4">
+      <!-- Hidden file input -->
+      <input
+        type="file"
+        accept="image/*,.pdf"
+        (change)="fileChangeEventUpdate($event)"
+        #fileInputUpdate
+        class="hidden" />
+
+      <!-- Upload Area -->
+      <div
+        (click)="fileInputUpdate.click()"
+        (dragover)="$event.preventDefault()"
+        (drop)="handleDrop($event, fileInputUpdate)"
+        class="relative border-2 border-dashed rounded-xl p-8 transition-all duration-300 cursor-pointer group"
+        [ngClass]="
+          paramUpdateDoc.adjunto
+            ? 'border-primary-500 dark:border-primary-400 bg-primary-50 dark:bg-primary-900/10'
+            : 'border-gray-300 dark:border-gray-600 hover:border-primary-400 dark:hover:border-primary-500 bg-gray-50 dark:bg-gray-800/50 hover:bg-primary-50/50 dark:hover:bg-primary-900/5'
+        ">
+        <div class="flex flex-col items-center justify-center gap-4">
+          <!-- Icon -->
+          <div
+            class="w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300"
+            [ngClass]="
+              paramUpdateDoc.adjunto
+                ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-300'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/30 group-hover:text-primary-600 dark:group-hover:text-primary-300'
+            ">
+            <mat-icon
+              *ngIf="paramUpdateDoc.adjunto"
+              class="text-5xl"
+              svgIcon="mat:description"></mat-icon>
+            <mat-icon
+              *ngIf="!paramUpdateDoc.adjunto"
+              class="text-5xl"
+              svgIcon="mat:cloud_upload"></mat-icon>
+          </div>
+
+          <!-- Text -->
+          <div class="text-center">
+            <p
+              class="text-lg font-semibold mb-1"
+              [ngClass]="
+                paramUpdateDoc.adjunto
+                  ? 'text-primary-600 dark:text-primary-300'
+                  : 'text-gray-700 dark:text-gray-300'
+              ">
+              {{
+                paramUpdateDoc.adjunto
+                  ? paramUpdateDoc.fileName || ("ADJUNTAR_ARCHIVO" | translate)
+                  : ("ADJUNTAR_ARCHIVO" | translate)
+              }}
+            </p>
+            <p
+              *ngIf="!paramUpdateDoc.adjunto"
+              class="text-sm text-gray-500 dark:text-gray-400">
+              {{ "CLIC_PARA_SELECCIONAR" | translate }}
+            </p>
+            <p
+              *ngIf="!paramUpdateDoc.adjunto"
+              class="text-xs text-gray-400 dark:text-gray-500 mt-1">
+              PDF, JPG, PNG (máx. 5MB)
+            </p>
+          </div>
+
+          <!-- Button -->
+          <button
+            *ngIf="!paramUpdateDoc.adjunto"
+            type="button"
+            mat-stroked-button
+            color="primary"
+            class="mt-2">
+            <mat-icon svgIcon="mat:attach_file" class="mr-2"></mat-icon>
+            {{ "SELECCIONAR" | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- File Info (when selected) -->
+      <div
+        *ngIf="paramUpdateDoc.adjunto"
+        class="flex items-center justify-between p-4 bg-primary-50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-700 rounded-lg">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <mat-icon
+            class="text-primary-600 dark:text-primary-300"
+            svgIcon="mat:description"></mat-icon>
+          <div class="flex-1 min-w-0">
+            <p
+              class="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
+              {{
+                paramUpdateDoc.fileName || ("ARCHIVO_SELECCIONADO" | translate)
+              }}
+            </p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              {{ "LISTO_PARA_SUBIR" | translate }}
+            </p>
+          </div>
+        </div>
+        <button
+          mat-icon-button
+          color="warn"
+          (click)="reseedUpdateDoc(); $event.stopPropagation()"
+          [matTooltip]="'ELIMINAR' | translate">
+          <mat-icon svgIcon="mat:delete"></mat-icon>
+        </button>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-divider></mat-divider>
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" type="button" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="uploadFile('update')">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</ng-template>

@@ -1,0 +1,1224 @@
+<vex-page-layout>
+  <!-- Header del perfil -->
+  <vex-page-layout-header
+    class="flex flex-col sm:flex-row items-center justify-center bg-gradient-to-r text-primary-600 h-auto sm:h-60 py-4 sm:py-0">
+    <div class="flex flex-col sm:flex-row items-center">
+      <!-- Foto de perfil -->
+      <div
+        class="w-32 h-32 rounded-full overflow-hidden shadow-lg border-4 border-white mb-4 sm:mb-0">
+        <img
+          [src]="getImageUrl(usr.foto)"
+          (error)="setImageOnError($event)"
+          class="w-full h-full object-cover"
+          loading="lazy" />
+      </div>
+      <!-- Información del usuario -->
+      <div class="text-center sm:text-start sm:ms-8">
+        <h1 class="text-3xl font-bold">
+          {{ usr.nombre + " " + usr.apellido1 + " " + usr.apellido2 }}
+        </h1>
+        <p class="text-xl">{{ usr.email }}</p>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <!-- Contenido del perfil con pestañas centrado -->
+  <vex-page-layout-content
+    class="flex justify-center py-12 px-4 sm:px-8 lg:px-16">
+    <div
+      class="w-full max-w-6xl bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
+      <mat-tab-group>
+        <!-- Pestaña 1 -->
+        <mat-tab label="{{ 'USUARIOS' | translate }}">
+          <div class="pt-6 ps-6 pe-6 pb-2 flex flex-col gap-2">
+            <!-- Buscador y paginador -->
+            <div class="flex justify-between items-center">
+              <mat-form-field class="w-full sm:w-1/3" appearance="outline">
+                <mat-label>{{ "BUSCAR" | translate }}</mat-label>
+                <input
+                  matInput
+                  placeholder="{{ 'BUSCAR' | translate }}"
+                  (input)="applyFilter($event)" />
+              </mat-form-field>
+
+              <div class="flex flex-col sm:flex-row justify-end gap-2">
+                <a
+                  [routerLink]="[
+                    '/layoutapp/personas/roles/' + pagedUsers[0]?.id_usr
+                  ]"
+                  class="w-8 h-8 p-1 leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10"
+                  mat-icon-button
+                  matTooltip="{{ 'ACCEDE_NUEVO_ROL' | translate }}">
+                  <mat-icon class="icon-sm" svgIcon="mat:person_add"></mat-icon>
+                </a>
+                <!-- Botón nombrar/desnombrar admin según estado actual -->
+                <button
+                  *ngIf="pagedUsers[0]?.is_admin != 1"
+                  (click)="onActivateAdmin(pagedUsers[0])"
+                  class="w-8 h-8 p-1 leading-none flex items-center justify-center hover:bg-hover text-green-600 bg-green-600/10"
+                  mat-icon-button
+                  matTooltip="{{ 'ACTIVAR_ADMIN' | translate }}">
+                  <mat-icon
+                    class="icon-sm"
+                    svgIcon="mat:admin_panel_settings"></mat-icon>
+                </button>
+                <button
+                  *ngIf="pagedUsers[0]?.is_admin == 1"
+                  (click)="onDeactivateAdmin(pagedUsers[0])"
+                  class="w-8 h-8 p-1 leading-none flex items-center justify-center hover:bg-hover text-amber-600 bg-amber-600/10"
+                  mat-icon-button
+                  matTooltip="{{ 'DESACTIVAR_ADMIN' | translate }}">
+                  <mat-icon
+                    class="icon-sm"
+                    svgIcon="mat:remove_moderator"></mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mostrar un usuario por página -->
+            <ng-container *ngIf="pagedUsers.length > 0">
+              <form [formGroup]="getUserFormGroup(pagedUsers[0])">
+                <div
+                  class="bg-gray-100 dark:bg-gray-900 p-6 rounded-lg shadow mb-6">
+                  <!-- Panel de permisos para cada usuario -->
+                  <div class="grid grid-cols-1 gap-6 mt-4">
+                    <div
+                      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                      <h1
+                        class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-primary-600 to-primary-600 text-start">
+                        {{
+                          getUserFormGroup(pagedUsers[0]).get("nombre").value
+                        }}
+                        {{
+                          getUserFormGroup(pagedUsers[0]).get("apellido1")
+                            ?.value
+                        }}
+                        {{
+                          getUserFormGroup(pagedUsers[0]).get("apellido2").value
+                        }}
+                      </h1>
+                      <!-- Badge de estado admin -->
+                      <span
+                        *ngIf="pagedUsers[0]?.is_admin == 1"
+                        class="inline-flex items-center px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-xs font-medium">
+                        <mat-icon
+                          svgIcon="mat:admin_panel_settings"
+                          class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                        {{ "ES_ADMINISTRADOR" | translate }}
+                      </span>
+                      <span
+                        *ngIf="pagedUsers[0]?.is_admin != 1"
+                        class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs font-medium">
+                        <mat-icon
+                          svgIcon="mat:person"
+                          class="!w-4 !h-4 ltr:mr-1 rtl:ml-1"></mat-icon>
+                        {{ "NO_ES_ADMINISTRADOR" | translate }}
+                      </span>
+                    </div>
+
+                    <!-- Grupo 1: Educación -->
+                    <div
+                      class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow text-center">
+                      <h3 class="text-lg font-bold mb-4 text-primary-600">
+                        {{ "EDUCACION" | translate }}
+                      </h3>
+                      <div
+                        class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                        <div>
+                          <p>{{ "CONSULTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="er"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "INSERTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="ew"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "MODIFICAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="eu"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "DESACTIVAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="ed"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Grupo 2: Socios -->
+                    <div
+                      class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow text-center">
+                      <h3 class="text-lg font-bold mb-4 text-primary-600">
+                        {{ "SOCIOS" | translate }}
+                      </h3>
+                      <div
+                        class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                        <div>
+                          <p>{{ "CONSULTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="sr"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "INSERTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="sw"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "MODIFICAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="su"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "DESACTIVAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="sd"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Grupo 3: Asegurados -->
+                    <div
+                      class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow text-center">
+                      <h3 class="text-lg font-bold mb-4 text-primary-600">
+                        {{ "ASEGURADOS" | translate }}
+                      </h3>
+                      <div
+                        class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                        <div>
+                          <p>{{ "CONSULTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="ar"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "INSERTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="aw"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "MODIFICAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="au"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "DESACTIVAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="ad"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Grupo 4: Ingresos y gastos -->
+                    <div
+                      class="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow text-center">
+                      <h3 class="text-lg font-bold mb-4 text-primary-600">
+                        {{ "INGRESOS_GASTOS" | translate }}
+                      </h3>
+                      <div
+                        class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                        <div>
+                          <p>{{ "CONSULTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="ir"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "INSERTAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="iw"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "MODIFICAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="iu"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                        <div>
+                          <p>{{ "DESACTIVAR" | translate }}</p>
+                          <mat-slide-toggle
+                            formControlName="id"
+                            color="primary"></mat-slide-toggle>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ "NUM_DOC" | translate }}</mat-label>
+                      <input matInput formControlName="dni" required />
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'dni'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ "NOMBRE" | translate }}</mat-label>
+                      <input matInput formControlName="nombre" required />
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'nombre'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ "PRIMER_APELLIDO" | translate }}</mat-label>
+                      <input matInput formControlName="apellido1" required />
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'apellido1'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{
+                        "SEGUNDO_APELLIDO" | translate
+                      }}</mat-label>
+                      <input matInput formControlName="apellido2" />
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{
+                        "FECHA_NACIMIENTO" | translate
+                      }}</mat-label>
+                      <input
+                        [matDatepicker]="datepickerRef"
+                        formControlName="fecha_nacimiento"
+                        (dateChange)="transformDateUsuarios(pagedUsers[0])"
+                        matInput
+                        autocomplete="off"
+                        required />
+                      <mat-datepicker-toggle
+                        [for]="datepickerRef"
+                        matIconSuffix></mat-datepicker-toggle>
+                      <mat-datepicker #datepickerRef></mat-datepicker>
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'fecha_nacimiento'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <div
+                      class="w-full flex flex-col justify-center items-center">
+                      <div class="flex items-center space-x-4">
+                        <mat-radio-group
+                          color="primary"
+                          formControlName="sexo"
+                          class="flex items-center">
+                          <mat-radio-button value="h" class="flex items-center">
+                            <mat-icon
+                              matIconPrefix
+                              svgIcon="mat:man"></mat-icon>
+                          </mat-radio-button>
+                          <mat-radio-button value="m" class="flex items-center">
+                            <mat-icon
+                              matIconPrefix
+                              svgIcon="mat:woman"></mat-icon>
+                          </mat-radio-button>
+                        </mat-radio-group>
+                      </div>
+                      <div class="h-6 flex items-center justify-center mt-2">
+                        <mat-error
+                          *ngIf="
+                            sexoTouchedUsuarios &&
+                            getUserFormGroup(pagedUsers[0]).controls[
+                              'sexo'
+                            ]?.hasError('required')
+                          "
+                          class="text-xs">
+                          {{ "CAMPO_OBLIGATORIO" | translate }}
+                        </mat-error>
+                      </div>
+                    </div>
+
+                    <mat-form-field
+                      class="w-full sm:col-span-2"
+                      appearance="outline">
+                      <mat-label>{{ "DIRECCION" | translate }}</mat-label>
+                      <input matInput formControlName="direccion" required />
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'direccion'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ "CODIGO_POSTAL" | translate }}</mat-label>
+                      <input matInput formControlName="cod_post" required />
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'cod_post'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ "POBLACION" | translate }}</mat-label>
+                      <input matInput formControlName="pueblo" required />
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'pueblo'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ "PROVINCIA" | translate }}</mat-label>
+                      <input matInput formControlName="provincia" required />
+                      <mat-error
+                        *ngIf="
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'provincia'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <app-phone-input
+                      class="w-full"
+                      [label]="'TEL' | translate"
+                      [required]="true"
+                      formControlName="tel">
+                    </app-phone-input>
+
+                    <app-phone-input
+                      class="w-full"
+                      [label]="'TEL_2' | translate"
+                      formControlName="tel2">
+                    </app-phone-input>
+
+                    <mat-form-field class="w-full" appearance="outline">
+                      <mat-label>{{ "EMAIL" | translate }}</mat-label>
+                      <input
+                        matInput
+                        formControlName="email"
+                        (blur)="onEmailBlurUsuarios(pagedUsers[0])"
+                        required />
+                      <mat-error
+                        *ngIf="
+                          !existsEmailUsuarios &&
+                          getUserFormGroup(pagedUsers[0]).controls[
+                            'email'
+                          ]?.hasError('required')
+                        ">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                      <mat-error
+                        *ngIf="
+                          existsEmailUsuarios &&
+                          getUserFormGroup(pagedUsers[0]).controls['email']
+                            ?.hasError
+                        ">
+                        {{ "YA_EXISTE" | translate }}
+                      </mat-error>
+                      <mat-error
+                        *ngIf="
+                          !existsEmailUsuarios &&
+                          !isValidEmailUsuarios &&
+                          getUserFormGroup(pagedUsers[0]).controls['email']
+                            ?.hasError
+                        ">
+                        {{ "EMAIL_INVALIDO" | translate }}
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-form-field class="w-full sm:col-span-2">
+                      <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+                      <textarea
+                        matInput
+                        formControlName="observaciones"
+                        rows="4"></textarea>
+                    </mat-form-field>
+                  </div>
+
+                  <mat-divider class="text-border"></mat-divider>
+
+                  <button
+                    (click)="onSubmitUser(pagedUsers[0])"
+                    mat-raised-button
+                    class="mt-4"
+                    color="primary"
+                    type="submit">
+                    {{ "GUARDAR" | translate }}
+                  </button>
+                </div>
+              </form>
+            </ng-container>
+
+            <div class="mt-6 flex justify-center">
+              <mat-paginator
+                #usersPaginator
+                [length]="filteredUsers.length"
+                [pageSize]="pageSize"
+                [pageSizeOptions]="[1]"
+                (page)="onPageChange($event)"
+                showFirstLastButtons>
+              </mat-paginator>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Pestaña 2 -->
+        <mat-tab label="{{ 'MONITORIZACION' | translate }}">
+          <div class="p-6 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-4">
+            <!-- Selector de PERIODO (Periodo de fechas) -->
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ "PERIODO" | translate }}</mat-label>
+              <mat-date-range-input
+                [rangePicker]="picker"
+                [formGroup]="monitorizacionForm">
+                <input
+                  matStartDate
+                  formControlName="start"
+                  (dateChange)="filterMonitoringData()"
+                  placeholder="{{ 'FECHA_INICIO' | translate }}" />
+                <input
+                  matEndDate
+                  formControlName="end"
+                  (dateChange)="filterMonitoringData()"
+                  placeholder="{{ 'FECHA_FIN' | translate }}" />
+              </mat-date-range-input>
+              <mat-datepicker-toggle
+                matSuffix
+                [for]="picker"></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+            </mat-form-field>
+
+            <!-- Selector de SUJETO -->
+            <sujeto-selector
+              [required]="true"
+              (sujetoSeleccionado)="
+                onSujetoSeleccionado($event)
+              "></sujeto-selector>
+
+            <!-- Selector de TRANSACCIÓN -->
+            <transaction-selector
+              [required]="true"
+              (transaccionSeleccionada)="
+                onTransactionSeleccionado($event)
+              "></transaction-selector>
+
+            <!-- Divider que abarque toda la fila -->
+            <div class="sm:col-span-3 lg:col-span-3 w-full">
+              <mat-divider></mat-divider>
+            </div>
+
+            <!-- Mostrar tabla, buscador y paginación solo si hay datos -->
+            <ng-container
+              *ngIf="dataSource?.data?.length > 0; else noDataTemplate">
+              <!-- Buscador para filtrar en la tabla, centrado según RTL/LTR -->
+              <div
+                class="w-full mt-4 sm:col-span-2 lg:col-span-2 flex justify-start">
+                <mat-form-field class="w-full sm:w-1/2" appearance="outline">
+                  <mat-label>{{ "BUSCAR" | translate }}</mat-label>
+                  <input
+                    matInput
+                    placeholder="{{ 'BUSCAR' | translate }}"
+                    (input)="applyFilterMonitorizacion($event)" />
+                </mat-form-field>
+              </div>
+
+              <!-- Divider completo para separar el buscador de la tabla -->
+              <div class="sm:col-span-3 lg:col-span-3 w-full">
+                <mat-divider></mat-divider>
+              </div>
+
+              <!-- Tabla de datos V2 -->
+              <div class="w-full sm:col-span-3 lg:col-span-3 overflow-auto">
+                <table
+                  @stagger
+                  [dataSource]="dataSource"
+                  class="w-full"
+                  mat-table
+                  matSort>
+                  <!-- Generar dinámicamente las columnas -->
+                  <ng-container
+                    *ngFor="
+                      let column of columnasVisibles;
+                      trackBy: trackByProperty
+                    "
+                    [matColumnDef]="column.key">
+                    <th
+                      mat-header-cell
+                      *matHeaderCellDef
+                      mat-sort-header
+                      class="!py-3">
+                      {{ column.label }}
+                    </th>
+                    <td mat-cell *matCellDef="let element" class="!py-3">
+                      <span class="text-sm">{{
+                        element[column.key] | translate
+                      }}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Columna de detalle con botón ojo -->
+                  <ng-container matColumnDef="detalle">
+                    <th
+                      mat-header-cell
+                      *matHeaderCellDef
+                      class="!w-20 !py-3 text-center">
+                      {{ "DETALLE" | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let element">
+                      <div matTooltip="{{ 'VER_DETALLE' | translate }}">
+                        <a
+                          (click)="
+                            openMonitorDetail(element); $event.stopPropagation()
+                          "
+                          class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10"
+                          mat-icon-button>
+                          <mat-icon
+                            class="icon-sm"
+                            svgIcon="mat:visibility"
+                            class="!text-lg"></mat-icon>
+                        </a>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <!-- Definir filas -->
+                  <tr
+                    mat-header-row
+                    *matHeaderRowDef="
+                      displayedColumns.concat(['detalle'])
+                    "></tr>
+                  <tr
+                    mat-row
+                    *matRowDef="
+                      let row;
+                      columns: displayedColumns.concat(['detalle'])
+                    "
+                    class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors cursor-pointer"
+                    (click)="openMonitorDetail(row)"></tr>
+                </table>
+
+                <!-- Paginación -->
+                <mat-paginator
+                  #monitorPaginator
+                  [length]="dataSource?.data?.length"
+                  [pageSizeOptions]="pageSizeOptions"
+                  [pageSize]="pageSizeMonitorizacion"
+                  class="sticky left-0"
+                  showFirstLastButtons></mat-paginator>
+              </div>
+            </ng-container>
+
+            <ng-template #noDataTemplate>
+              <div
+                class="w-full sm:col-span-3 lg:col-span-3 flex flex-col items-center justify-center">
+                <img
+                  src="assets/img/illustrations/no_data.svg"
+                  class="w-full max-w-md h-auto"
+                  style="min-height: 300px" />
+
+                <strong
+                  class="mt-4 text-lg font-semibold text-primary-600 dark:text-primary-300">
+                  {{ "SIN_DATOS" | translate }}
+                </strong>
+              </div>
+            </ng-template>
+          </div>
+        </mat-tab>
+
+        <!-- Pestaña 3 -->
+        <mat-tab label="{{ 'ACCIONES' | translate }}">
+          <div class="p-6 flex flex-col gap-6">
+            <!-- Botones de acción -->
+            <div class="flex flex-col sm:flex-row justify-end gap-4">
+              <button
+                (click)="openCreateUserDialog()"
+                class="w-8 h-8 p-1 leading-none flex items-center justify-center hover:bg-hover text-green-600 bg-green-600/10"
+                mat-icon-button
+                matTooltip="{{ 'NUEVO_USUARIO' | translate }}">
+                <mat-icon
+                  class="icon-sm"
+                  svgIcon="mat:person_add_alt"></mat-icon>
+              </button>
+              <a
+                [routerLink]="['/layoutapp/personas/roles/' + usr.id_persona]"
+                class="w-8 h-8 p-1 leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10"
+                mat-icon-button
+                matTooltip="{{ 'ACCEDE_NUEVO_ROL' | translate }}">
+                <mat-icon class="icon-sm" svgIcon="mat:person_add"></mat-icon>
+              </a>
+              <button
+                (click)="onDeactivateMyAdmin()"
+                class="w-8 h-8 p-1 leading-none flex items-center justify-center hover:bg-hover text-amber-600 bg-amber-600/10"
+                mat-icon-button
+                matTooltip="{{ 'DESACTIVAR_ADMIN' | translate }}">
+                <mat-icon
+                  class="icon-sm"
+                  svgIcon="mat:admin_panel_settings"></mat-icon>
+              </button>
+            </div>
+
+            <!-- Nota informativa -->
+            <div
+              class="p-4 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-800 dark:text-primary-200">
+              <p class="text-sm">
+                <strong>{{ "NOTA" | translate }}:</strong>
+                {{ "RECUERDA_PERMISOS_ADMIN" | translate }}
+              </p>
+            </div>
+
+            <!-- Contenido de cambio de contraseña y permisos -->
+            <form
+              [formGroup]="changePasswordForm"
+              (ngSubmit)="onSubmitChangePassword()"
+              class="flex flex-col lg:flex-row gap-6">
+              <!-- Sección para cambiar la contraseña -->
+              <div
+                class="lg:w-1/2 bg-gray-100 dark:bg-gray-900 pt-6 ps-6 pe-6 rounded-lg shadow">
+                <h2 class="text-2xl font-bold mb-4 text-primary-600">
+                  {{ "CAMBIO_DE_CONTRASENYA" | translate }}
+                </h2>
+                <div>
+                  <mat-form-field class="w-full mb-4" appearance="outline">
+                    <mat-label>{{
+                      "CONTRASENYA_ACTUAL" | translate
+                    }}</mat-label>
+                    <input
+                      matInput
+                      type="password"
+                      formControlName="currentPassword"
+                      placeholder="{{ 'CONTRASENYA_ACTUAL' | translate }}" />
+                    <mat-error
+                      *ngIf="
+                        changePasswordForm.controls[
+                          'currentPassword'
+                        ]?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full mb-4" appearance="outline">
+                    <mat-label>{{ "NUEVA_CONTRASENYA" | translate }}</mat-label>
+                    <input
+                      matInput
+                      type="password"
+                      formControlName="newPassword"
+                      placeholder="{{ 'NUEVA_CONTRASENYA' | translate }}" />
+                    <mat-error
+                      *ngIf="
+                        changePasswordForm.controls['newPassword']?.hasError(
+                          'required'
+                        )
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full mb-4" appearance="outline">
+                    <mat-label>{{
+                      "REPITA_LA_CONTRASENYA" | translate
+                    }}</mat-label>
+                    <input
+                      matInput
+                      type="password"
+                      formControlName="confirmPassword"
+                      placeholder="{{ 'REPITA_LA_CONTRASENYA' | translate }}" />
+                    <mat-error
+                      *ngIf="
+                        changePasswordForm.controls[
+                          'confirmPassword'
+                        ]?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                  </mat-form-field>
+
+                  <mat-divider class="text-border"></mat-divider>
+
+                  <button
+                    mat-raised-button
+                    class="mt-4"
+                    color="primary"
+                    type="submit">
+                    {{ "GUARDAR" | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Panel de permisos -->
+              <div class="lg:w-1/2 grid grid-cols-1 gap-6">
+                <!-- Grupo 1: Educación -->
+                <div
+                  class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg shadow text-center">
+                  <h3 class="text-lg font-bold mb-4 text-primary-600">
+                    {{ "EDUCACION" | translate }}
+                  </h3>
+                  <div
+                    class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                    <div>
+                      <p>{{ "CONSULTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "MODIFICAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "INSERTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "DESACTIVAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                  </div>
+                </div>
+                <!-- Grupo 2: Socios -->
+                <div
+                  class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg shadow text-center">
+                  <h3 class="text-lg font-bold mb-4 text-primary-600">
+                    {{ "SOCIOS" | translate }}
+                  </h3>
+                  <div
+                    class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                    <div>
+                      <p>{{ "CONSULTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "MODIFICAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "INSERTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "DESACTIVAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                  </div>
+                </div>
+                <!-- Grupo 3: Asegurados -->
+                <div
+                  class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg shadow text-center">
+                  <h3 class="text-lg font-bold mb-4 text-primary-600">
+                    {{ "ASEGURADOS" | translate }}
+                  </h3>
+                  <div
+                    class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                    <div>
+                      <p>{{ "CONSULTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "MODIFICAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "INSERTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "DESACTIVAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                  </div>
+                </div>
+                <!-- Grupo 4: Ingresos y gastos -->
+                <div
+                  class="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg shadow text-center">
+                  <h3 class="text-lg font-bold mb-4 text-primary-600">
+                    {{ "INGRESOS_GASTOS" | translate }}
+                  </h3>
+                  <div
+                    class="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
+                    <div>
+                      <p>{{ "CONSULTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "MODIFICAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "INSERTAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                    <div>
+                      <p>{{ "DESACTIVAR" | translate }}</p>
+                      <mat-slide-toggle
+                        color="primary"
+                        checked
+                        disabled></mat-slide-toggle>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <mat-divider class="text-border"></mat-divider>
+            <h2 class="text-2xl font-bold mb-4 text-primary-600">
+              {{ "TUS_DATOS" | translate }}
+            </h2>
+
+            <div class="lg:w-1/1 grid grid-cols-1 gap-6">
+              <!-- Información personal -->
+              <form [formGroup]="userDataForm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "NUM_DOC" | translate }}</mat-label>
+                    <input
+                      matInput
+                      formControlName="dni"
+                      (blur)="onDniBlur()"
+                      required />
+                    <mat-error
+                      *ngIf="
+                        !existsDNI &&
+                        userDataForm.controls['dni']?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                    <mat-error
+                      *ngIf="existsDNI && userDataForm.get('dni')?.hasError"
+                      >{{ "YA_EXISTE" | translate }}</mat-error
+                    >
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "NOMBRE" | translate }}</mat-label>
+                    <input matInput formControlName="nombre" required />
+                    <mat-error
+                      *ngIf="
+                        userDataForm.controls['nombre']?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "PRIMER_APELLIDO" | translate }}</mat-label>
+                    <input matInput formControlName="apellido1" required />
+                    <mat-error
+                      *ngIf="
+                        userDataForm.controls['apellido1']?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "SEGUNDO_APELLIDO" | translate }}</mat-label>
+                    <input matInput formControlName="apellido2" />
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "FECHA_NACIMIENTO" | translate }}</mat-label>
+                    <input
+                      [matDatepicker]="datepickerRef"
+                      formControlName="fecha_nacimiento"
+                      (dateChange)="transformDate($event.value._i)"
+                      matInput
+                      autocomplete="off"
+                      required />
+                    <mat-datepicker-toggle
+                      [for]="datepickerRef"
+                      matIconPrefix></mat-datepicker-toggle>
+                    <mat-datepicker #datepickerRef></mat-datepicker>
+                    <mat-error
+                      *ngIf="
+                        userDataForm.controls['fecha_nacimiento']?.hasError(
+                          'required'
+                        )
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                  </mat-form-field>
+
+                  <div class="w-full flex flex-col justify-center items-center">
+                    <div class="flex items-center space-x-4">
+                      <mat-radio-group
+                        color="primary"
+                        formControlName="sexo"
+                        class="flex items-center">
+                        <mat-radio-button value="h" class="flex items-center">
+                          <mat-icon matIconPrefix svgIcon="mat:man"></mat-icon>
+                        </mat-radio-button>
+                        <mat-radio-button value="m" class="flex items-center">
+                          <mat-icon
+                            matIconPrefix
+                            svgIcon="mat:woman"></mat-icon>
+                        </mat-radio-button>
+                      </mat-radio-group>
+                    </div>
+                    <div class="h-6 flex items-center justify-center mt-2">
+                      <mat-error
+                        *ngIf="
+                          sexoTouched &&
+                          userDataForm.controls['sexo']?.hasError('required')
+                        "
+                        class="text-xs">
+                        {{ "CAMPO_OBLIGATORIO" | translate }}
+                      </mat-error>
+                    </div>
+                  </div>
+
+                  <mat-form-field
+                    class="w-full sm:col-span-2"
+                    appearance="outline">
+                    <mat-label>{{ "DIRECCION" | translate }}</mat-label>
+                    <mat-error
+                      *ngIf="
+                        userDataForm.controls['direccion']?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                    <input matInput formControlName="direccion" required />
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "CODIGO_POSTAL" | translate }}</mat-label>
+                    <mat-error
+                      *ngIf="
+                        userDataForm.controls['cod_post']?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                    <input matInput formControlName="cod_post" required />
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "POBLACION" | translate }}</mat-label>
+                    <mat-error
+                      *ngIf="
+                        userDataForm.controls['pueblo']?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                    <input matInput formControlName="pueblo" required />
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "PROVINCIA" | translate }}</mat-label>
+                    <mat-error
+                      *ngIf="
+                        userDataForm.controls['provincia']?.hasError('required')
+                      "
+                      >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+                    >
+                    <input matInput formControlName="provincia" required />
+                  </mat-form-field>
+
+                  <app-phone-input
+                    class="w-full"
+                    [label]="'TEL' | translate"
+                    [required]="true"
+                    formControlName="tel">
+                  </app-phone-input>
+
+                  <app-phone-input
+                    class="w-full"
+                    [label]="'TEL_2' | translate"
+                    formControlName="tel2">
+                  </app-phone-input>
+
+                  <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>{{ "EMAIL" | translate }}</mat-label>
+                    <input
+                      formControlName="email"
+                      matInput
+                      autocomplete="off"
+                      #emailInput
+                      (blur)="onEmailBlur(emailInput.value)" />
+                    <mat-icon matIconPrefix svgIcon="mat:email"></mat-icon>
+                    <mat-error
+                      *ngIf="
+                        existsEmail && userDataForm.get('email')?.hasError
+                      ">
+                      {{ "YA_EXISTE" | translate }}
+                    </mat-error>
+                    <mat-error
+                      *ngIf="
+                        !existsEmail && userDataForm.get('email')?.hasError
+                      ">
+                      {{ "EMAIL_INVALIDO" | translate }}
+                    </mat-error>
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full">
+                    <mat-label>{{ "ADJUNTAR_ARCHIVO" | translate }}</mat-label>
+                    <div
+                      class="file-upload-container flex justify-between align-items-center bg-light p-3 rounded">
+                      <input
+                        matInput
+                        [value]="file_name"
+                        readonly
+                        class="file-name-display flex-grow-1 me-3 fw-bold text-secondary" />
+                      <a
+                        (click)="fileInput.click()"
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+                        mat-icon-button>
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:file_present"></mat-icon>
+                      </a>
+                      <a
+                        (click)="reseedDoc()"
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-warn-600 bg-warn-600/10"
+                        mat-icon-button>
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:delete_forever"></mat-icon>
+                      </a>
+                      <input
+                        type="file"
+                        hidden
+                        (change)="onFileSelected($event)"
+                        accept="image/*,.xls,.xlsx,.doc,.docx,.pdf"
+                        #fileInput />
+                    </div>
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full">
+                    <mat-label>{{ "IMAGEN_DE_PERFIL" | translate }}</mat-label>
+                    <div
+                      class="file-upload-container flex justify-between align-items-center bg-light p-3 rounded">
+                      <input
+                        matInput
+                        [value]="image_name"
+                        readonly
+                        class="file-name-display flex-grow-1 me-3 fw-bold text-secondary" />
+                      <a
+                        (click)="imageInput.click()"
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center s-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+                        mat-icon-button>
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:file_present"></mat-icon>
+                      </a>
+                      <a
+                        (click)="reseedImage()"
+                        class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-warn-600 bg-warn-600/10"
+                        mat-icon-button>
+                        <mat-icon
+                          class="icon-sm"
+                          svgIcon="mat:delete_forever"></mat-icon>
+                      </a>
+                      <input
+                        type="file"
+                        hidden
+                        (change)="onImageSelected($event)"
+                        accept="image/*"
+                        #imageInput />
+                    </div>
+                  </mat-form-field>
+
+                  <mat-form-field class="w-full sm:col-span-2">
+                    <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+                    <textarea
+                      matInput
+                      formControlName="observaciones"
+                      rows="4"></textarea>
+                    <mat-icon matPrefix svgIcon="mat:edit_note"></mat-icon>
+                  </mat-form-field>
+                </div>
+
+                <mat-divider class="text-border"></mat-divider>
+
+                <button
+                  (click)="updateDatosAdmin()"
+                  mat-raised-button
+                  class="mt-4"
+                  color="primary"
+                  type="submit">
+                  {{ "GUARDAR" | translate }}
+                </button>
+              </form>
+            </div>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

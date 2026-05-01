@@ -1,0 +1,111 @@
+<div class="flex flex-col max-w-lg">
+  <!-- Header -->
+  <div
+    class="flex items-center justify-between px-6 py-4 border-b border-divider">
+    <h2 class="text-lg font-semibold m-0">
+      {{ (isNew ? "VALORAR_ALUMNO" : "MODIFICAR_VALORACION") | translate }}
+    </h2>
+    <button
+      mat-icon-button
+      (click)="close()"
+      class="text-secondary hover:text-primary transition-colors"
+      type="button">
+      <mat-icon svgIcon="mat:close"></mat-icon>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="p-6">
+    <!-- Student Info -->
+    <div
+      class="flex items-center gap-4 mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+      <img
+        [src]="data.imageUrl"
+        (error)="setImageOnError($event)"
+        class="h-16 w-16 rounded-full object-cover ring-2 ring-primary-500/30"
+        alt="{{ data.alumno.nombre }}" />
+      <div>
+        <h3 class="font-semibold text-foreground m-0">
+          {{ data.alumno.nombre }}
+        </h3>
+        <p class="text-secondary text-sm m-0">{{ "ALUMNO" | translate }}</p>
+      </div>
+    </div>
+
+    <mat-divider class="mb-6"></mat-divider>
+
+    <!-- Form -->
+    <form [formGroup]="form" class="flex flex-col gap-4">
+      <!-- Nota/Actitud -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "SEGUIMIENTO" | translate }}</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="actitud"
+          min="0"
+          step="0.01"
+          placeholder="0.00" />
+        <mat-icon
+          matPrefix
+          svgIcon="mat:grade"
+          class="text-secondary ltr:mr-2 rtl:ml-2"></mat-icon>
+        @if (
+          form.get("actitud")?.hasError("required") &&
+          form.get("actitud")?.touched
+        ) {
+          <mat-error>{{ "CAMPO_REQUERIDO" | translate }}</mat-error>
+        }
+        @if (form.get("actitud")?.hasError("min")) {
+          <mat-error>{{ "VALOR_MAYOR_0" | translate }}</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Observaciones -->
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+        <textarea
+          matInput
+          formControlName="observaciones"
+          rows="4"
+          maxlength="500"
+          placeholder="{{ 'OBSERVACIONES_PLACEHOLDER' | translate }}">
+        </textarea>
+        <mat-icon
+          matPrefix
+          svgIcon="mat:notes"
+          class="text-secondary ltr:mr-2 rtl:ml-2"></mat-icon>
+        @if (
+          form.get("observaciones")?.hasError("required") &&
+          form.get("observaciones")?.touched
+        ) {
+          <mat-error>{{ "CAMPO_REQUERIDO" | translate }}</mat-error>
+        }
+        <mat-hint align="end"
+          >{{ form.get("observaciones")?.value?.length || 0 }}/500</mat-hint
+        >
+      </mat-form-field>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <div
+    class="flex items-center justify-end gap-3 px-6 py-4 border-t border-divider bg-gray-50 dark:bg-gray-800/30">
+    <button mat-button (click)="close()" type="button" class="text-secondary">
+      {{ "CANCELAR" | translate }}
+    </button>
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="save()"
+      [disabled]="form.invalid || saving || !canEdit()"
+      type="button"
+      class="min-w-[100px]">
+      @if (saving) {
+        <mat-icon svgIcon="mat:sync" class="animate-spin"></mat-icon>
+      } @else {
+        {{ "GUARDAR" | translate }}
+      }
+    </button>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<mat-form-field appearance="outline" class="w-full">
+    <mat-label>{{ 'TRANSACCION' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="transaccionCtrl"
+      [matAutocomplete]="auto"
+      placeholder="{{ 'SELECCIONE_UNA_TRANSACCION' | translate }}"
+      class="w-full"
+      autocomplete="off"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayTransaccion">
+      <mat-option *ngFor="let transaccion of filteredTransacciones$ | async" [value]="transaccion">
+        <span>{{ transaccion.trans }}</span>
+      </mat-option>
+    </mat-autocomplete>
+  
+    <mat-error *ngIf="transaccionCtrl.hasError('required') && transaccionCtrl.touched" class="text-sm text-red-600">
+      {{ 'CAMPO_OBLIGATORIO' | translate }}
+    </mat-error>
+  </mat-form-field>
+  

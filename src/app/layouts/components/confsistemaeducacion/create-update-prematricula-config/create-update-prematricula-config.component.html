@@ -1,0 +1,85 @@
+<h2 mat-dialog-title>
+  {{
+    mode === "create"
+      ? ("NUEVA_CONFIGURACION" | translate)
+      : ("MODIFICAR_CONFIGURACION" | translate)
+  }}
+</h2>
+
+<mat-divider></mat-divider>
+
+<form [formGroup]="form" (ngSubmit)="save()" class="p-4 space-y-2">
+  <curso-selector
+    [required]="true"
+    [optionToExecute]="'onlyactivecourses'"
+    formControlName="curso"
+    class="w-full">
+  </curso-selector>
+
+  <div formGroupName="rango" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <mat-form-field class="w-full">
+      <mat-label>{{ "FECHA_INICIO" | translate }}</mat-label>
+      <input matInput [matDatepicker]="picker1" formControlName="start" />
+      <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+      <mat-datepicker #picker1></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "FECHA_FIN" | translate }}</mat-label>
+      <input matInput [matDatepicker]="picker2" formControlName="end" />
+      <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+      <mat-datepicker #picker2></mat-datepicker>
+    </mat-form-field>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-2">
+    <mat-form-field class="w-full">
+      <mat-label>{{ "PUNTOS_SOCIO" | translate }}</mat-label>
+      <input matInput formControlName="puntos_socio" type="number" />
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "PUNTOS_ASEGURADO" | translate }}</mat-label>
+      <input matInput formControlName="puntos_asegurado" type="number" />
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "PUNTOS_POR_HERMANO" | translate }}</mat-label>
+      <input matInput formControlName="puntos_por_hermano" type="number" />
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "FACTOR_NOTA" | translate }}</mat-label>
+      <input matInput formControlName="factor_nota" type="number" />
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "ANYOS_ANTIGUEDAD" | translate }}</mat-label>
+      <input matInput formControlName="anyos_antiguedad" type="number" />
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "ASISTENCIA" | translate }}</mat-label>
+      <input matInput formControlName="asistencia" type="number" />
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "RESIDENCIA_LOCAL" | translate }}</mat-label>
+      <input matInput formControlName="residencia_local" type="number" />
+    </mat-form-field>
+
+    <mat-form-field class="w-full">
+      <mat-label>{{ "PENALIZACION_DEUDA" | translate }}</mat-label>
+      <input matInput formControlName="penalizacion_deuda" type="number" />
+    </mat-form-field>
+  </div>
+
+  <div class="flex justify-between m-2">
+    <button mat-flat-button color="warn" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button mat-flat-button color="primary" type="submit">
+      {{ "GUARDAR" | translate }}
+    </button>
+  </div>
+</form>

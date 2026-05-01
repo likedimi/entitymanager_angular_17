@@ -1,0 +1,21 @@
+<mat-form-field appearance="outline" class="w-full">
+    <mat-label>{{ 'SUJETO' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="sujetoCtrl"
+      [matAutocomplete]="auto"
+      placeholder="{{ 'SELECCIONE_UN_SUJETO' | translate }}"
+      class="w-full"
+      autocomplete="off"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displaySujeto">
+      <mat-option *ngFor="let tipo of filteredSujetos$ | async" [value]="tipo">
+        <span>{{ tipo.tipo }}</span>
+      </mat-option>
+    </mat-autocomplete>
+  
+    <mat-error *ngIf="sujetoCtrl.hasError('required') && sujetoCtrl.touched" class="text-sm text-red-600">
+      {{ 'CAMPO_OBLIGATORIO' | translate }}
+    </mat-error>
+  </mat-form-field>
+  

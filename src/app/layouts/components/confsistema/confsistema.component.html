@@ -1,0 +1,541 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      class="w-full flex flex-col sm:flex-row justify-between items-center px-6">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "CONFIGURACIONES" | translate }}</h1>
+        <vex-breadcrumbs
+          [crumbs]="['Sistema', 'Configuraciones']"></vex-breadcrumbs>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content class="-mt-6 px-6">
+    <div class="m-8 p-8" @stagger>
+      <!-- ========== SECCIÓN: EDUCACIÓN ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:school"
+              class="text-blue-600 dark:text-blue-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 border-l-4 border-blue-500 pl-3">
+              {{ "EDUCACION" | translate }}
+            </h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Periodo de alta calificaciones -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "PERIODO_ALTA_CALIFICACIONES" | translate }}
+            </h3>
+
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600 dark:text-gray-400">{{
+                "ACTIVO" | translate
+              }}</span>
+              <mat-slide-toggle
+                color="primary"
+                [checked]="sistema.activar_alta_notas_bool"
+                (change)="toggleRatingPeriode($event)"></mat-slide-toggle>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ "INICIO_FECHA" | translate }}</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="pickerIniNotas"
+                  [(ngModel)]="sistema.fecha_ini_notas" />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="pickerIniNotas"></mat-datepicker-toggle>
+                <mat-datepicker #pickerIniNotas></mat-datepicker>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ "FIN" | translate }}</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="pickerFinNotas"
+                  [(ngModel)]="sistema.fecha_fin_notas" />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="pickerFinNotas"></mat-datepicker-toggle>
+                <mat-datepicker #pickerFinNotas></mat-datepicker>
+              </mat-form-field>
+            </div>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateRatingPeriode()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Periodo de publicación calificaciones -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "PERIODO_VISUALIZACION_CALIFICACIONES" | translate }}
+            </h3>
+
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600 dark:text-gray-400">{{
+                "ACTIVO" | translate
+              }}</span>
+              <mat-slide-toggle
+                color="primary"
+                [checked]="sistema.activar_alta_visual_notasBool"
+                (change)="toggleVisualRatingPeriode($event)"></mat-slide-toggle>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ "INICIO_FECHA" | translate }}</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="pickerIniVisNotas"
+                  [(ngModel)]="sistema.fecha_ini_visual_notas" />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="pickerIniVisNotas"></mat-datepicker-toggle>
+                <mat-datepicker #pickerIniVisNotas></mat-datepicker>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ "FIN" | translate }}</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="pickerFinVisNotas"
+                  [(ngModel)]="sistema.fecha_fin_visual_notas" />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="pickerFinVisNotas"></mat-datepicker-toggle>
+                <mat-datepicker #pickerFinVisNotas></mat-datepicker>
+              </mat-form-field>
+            </div>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateVisualRatingPeriode()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Edad matrícula estudiante -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "EDAD_MATRICULA_ESTUDIANTE" | translate }}
+            </h3>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{
+                "EDAD_MINIM_MATRICULA_ESTUDIANTE" | translate
+              }}</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="sistema.anyos_matricula_alumno" />
+            </mat-form-field>
+
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600 dark:text-gray-400">{{
+                "PERMITIR_MATRICULA_MISMO_ANYO" | translate
+              }}</span>
+              <mat-slide-toggle
+                color="primary"
+                [checked]="sistema.allow_inscr_same_yearBool"
+                (change)="
+                  toggleInscrStudientSameYear($event)
+                "></mat-slide-toggle>
+            </div>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateStudientInscrYears()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Matrícula con deuda -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "HABILITAR_MATR_DEUDA_PDTE" | translate }}
+            </h3>
+
+            <div class="flex items-center justify-between">
+              <span class="text-gray-600 dark:text-gray-400">{{
+                "HABILITAR_MATR_DEUDA_PDTE" | translate
+              }}</span>
+              <mat-slide-toggle
+                color="primary"
+                [checked]="sistema.enable_inscription_due_bool === 'true'"
+                (change)="
+                  activateOrDisactivateMatrDue($event)
+                "></mat-slide-toggle>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SECCIÓN: SEGURO ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:verified_user"
+              class="text-emerald-600 dark:text-emerald-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 border-l-4 border-emerald-500 pl-3">
+              {{ "SEGURO" | translate }}
+            </h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Tipo Tarifa -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "TIPO_TARIFA_APLICABLE" | translate }}
+            </h3>
+
+            <tipo-tarifa-selector
+              [tipoASeleccionar]="sistema.mantener_tarifa_alta"
+              (tipoSeleccionado)="onTarifaSelected($event)">
+            </tipo-tarifa-selector>
+
+            <div
+              class="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg flex gap-3 items-start"
+              *ngIf="sistema.mantener_tarifa_alta">
+              <mat-icon class="text-blue-500 scale-75">info</mat-icon>
+              <p class="text-sm text-blue-800 dark:text-blue-200 m-0">
+                {{ "INDICACIONES_TIPO_TARIFA" | translate }}
+              </p>
+            </div>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateTarifaType()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Renovación carné -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "RENOVACION_CARNE_ASEGURADO" | translate }}
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <mat-form-field appearance="outline">
+                <mat-label>{{
+                  "DIAS_CAD_PERMITIR_RENOVAR" | translate
+                }}</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  [(ngModel)]="sistema.dias_renovacion" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>{{ "DIAS_AVISO_RENOVAR" | translate }}</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  [(ngModel)]="sistema.dias_renovacion_aviso" />
+              </mat-form-field>
+            </div>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateRenovationDays()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Gestión externa -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "GESTION_EXTERNA_DEL_SEGURO" | translate }}
+            </h3>
+
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-gray-600 dark:text-gray-400">{{
+                "ACTIVO" | translate
+              }}</span>
+              <mat-slide-toggle
+                color="primary"
+                [checked]="sistema.external_insuranceBool"
+                (change)="toggleExternalInsurance($event)"></mat-slide-toggle>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "DIRECCION" | translate }}</mat-label>
+              <input matInput [(ngModel)]="sistema.db_external_insurance" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "TOKEN" | translate }}</mat-label>
+              <input
+                matInput
+                type="password"
+                [(ngModel)]="sistema.token_external_insurance" />
+            </mat-form-field>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateExternalInsurancePreferences()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Gestión interna -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "GESTION_INTERNA_DEL_SEGURO" | translate }}
+            </h3>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "TOKEN" | translate }}</mat-label>
+              <input matInput [(ngModel)]="sistema.own_token_insurance" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label
+                >{{ "BENEFICIO" | translate }} ({{
+                  "" | currencySymbol
+                }})</mat-label
+              >
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="sistema.beneficio_seguro_externo" />
+            </mat-form-field>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateOwnInsurancePreferences()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SECCIÓN: NOTIFICACIONES ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:notifications"
+              class="text-amber-600 dark:text-amber-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 border-l-4 border-amber-500 pl-3">
+              {{ "CONFIGURACION_NOTIFICACIONES" | translate }}
+            </h2>
+          </div>
+        </div>
+
+        <div class="card p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_INICIO_CURSO" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.studients_start_course_notifBool"
+              (change)="
+                activateOrDisactivateNotif(
+                  $event,
+                  'studients_start_course_notif'
+                )
+              "></mat-slide-toggle>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_DEUDA_EDUCACION" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.dly_studient_payment_notifBool"
+              (change)="
+                activateOrDisactivateNotif($event, 'dly_studient_payment_notif')
+              "></mat-slide-toggle>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_ASISTENCIA" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.attendance_notifBool"
+              (change)="
+                activateOrDisactivateNotif($event, 'attendance_notif')
+              "></mat-slide-toggle>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_OBSERVACIONES" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.infringement_notifBool"
+              (change)="
+                activateOrDisactivateNotif($event, 'infringement_notif')
+              "></mat-slide-toggle>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_SEGURO_CADUCADO" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.insured_expire_notifBool"
+              (change)="
+                activateOrDisactivateNotif($event, 'insured_expire_notif')
+              "></mat-slide-toggle>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_TARJETA_DISPONIBLE" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.insured_recived_notifBool"
+              (change)="
+                activateOrDisactivateNotif($event, 'insured_recived_notif')
+              "></mat-slide-toggle>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_DEUDA_SOCIOS" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.partner_debts_notifBool"
+              (change)="
+                activateOrDisactivateNotif($event, 'partner_debts_notif')
+              "></mat-slide-toggle>
+          </div>
+
+          <div
+            class="flex items-center justify-between p-2 border-b border-gray-100 dark:border-gray-700">
+            <span>{{ "NOTIFICAR_SOCIOS_SOLVENTES" | translate }}</span>
+            <mat-slide-toggle
+              color="primary"
+              [checked]="sistema.partners_payments_notifBool"
+              (change)="
+                activateOrDisactivateNotif($event, 'partners_payments_notif')
+              "></mat-slide-toggle>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SECCIÓN: OTROS / NUEVOS PANELES ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:settings"
+              class="text-purple-600 dark:text-purple-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 border-l-4 border-purple-500 pl-3">
+              {{ "OTROS" | translate }}
+            </h2>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Deshabilitar socios -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "DIAS_DESHABILITAR_SOCIOS" | translate }}
+            </h3>
+            <p class="text-xs text-gray-500">
+              {{ "DIAS_DESHABILITAR_SOCIOS_DESC" | translate }}
+            </p>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "DIAS" | translate }}</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="sistema.days_disable_partners" />
+            </mat-form-field>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateDaysDisablePartners()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Deshabilitar asegurados -->
+          <div class="card p-6 flex flex-col gap-4">
+            <h3 class="text-lg font-semibold">
+              {{ "DIAS_DESHABILITAR_ASEGURADOS" | translate }}
+            </h3>
+            <p class="text-xs text-gray-500">
+              {{ "DIAS_DESHABILITAR_ASEGURADOS_DESC" | translate }}
+            </p>
+
+            <mat-form-field appearance="outline">
+              <mat-label>{{ "DIAS" | translate }}</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="sistema.days_disable_insureds" />
+            </mat-form-field>
+
+            <div class="flex justify-end mt-auto">
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="updateDaysDisableInsureds()">
+                {{ "GUARDAR" | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

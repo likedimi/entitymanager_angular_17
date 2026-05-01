@@ -1,0 +1,79 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'create'">
+      {{ "NUEVA_TARIFA" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'update'">
+      {{ "MODIFICAR_TARIFA" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <!-- Año selector (solo en modo crear) -->
+    <div class="flex flex-col sm:flex-row mt-4" *ngIf="mode === 'create'">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "ANYO" | translate }}</mat-label>
+        <mat-select formControlName="anyo" required>
+          <mat-option *ngFor="let a of anyos" [value]="a">
+            {{ a.anyo }}
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.controls['anyo']?.hasError('required')">
+          {{ "SELECCIONE_UN_ANYO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:calendar_today"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <!-- Año (solo lectura en modo actualizar) -->
+    <div class="flex flex-col sm:flex-row mt-4" *ngIf="mode === 'update'">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "ANYO" | translate }}</mat-label>
+        <input
+          formControlName="anyo"
+          matInput
+          type="text"
+          autocomplete="off"
+          readonly />
+        <mat-icon matIconPrefix svgIcon="mat:calendar_today"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <!-- Tarifa -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label
+          >{{ "TARIFA" | translate }} ({{ "" | currencySymbol }})</mat-label
+        >
+        <input
+          formControlName="qtt_tarifa"
+          matInput
+          type="number"
+          autocomplete="off"
+          required
+          [step]="0.01"
+          [min]="0" />
+        <mat-error *ngIf="form.controls['qtt_tarifa']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-error *ngIf="form.controls['qtt_tarifa']?.hasError('min')">
+          {{ "VALOR_MINIMO_CERO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:euro"></mat-icon>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button (click)="save()" color="primary" mat-flat-button type="button">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "Bash(xargs grep *)",
+      "Bash(grep -v \"^.*//.*createPdf\")",
+      "Bash(sed -n '806,810p' 'C:/Users/said_/Documents/Proyectos/entitymanager/src/app/layouts/components/informes-alumnos/informes-alumnos.component.ts')",
+      "Bash(sed -n '1127,1132p' 'C:/Users/said_/Documents/Proyectos/entitymanager/src/app/layouts/components/informes-alumnos/informes-alumnos.component.ts')",
+      "Bash(sed -n '1849,1854p' 'C:/Users/said_/Documents/Proyectos/entitymanager/src/app/layouts/components/informes-alumnos/informes-alumnos.component.ts')",
+      "Bash(sed -n '2536,2541p' 'C:/Users/said_/Documents/Proyectos/entitymanager/src/app/layouts/components/informes-alumnos/informes-alumnos.component.ts')",
+      "Bash(sed -n '8067,8073p' 'C:/Users/said_/Documents/Proyectos/entitymanager/src/app/layouts/components/informes-alumnos/informes-alumnos.component.ts')",
+      "Bash(grep -v \"^\\\\s*//\")"
+    ]
+  }
+}

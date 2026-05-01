@@ -1,0 +1,20 @@
+<mat-form-field appearance="outline" class="w-full">
+    <mat-label>{{ 'DESTINATARIO' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="destinatarioCtrl"
+      [matAutocomplete]="auto"
+      placeholder="{{ 'SELECCIONE_UN_DESTINATARIO' | translate }}"
+      class="w-full"
+      autocomplete="off"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayDestinatario">
+      <mat-option *ngFor="let tipo of filteredDestinatarios$ | async" [value]="tipo">
+        <span>{{ tipo.tipo }}</span>
+      </mat-option>
+    </mat-autocomplete>
+  
+    <mat-error *ngIf="destinatarioCtrl.hasError('required') && destinatarioCtrl.touched" class="text-sm text-red-600">
+      {{ 'CAMPO_OBLIGATORIO' | translate }}
+    </mat-error>
+  </mat-form-field>

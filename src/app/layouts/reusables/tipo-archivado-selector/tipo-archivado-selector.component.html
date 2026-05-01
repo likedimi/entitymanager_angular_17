@@ -1,0 +1,23 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ name ? name : ("TIPO" | translate) }}</mat-label>
+  <input
+    matInput
+    [formControl]="tipoCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_TIPO' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayTipo">
+    <mat-option *ngFor="let tipo of filteredTipos$ | async" [value]="tipo">
+      <div class="flex items-center space-x-2">
+        <span>{{ tipo.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="tipoCtrl.hasError('required') && tipoCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

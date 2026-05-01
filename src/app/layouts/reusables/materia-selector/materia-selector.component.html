@@ -1,0 +1,28 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "MATERIA" | translate }}</mat-label>
+  <input
+    type="text"
+    matInput
+    [formControl]="materiaCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UNA_MATERIA' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayMateria">
+    <mat-option
+      *ngFor="let materia of filteredMaterias$ | async"
+      [value]="materia">
+      <div class="flex items-center space-x-2">
+        <span>{{ materia.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="
+      materiaCtrl && materiaCtrl?.hasError('required') && materiaCtrl?.touched
+    "
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

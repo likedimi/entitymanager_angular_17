@@ -1,0 +1,81 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'create'">
+      {{ "NUEVO_ORIGEN" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'update'">
+      {{ "MODIFICAR_ORIGEN" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <!-- Código -->
+    <div class="flex flex-col sm:flex-row mt-4">
+      <mat-form-field appearance="outline" class="flex-auto">
+        <mat-label>{{ "CODIGO" | translate }}</mat-label>
+        <input
+          formControlName="codigo"
+          matInput
+          type="text"
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls['codigo']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:tag"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <!-- Descripción -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field appearance="outline" class="flex-auto">
+        <mat-label>{{ "DESCRIPCION" | translate }}</mat-label>
+        <input
+          formControlName="descripcion"
+          matInput
+          type="text"
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls['descripcion']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:description"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <!-- Comisión -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field appearance="outline" class="flex-auto">
+        <mat-label>{{ "COMISION" | translate }} (%)</mat-label>
+        <input
+          formControlName="comision"
+          matInput
+          type="number"
+          autocomplete="off"
+          required
+          [step]="0.01"
+          [min]="0" />
+        <mat-error *ngIf="form.controls['comision']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-error *ngIf="form.controls['comision']?.hasError('min')">
+          {{ "VALOR_MINIMO_CERO" | translate }}
+        </mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:percent"></mat-icon>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button (click)="save()" color="primary" mat-flat-button type="button">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

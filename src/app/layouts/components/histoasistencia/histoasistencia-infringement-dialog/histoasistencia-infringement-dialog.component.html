@@ -1,0 +1,36 @@
+<h2 mat-dialog-title class="text-xl font-semibold mb-2">
+  {{ "INFRACCIONES" | translate }}
+</h2>
+
+<mat-divider class="dark:border-gray-600"></mat-divider>
+
+<mat-dialog-content class="mat-typography">
+  <div class="overflow-auto">
+    <table
+      mat-table
+      [dataSource]="data.infracciones"
+      class="w-full whitespace-nowrap text-center">
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef>{{ "FECHA" | translate }}</th>
+        <td mat-cell *matCellDef="let infraccion">{{ infraccion.fecha }}</td>
+      </ng-container>
+      <ng-container matColumnDef="detalle">
+        <th mat-header-cell *matHeaderCellDef>{{ "DETALLE" | translate }}</th>
+        <td mat-cell *matCellDef="let infraccion">
+          {{ infraccion.descripcion }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+</mat-dialog-content>
+
+<mat-divider class="dark:border-gray-600"></mat-divider>
+
+<mat-dialog-actions align="end" class="mt-2 mb-2">
+  <button (click)="close()" color="primary" type="button" mat-flat-button>
+    {{ "ACEPTAR" | translate }}
+  </button>
+</mat-dialog-actions>

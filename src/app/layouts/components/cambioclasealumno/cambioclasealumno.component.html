@@ -1,0 +1,325 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "CAMBIOS" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-5">
+    <div class="card overflow-auto -mt-16 mb-6">
+      <div class="bg-app-bar px-6 py-4 border-b sticky start-0">
+        <h2 class="title my-0">{{ "FILTROS" | translate }}</h2>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Curso Selector -->
+          <div>
+            <curso-selector
+              [optionToExecute]="'onlyactivecourses'"
+              [required]="true"
+              (selected)="onCursoSelected($event)">
+            </curso-selector>
+          </div>
+
+          <!-- Alumno Selector -->
+          <div>
+            <alumno-selector
+              [optionToExecute]="'getalumnosbycourse'"
+              [data]="selectedCursoId"
+              [required]="true"
+              (selected)="onAlumnoSelected($event)">
+            </alumno-selector>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Info Card -->
+    <div
+      class="card overflow-auto mb-6"
+      *ngIf="alumnoInfo && alumnoInfo.nombre_completo">
+      <div
+        class="bg-app-bar px-6 py-4 border-b sticky start-0 flex items-center justify-between">
+        <h2 class="title my-0">{{ "INFORMACION_DEL_ALUMNO" | translate }}</h2>
+      </div>
+      <div class="p-6">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b dark:border-gray-700">
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "IMAGEN" | translate }}
+                </th>
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "NUM_DOC" | translate }}
+                </th>
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "CODIGO" | translate }}
+                </th>
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "NOMBRE_COMPLETO" | translate }}
+                </th>
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "FECHA_ALTA" | translate }}
+                </th>
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "CLASE" | translate }}
+                </th>
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "ACTIVO" | translate }}
+                </th>
+                <th class="px-4 py-3 text-center font-medium text-secondary">
+                  {{ "CAMBIAR" | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                class="border-b dark:border-gray-700 hover:bg-hover transition-colors">
+                <td class="px-4 py-3 text-center">
+                  <img
+                    [src]="getImageUrl(alumnoInfo?.foto)"
+                    (error)="setImageOnError($event)"
+                    (mouseenter)="
+                      openImageDialog(
+                        $event,
+                        getImageUrl(alumnoInfo?.foto),
+                        alumnoInfo?.num_alumno,
+                        alumnoInfo?.nombre_completo
+                      )
+                    "
+                    (mouseleave)="closeImageDialog()"
+                    class="w-14 h-14 rounded-full object-cover mx-auto cursor-pointer ring-2 ring-primary-200 dark:ring-primary-800"
+                    loading="lazy"
+                    alt="Profile" />
+                </td>
+                <td class="px-4 py-3 text-center">{{ alumnoInfo?.dni }}</td>
+                <td class="px-4 py-3 text-center">
+                  {{ alumnoInfo?.num_alumno }}
+                </td>
+                <td class="px-4 py-3 text-center font-medium">
+                  {{ alumnoInfo?.nombre_completo }}
+                </td>
+                <td class="px-4 py-3 text-center">
+                  {{ alumnoInfo?.fecha_alta }}
+                </td>
+                <td class="px-4 py-3 text-center">
+                  {{ materias[0]?.codigo_clase }}
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <div
+                    [matTooltip]="
+                      (_permissionService.hasPermission('e', 'd') | async)
+                        ? ''
+                        : ('SIN_PERMISOS' | translate)
+                    ">
+                    <mat-slide-toggle
+                      [checked]="
+                        alumnoClaseAux?.activoBool === 'true' ||
+                        alumnoClaseAux?.activoBool === true ||
+                        alumnoClaseAux?.activo === 1
+                      "
+                      [disabled]="
+                        !(_permissionService.hasPermission('e', 'd') | async)
+                      "
+                      color="primary"
+                      (change)="activateOrDisactivateAlumnoClase($event)"
+                      labelPosition="before">
+                    </mat-slide-toggle>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-center">
+                  <div
+                    [matTooltip]="
+                      (_permissionService.hasPermission('e', 'u') | async) &&
+                      materias.length > 0
+                        ? ('CAMBIAR_CLASE' | translate)
+                        : materias.length === 0
+                          ? ('SIN_DATOS' | translate)
+                          : ('SIN_PERMISOS' | translate)
+                    ">
+                    <button
+                      mat-mini-fab
+                      color="primary"
+                      (click)="getDestinationExactMatchMaterias()"
+                      [disabled]="
+                        materias.length === 0 ||
+                        !(_permissionService.hasPermission('e', 'u') | async)
+                      ">
+                      <mat-icon svgIcon="mat:swap_horiz"></mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Materias Table Card -->
+    <div class="card overflow-auto mb-6" *ngIf="materias.length > 0">
+      <div class="bg-app-bar px-6 py-4 border-b sticky start-0">
+        <h2 class="title my-0">{{ "MATERIAS" | translate }}</h2>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSource"
+        class="w-full whitespace-nowrap text-center align-middle"
+        mat-table
+        matSort>
+        <!-- Evaluacion Column -->
+        <ng-container matColumnDef="eval">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "EVALUACION" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.eval }}
+          </td>
+        </ng-container>
+
+        <!-- Codigo Materia Column -->
+        <ng-container matColumnDef="codigo_materia">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "CODIGO" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.codigo_materia }}
+          </td>
+        </ng-container>
+
+        <!-- Fecha Alta Column -->
+        <ng-container matColumnDef="fecha_alta">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ "INSCRIPCION" | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="align-middle text-center">
+            {{ row.fecha_alta }}
+          </td>
+        </ng-container>
+
+        <!-- Activo Column -->
+        <ng-container matColumnDef="activo">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ "ACTIVO" | translate }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let row; let i = index"
+            class="align-middle text-center">
+            <div
+              [matTooltip]="
+                (_permissionService.hasPermission('e', 'd') | async)
+                  ? ''
+                  : ('SIN_PERMISOS' | translate)
+              ">
+              <mat-slide-toggle
+                [checked]="
+                  row.activoBool === 'true' ||
+                  row.activoBool === true ||
+                  row.activo === 1
+                "
+                [disabled]="
+                  !(_permissionService.hasPermission('e', 'd') | async)
+                "
+                color="primary"
+                (change)="activateOrDisactivateMateria(i, $event)"
+                labelPosition="before">
+              </mat-slide-toggle>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" @fadeInUp></tr>
+
+        <!-- No data row -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center py-6" [attr.colspan]="columns.length">
+            {{ "NO_ENCONTRADO_DATOS" | translate }}
+          </td>
+        </tr>
+      </table>
+
+      <mat-paginator
+        [pageSizeOptions]="[10, 25, 50, 75, 100]"
+        showFirstLastButtons>
+      </mat-paginator>
+    </div>
+
+    <!-- Tipo Promocion Info Card -->
+    <div
+      class="card overflow-auto mb-6"
+      *ngIf="selectedCursoId && selectedAlumnoId && alumnoClaseAux">
+      <div class="bg-app-bar px-6 py-4 border-b sticky start-0">
+        <h2 class="title my-0 flex items-center gap-2">
+          <mat-icon svgIcon="mat:info" class="text-primary-500"></mat-icon>
+          {{ "INFORMACION" | translate }}
+        </h2>
+      </div>
+      <div class="p-6">
+        <p class="text-secondary mb-4">
+          {{ "IGNORAR_NOTAS_ALUMNO" | translate }}
+        </p>
+        <div class="w-full">
+          <tipo-promocion-selector
+            class="block w-full"
+            [tipoASeleccionar]="alumnoClaseAux?.forzar_curso"
+            [required]="false"
+            (tipoSeleccionado)="onTipoPromocionSelected($event)">
+          </tipo-promocion-selector>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warning Alert - Student not enrolled -->
+    <div
+      class="card overflow-auto mb-6 bg-amber-50 dark:bg-amber-900/20 border-s-4 border-amber-500"
+      *ngIf="showInfoAlert">
+      <div class="p-6">
+        <div class="flex items-start gap-3">
+          <mat-icon
+            svgIcon="mat:warning"
+            class="text-amber-500 flex-shrink-0 mt-0.5"></mat-icon>
+          <div>
+            <h3 class="font-bold text-amber-800 dark:text-amber-200 mb-2">
+              {{ "AVISO" | translate }}
+            </h3>
+            <p class="text-amber-700 dark:text-amber-300">
+              {{ "ALUMNO_NO_MATRICULADO" | translate }}
+              <a
+                [routerLink]="['/layoutapp/cursos/nuevamatricula']"
+                class="font-bold text-primary-600 dark:text-primary-400 hover:underline cursor-pointer">
+                {{ "HACIENDO_CLIC_AQUI" | translate }} </a
+              >.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

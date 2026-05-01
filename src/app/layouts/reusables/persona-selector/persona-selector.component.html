@@ -1,0 +1,28 @@
+<mat-form-field appearance="outline" class="w-full">
+    <mat-label>{{ 'PERSONA' | translate }}</mat-label>
+    <input
+      matInput
+      [formControl]="personaCtrl"
+      [matAutocomplete]="auto"
+      placeholder="{{ 'SELECCIONE_UNA_PERSONA' | translate }}"
+      class="w-full"
+      autocomplete="off"
+    />
+    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayPersonas">
+      <mat-option *ngFor="let persona of filteredPersonas$ | async" [value]="persona">
+        <div class="flex items-center space-x-2">
+          <img
+            [src]="getImageUrl(persona.foto)"
+            (error)="setImageOnError($event)"
+            class="avatar w-8 h-8 align-middle"
+            loading="lazy"
+          />
+          <span>{{ persona.nombre }}</span>
+        </div>
+      </mat-option>
+    </mat-autocomplete>
+  
+    <mat-error *ngIf="personaCtrl.hasError('required') && personaCtrl.touched" class="text-sm text-red-600">
+      {{ 'CAMPO_OBLIGATORIO' | translate }}
+    </mat-error>
+  </mat-form-field> 

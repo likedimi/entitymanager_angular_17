@@ -1,0 +1,313 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "TUTORES" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <h1
+        class="text-xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 via-primary-600 to-primary-600 text-center mt-4">
+        <span
+          [matTooltip]="
+            (_permissionService.hasPermission('e', 'w') | async)
+              ? ('NUEVO_TUTOR' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            (click)="createTutor()"
+            [disabled]="!(_permissionService.hasPermission('e', 'w') | async)"
+            class="ml-4 flex-none"
+            color="primary"
+            mat-mini-fab
+            type="button">
+            <mat-icon svgIcon="mat:add"></mat-icon>
+          </button>
+        </span>
+
+        <span
+          [matTooltip]="
+            (_permissionService.hasPermission('e', 'w') | async)
+              ? ('NUEVO_TUTOR' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            (click)="createTutorFromData()"
+            [disabled]="!(_permissionService.hasPermission('e', 'w') | async)"
+            class="ml-4 flex-none"
+            color="primary"
+            mat-mini-fab
+            type="button">
+            <mat-icon svgIcon="mat:file_copy"></mat-icon>
+          </button>
+        </span>
+
+        <span
+          [matTooltip]="
+            (_permissionService.hasPermission('e', 'r') | async)
+              ? ('DESCARGAR' | translate)
+              : ('SIN_PERMISOS' | translate)
+          ">
+          <button
+            (click)="$event.stopPropagation()"
+            [disabled]="!(_permissionService.hasPermission('e', 'r') | async)"
+            [matMenuTriggerFor]="actionsMenu"
+            class="ml-4 flex-none"
+            color="primary"
+            mat-mini-fab
+            type="button">
+            <mat-icon svgIcon="mat:download"></mat-icon>
+          </button>
+        </span>
+      </h1>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div class="card overflow-auto -mt-16">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky left-0 flex items-center">
+        <h2
+          class="title my-0 ltr:pr-4 rtl:pl-4 ltr:mr-4 rtl:ml-4 ltr:border-r rtl:border-l flex-none">
+          <div>{{ "ACTIVOS" | translate }}</div>
+          <mat-slide-toggle
+            [checked]="onlyActiveTutores"
+            color="primary"
+            (change)="getTutores($event.checked)"
+            labelPosition="before"></mat-slide-toggle>
+        </h2>
+
+        <div class="flex-none w-full">
+          <mat-form-field
+            class="w-48 sm:w-48 md:w-auto"
+            subscriptSizing="dynamic">
+            <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+            <input
+              matInput
+              [formControl]="searchCtrl"
+              placeholder="{{ 'BUSCAR' | translate }}"
+              type="text" />
+          </mat-form-field>
+        </div>
+      </div>
+      <table
+        @stagger
+        [dataSource]="dataSource"
+        class="w-full whitespace-nowrap"
+        mat-table
+        matSort>
+        <!-- Space column -->
+        <ng-container matColumnDef="espacio">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let row" class="w-8 min-w-8 p-0" mat-cell></td>
+        </ng-container>
+
+        <!-- Image Column -->
+        <ng-container matColumnDef="foto">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let row" class="w-8 min-w-8 p-0" mat-cell>
+            <img
+              [src]="getImageUrl(row.foto)"
+              (error)="setImageOnError($event)"
+              (mouseenter)="
+                openImageDialog(
+                  $event,
+                  getImageUrl(row.foto),
+                  row.num_tutor,
+                  row.nombre
+                )
+              "
+              (mouseleave)="closeImageDialog()"
+              class="avatar h-8 w-8 align-middle"
+              loading="lazy" />
+          </td>
+        </ng-container>
+
+        <!-- Text Columns -->
+        <ng-container *ngFor="let column of columns; trackBy: trackByProperty">
+          <ng-container
+            *ngIf="
+              column.property === 'activo' || column.property === 'push_notif'
+            "
+            [matColumnDef]="column.property">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>
+              {{ column.label }}
+            </th>
+            <td class="w-4" *matCellDef="let row; let i = index" mat-cell>
+              <div
+                [matTooltip]="
+                  ((_permissionService.hasPermission('e', 'd') | async) &&
+                    column.property === 'activo') ||
+                  ((_permissionService.hasPermission('e', 'u') | async) &&
+                    column.property === 'push_notif')
+                    ? ''
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <mat-slide-toggle
+                  [checked]="row[column.property] === '1'"
+                  [disabled]="
+                    (!(_permissionService.hasPermission('e', 'd') | async) &&
+                      column.property === 'activo') ||
+                    (!(_permissionService.hasPermission('e', 'u') | async) &&
+                      column.property === 'push_notif')
+                  "
+                  color="primary"
+                  (change)="
+                    onSlideToggleChange($event, column.property, row.id_tutor)
+                  "
+                  labelPosition="before"></mat-slide-toggle>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container
+            *ngIf="
+              column.type === 'text' &&
+              column.property !== 'activo' &&
+              column.property !== 'push_notif'
+            "
+            [matColumnDef]="column.property">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>
+              {{ column.label }}
+            </th>
+            <td *matCellDef="let row" [ngClass]="column.cssClasses" mat-cell>
+              {{ row[column.property] }}
+            </td>
+          </ng-container>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>
+            {{ "ACCIONES" | translate }}
+          </th>
+          <td *matCellDef="let row; let i = index" mat-cell>
+            <div class="flex">
+              <div
+                [matTooltip]="
+                  row.adjunto
+                    ? ('DESCARGAR' | translate)
+                    : ('SIN_DATOS' | translate)
+                ">
+                <a
+                  (click)="downloadFile(row.id_tutor)"
+                  [disabled]="!row.adjunto"
+                  class="w-8 h-8 p-0 leading-none flex items-center justify-center hover:bg-hover text-green-600 bg-green-600/10"
+                  mat-icon-button>
+                  <mat-icon
+                    class="icon-sm"
+                    svgIcon="mat:attach_file"></mat-icon>
+                </a>
+              </div>
+
+              <span
+                [matTooltip]="
+                  (_permissionService.hasPermission('e', 'u') | async)
+                    ? ('EDITAR' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <a
+                  (click)="updateTutor(row.id_tutor)"
+                  [class.pointer-events-none]="
+                    !(_permissionService.hasPermission('e', 'u') | async)
+                  "
+                  [class.opacity-50]="
+                    !(_permissionService.hasPermission('e', 'u') | async)
+                  "
+                  class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-accent-600 bg-accent-600/10"
+                  mat-icon-button>
+                  <mat-icon class="icon-sm" svgIcon="mat:edit"></mat-icon>
+                </a>
+              </span>
+
+              <span
+                [matTooltip]="
+                  (_permissionService.hasPermission('e', 'r') | async)
+                    ? ('NUEVO_ROL' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <a
+                  [routerLink]="['/layoutapp/personas/roles/' + row.id_tutor]"
+                  [class.pointer-events-none]="
+                    !(_permissionService.hasPermission('e', 'r') | async)
+                  "
+                  [class.opacity-50]="
+                    !(_permissionService.hasPermission('e', 'r') | async)
+                  "
+                  class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+                  mat-icon-button>
+                  <mat-icon class="icon-sm" svgIcon="mat:person_add"></mat-icon>
+                </a>
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr *matHeaderRowDef="visibleColumns" mat-header-row></tr>
+        <tr
+          *matRowDef="let row; columns: visibleColumns"
+          @fadeInUp
+          class="hover:bg-hover transition duration-400 ease-out-swift cursor-pointer"
+          mat-row></tr>
+      </table>
+
+      <mat-paginator
+        [pageSizeOptions]="pageSizeOptions"
+        [pageSize]="pageSize"
+        showFirstLastButtons
+        class="sticky left-0"></mat-paginator>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>
+
+<mat-menu #columnFilterMenu="matMenu" xPosition="before" yPosition="below">
+  <button
+    (click)="toggleColumnVisibility(column, $event)"
+    *ngFor="let column of columns"
+    class="mat-menu-item block">
+    <mat-checkbox
+      (click)="$event.stopPropagation()"
+      [(ngModel)]="column.visible"
+      color="primary">
+      {{ column.label }}
+    </mat-checkbox>
+  </button>
+</mat-menu>
+
+<mat-menu #actionsMenu="matMenu" xPosition="before" yPosition="below">
+  <ng-template let-customer="customer" matMenuContent>
+    <button mat-menu-item (click)="generatePDF()">
+      <fa-icon
+        [icon]="faFilePDF"
+        class="w-full h-full"
+        [style.color]="'#E2001A'"></fa-icon>
+      <strong class="ms-2">PDF</strong>
+    </button>
+    <button mat-menu-item (click)="generateExcel()">
+      <fa-icon
+        [icon]="faFileExcel"
+        class="w-full h-full"
+        [style.color]="'green'"></fa-icon>
+      <strong class="ms-2">EXCEL</strong>
+    </button>
+  </ng-template>
+</mat-menu>

@@ -1,0 +1,154 @@
+<vex-page-layout>
+  <vex-page-layout-content>
+    <div class="card overflow-auto mt-4">
+      <div class="p-6">
+        <form [formGroup]="form" class="space-y-6">
+          <!-- Selectores de destinatarios -->
+          <div class="space-y-4">
+            <h2 class="text-lg font-medium text-gray-900 dark:text-white">
+              {{ "DESTINATARIOS" | translate }}
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <tipo-destinatario-selector
+                formControlName="tipo_destinatarios"
+                (tipoDestinatarioSeleccionado)="
+                  onTipoDestinatarioSelected($event)
+                "></tipo-destinatario-selector>
+              <div>
+                <div [ngSwitch]="tipoDestinatario?.id_tipo">
+                  <persona-selector
+                    *ngSwitchCase="1"
+                    formControlName="destinatarios"
+                    [optionToExecute]="'onlyactivepersonas'"
+                    [required]="true"></persona-selector>
+                  <destinatario-selector
+                    *ngSwitchCase="2"
+                    [required]="true"
+                    formControlName="destinatarios"></destinatario-selector>
+                </div>
+              </div>
+            </div>
+            <div
+              class="p-4 bg-primary-50 dark:bg-primary-900 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-800 dark:text-primary-200">
+              <p class="text-sm">
+                <strong>{{ "NOTA" | translate }}:</strong>
+                {{ "ENVIO_MENSAJES_EN_COLA" | translate }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Canales de envío -->
+          <div class="space-y-4">
+            <h2 class="text-lg font-medium text-gray-900 dark:text-white">
+              {{ "SELECCIONAR_CANALES" | translate }}
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- WhatsApp -->
+              <div
+                class="flex items-center p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                <mat-checkbox
+                  formControlName="enviar_whatsapp"
+                  color="primary"
+                  class="mr-3">
+                  <span class="inline-flex items-center gap-2">
+                    <fa-icon
+                      [icon]="faWhatsapp"
+                      class="align-middle text-green-600"
+                      [fixedWidth]="true"
+                      [style.fontSize.px]="24">
+                    </fa-icon>
+                    {{ "WHATSAPP" | translate }}
+                  </span>
+                </mat-checkbox>
+              </div>
+
+              <!-- Push -->
+              <div
+                class="flex items-center p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                <mat-checkbox
+                  formControlName="enviar_push"
+                  color="primary"
+                  class="mr-3">
+                  <span class="flex items-center">
+                    <mat-icon
+                      class="mr-2 text-purple-600"
+                      svgIcon="mat:notifications"></mat-icon>
+                    {{ "NOTIFICACION_PUSH" | translate }}
+                  </span>
+                </mat-checkbox>
+              </div>
+
+              <!-- Email -->
+              <div
+                class="flex items-center p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+                <mat-checkbox
+                  formControlName="enviar_email"
+                  color="primary"
+                  class="mr-3">
+                  <span class="flex items-center">
+                    <mat-icon
+                      class="mr-2 text-blue-600"
+                      svgIcon="mat:email"></mat-icon>
+                    {{ "EMAIL" | translate }}
+                  </span>
+                </mat-checkbox>
+              </div>
+            </div>
+          </div>
+
+          <!-- Asunto del comunicado (obligatorio para todos los canales) -->
+          <div class="space-y-2">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>{{ "ASUNTO_COMUNICADO" | translate }}</mat-label>
+              <input matInput formControlName="asunto" />
+              <mat-hint>{{ "ASUNTO_HINT" | translate }}</mat-hint>
+              <mat-error *ngIf="form.get('asunto')?.hasError('required')">
+                {{ "CAMPO_OBLIGATORIO" | translate }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Cuerpo del mensaje -->
+          <div class="space-y-2">
+            <h2 class="text-lg font-medium text-gray-900 dark:text-white">
+              {{ "CUERPO_MENSAJE" | translate }}
+            </h2>
+
+            <div class="border rounded-lg overflow-hidden quill-box">
+              <quill-editor
+                formControlName="cuerpo_mensaje"
+                [placeholder]="'INGRESE_MENSAJE' | translate"
+                [format]="'html'"
+                theme="snow"></quill-editor>
+            </div>
+
+            <mat-error *ngIf="form.get('cuerpo_mensaje')?.hasError('required')">
+              {{ "CUERPO_OBLIGATORIO" | translate }}
+            </mat-error>
+          </div>
+
+          <!-- Botón de envío -->
+          <div class="flex justify-end">
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="enviarComunicado()"
+              [disabled]="
+                form.invalid ||
+                (!form.get('enviar_whatsapp')?.value &&
+                  !form.get('enviar_email')?.value &&
+                  !form.get('enviar_push')?.value) ||
+                !form.get('tipo_destinatarios')?.value ||
+                !form.get('destinatarios')?.value
+              "
+              class="px-6 py-3">
+              <mat-icon class="mr-2" svgIcon="mat:send"></mat-icon>
+              {{ "ENVIAR_COMUNICADO" | translate }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

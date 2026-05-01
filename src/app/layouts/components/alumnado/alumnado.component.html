@@ -1,0 +1,250 @@
+<vex-page-layout class="mt-24">
+  <form
+    [formGroup]="form"
+    class="w-full flex flex-col items-center justify-center mt-4 mb-4">
+    <div class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-4 gap-4 px-4">
+      <!-- Curso Filter -->
+      <curso-selector
+        class="w-full min-w-0"
+        [optionToExecute]="'onlyactivecourses'"
+        [showAllOption]="true"
+        formControlName="curso">
+      </curso-selector>
+
+      <!-- Evaluacion Filter (enabled when curso is selected) -->
+      <evaluacion-selector
+        class="w-full min-w-0"
+        [optionToExecute]="'getevalsbycourse'"
+        [showAllOption]="true"
+        formControlName="evaluacion">
+      </evaluacion-selector>
+
+      <!-- Alumno Filter -->
+      <alumno-selector
+        class="w-full min-w-0"
+        [optionToExecute]="'onlyactivealumnos'"
+        [showAllOption]="true"
+        formControlName="alumno">
+      </alumno-selector>
+
+      <!-- Tutor Filter -->
+      <tutor-selector
+        class="w-full min-w-0"
+        [optionToExecute]="'onlyactivetutors'"
+        [showAllOption]="true"
+        formControlName="tutor">
+      </tutor-selector>
+
+      <!-- Profesor Filter -->
+      <profesor-selector
+        class="w-full min-w-0"
+        [optionToExecute]="'onlyactiveprofesores'"
+        [showAllOption]="true"
+        formControlName="profesor">
+      </profesor-selector>
+
+      <!-- Sala Filter -->
+      <sala-selector
+        class="w-full min-w-0"
+        [optionToExecute]="'onlyactivesalas'"
+        [showAllOption]="true"
+        formControlName="sala">
+      </sala-selector>
+
+      <!-- Dia Filter -->
+      <dia-selector
+        class="w-full min-w-0"
+        [showAllOption]="true"
+        formControlName="dia">
+      </dia-selector>
+
+      <!-- Franja Filter -->
+      <franja-selector
+        class="w-full min-w-0"
+        [optionToExecute]="'onlyactivefranjas'"
+        [showAllOption]="true"
+        formControlName="franja">
+      </franja-selector>
+    </div>
+  </form>
+
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      [class.container]="layoutCtrl.value === 'boxed'"
+      [class.px-6]="layoutCtrl.value === 'fullwidth'"
+      class="w-full flex flex-col sm:flex-row justify-between items-center">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "ALUMNADO" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="hidden sm:block">
+        <mat-button-toggle-group
+          [formControl]="layoutCtrl"
+          class="mt-4 sm:mt-0">
+          <mat-button-toggle value="boxed">{{
+            "CAJA" | translate
+          }}</mat-button-toggle>
+          <mat-button-toggle value="fullwidth">{{
+            "COMPLETO" | translate
+          }}</mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content
+    [class.container]="layoutCtrl.value === 'boxed'"
+    [class.px-6]="layoutCtrl.value === 'fullwidth'"
+    class="-mt-6">
+    <div class="card overflow-auto -mt-16">
+      <div
+        class="bg-app-bar px-6 h-16 border-b sticky left-0 flex flex-nowrap items-center">
+        <!-- Buscador -->
+        <div class="flex-none mx-4">
+          <mat-form-field
+            class="w-24 sm:w-32 md:w-auto"
+            subscriptSizing="dynamic">
+            <mat-icon matIconPrefix svgIcon="mat:search"></mat-icon>
+            <input
+              matInput
+              [formControl]="searchCtrl"
+              placeholder="{{ 'BUSCAR' | translate }}"
+              type="text" />
+          </mat-form-field>
+        </div>
+
+        <!-- Empuja el botón de filtros a la derecha -->
+        <span class="flex-1"></span>
+      </div>
+
+      <table
+        @stagger
+        [dataSource]="dataSource"
+        class="w-full whitespace-nowrap"
+        mat-table
+        matSort
+        *ngIf="dataSource?.data?.length > 0; else noDataTemplate">
+        <!-- Space column -->
+        <ng-container matColumnDef="espacio">
+          <th *matHeaderCellDef mat-header-cell></th>
+          <td *matCellDef="let row" class="w-8 min-w-8 p-0" mat-cell></td>
+        </ng-container>
+
+        <!-- Alumno Column (Image + Name) -->
+        <ng-container matColumnDef="alumno">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>
+            {{ "ALUMNO" | translate }}
+          </th>
+          <td *matCellDef="let row" class="font-medium" mat-cell>
+            <div class="flex items-center gap-3">
+              <img
+                [src]="getImageUrl(row.foto_alumno)"
+                (error)="setImageOnError($event)"
+                class="avatar h-8 w-8 align-middle rounded-full"
+                loading="lazy" />
+              <span>{{ row.nombre_alumno }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Text Columns -->
+        <ng-container *ngFor="let column of columns; trackBy: trackByProperty">
+          <ng-container
+            *ngIf="
+              column.type === 'text' &&
+              column.property !== 'alumno' &&
+              column.property !== 'espacio' &&
+              column.property !== 'profesor' &&
+              column.property !== 'tutor'
+            "
+            [matColumnDef]="column.property">
+            <th *matHeaderCellDef mat-header-cell mat-sort-header>
+              {{ column.label }}
+            </th>
+            <td *matCellDef="let row" [ngClass]="column.cssClasses" mat-cell>
+              <span>{{ row[column.property] }}</span>
+            </td>
+          </ng-container>
+        </ng-container>
+
+        <!-- Profesor Column (Button) -->
+        <ng-container matColumnDef="profesor">
+          <th *matHeaderCellDef mat-header-cell>
+            {{ "PROFESOR" | translate }}
+          </th>
+          <td *matCellDef="let row" mat-cell>
+            <button
+              *ngIf="row.nombre_profe || row.foto_profe"
+              (click)="openProfesorModal(row)"
+              class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+              mat-icon-button
+              matTooltip="{{ row.nombre_profe }}"
+              type="button">
+              <mat-icon svgIcon="mat:person"></mat-icon>
+            </button>
+            <span
+              *ngIf="!row.nombre_profe && !row.foto_profe"
+              class="text-gray-400">
+              -
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Tutor Column (Button) -->
+        <ng-container matColumnDef="tutor">
+          <th *matHeaderCellDef mat-header-cell>
+            {{ "TUTOR" | translate }}
+          </th>
+          <td *matCellDef="let row" mat-cell>
+            <button
+              *ngIf="row.nombre_tutor || row.foto_tutor"
+              (click)="openTutorModal(row)"
+              class="w-8 h-8 p-0 leading-none flex items-center justify-center ml-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+              mat-icon-button
+              matTooltip="{{ row.nombre_tutor }}"
+              type="button">
+              <mat-icon svgIcon="mat:person"></mat-icon>
+            </button>
+            <span
+              *ngIf="!row.nombre_tutor && !row.foto_tutor"
+              class="text-gray-400">
+              -
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="visibleColumns"></tr>
+        <tr
+          mat-row
+          @fadeInUp
+          *matRowDef="let row; columns: visibleColumns"></tr>
+      </table>
+
+      <mat-paginator
+        [style.display]="dataSource?.data?.length > 0 ? 'flex' : 'none'"
+        showFirstLastButtons="true"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageSize]="pageSize"
+        class="sticky left-0">
+      </mat-paginator>
+
+      <ng-template #noDataTemplate>
+        <div
+          class="w-full sm:col-span-3 lg:col-span-3 flex flex-col items-center justify-center">
+          <!-- Imagen SVG -->
+          <img
+            src="assets/img/illustrations/no_data.svg"
+            class="w-full max-w-md h-auto"
+            style="min-height: 300px" />
+
+          <strong
+            class="mt-4 text-lg font-semibold text-center align-middle items-center text-primary-600 dark:text-primary-300">
+            {{ "SIN_DATOS" | translate }}
+          </strong>
+        </div>
+      </ng-template>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

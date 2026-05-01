@@ -1,0 +1,27 @@
+<div class="vex-user-menu">
+  <a
+    (click)="closeDialog()"
+    [routerLink]="_routerService.goProfile()"
+    class="vex-user-menu-item"
+    matRipple
+    matRippleColor="rgb(var(--vex-color-primary-600), 0.1)">
+    <mat-icon
+      class="vex-user-menu-item__icon icon-sm"
+      svgIcon="mat:account_circle"></mat-icon>
+    <div class="vex-user-menu-item__label">{{ "PERFIL" | translate }}</div>
+  </a>
+
+  <a
+    (click)="cerrarSesion(); closeDialog()"
+    [routerLink]="['/']"
+    class="vex-user-menu-item"
+    matRipple
+    matRippleColor="rgb(var(--vex-color-primary-600), 0.1)">
+    <mat-icon
+      class="vex-user-menu-item__icon icon-sm"
+      svgIcon="mat:logout"></mat-icon>
+    <div class="vex-user-menu-item__label">
+      {{ "CERRAR_SESION" | translate }}
+    </div>
+  </a>
+</div>

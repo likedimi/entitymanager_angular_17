@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Entity Manager</title>
+    <base href="/" />
+
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <link href="favicon.ico" rel="icon" type="image/x-icon" />
+    <link rel="manifest" href="manifest.json" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="48x48"
+      href="assets/img/avatar/icon-48x48.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="64x64"
+      href="assets/img/avatar/icon-64x64.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="72x72"
+      href="assets/img/avatar/icon-72x72.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="96x96"
+      href="assets/img/avatar/icon-96x96.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="128x128"
+      href="assets/img/avatar/icon-128x128.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="144x144"
+      href="assets/img/avatar/icon-144x144.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="152x152"
+      href="assets/img/avatar/icon-152x152.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="assets/img/avatar/icon-192x192.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="384x384"
+      href="assets/img/avatar/icon-384x384.png" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="512x512"
+      href="assets/img/avatar/icon-512x512.png" />
+  </head>
+  <body dir="ltr">
+    <style>
+      #vex-splash-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #111827;
+        z-index: 99999;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+      }
+
+      .vex-splash-screen-loader {
+        width: 150px;
+        height: 22px;
+        border-radius: 20px;
+        color: #0076b9;
+        border: 2px solid;
+        position: relative;
+      }
+
+      .vex-splash-screen-loader::before {
+        content: "";
+        position: absolute;
+        margin: 2px;
+        inset: 0 100% 0 0;
+        border-radius: inherit;
+        background: currentColor;
+        animation: vex-splash-screen-loader-animation 3s forwards;
+      }
+
+      @keyframes vex-splash-screen-loader-animation {
+        100% {
+          inset: 0;
+        }
+      }
+    </style>
+
+    <div id="vex-splash-screen">
+      <img
+        height="70"
+        width="70"
+        loading="eager"
+        src="assets/img/avatars/icon-96x96.png" />
+      <div class="vex-splash-screen-loader"></div>
+    </div>
+
+    <vex-root></vex-root>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.1.9/dist/sweetalert2.all.min.js"></script>
+  </body>
+</html>

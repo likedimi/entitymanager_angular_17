@@ -1,0 +1,23 @@
+<div class="flex flex-col items-center justify-center p-4 bg-primary-50 rounded-lg">
+  <!-- Borde de la imagen con degradado -->
+  <div class="flex items-center justify-center w-[155px] h-[155px] p-1 bg-gradient-to-r from-primary-500 via-primary-500 to-primary-500 rounded-full">
+    <!-- Imagen esférica -->
+    <div class="flex items-center justify-center w-[150px] h-[150px] bg-white rounded-full">
+      <img
+        [src]="data.imageUrl"
+        (error)="setImageOnError($event)"  
+        alt="Imagen ampliada"
+        class="w-[150px] h-[150px] object-cover rounded-full transition-transform duration-300 ease-in-out transform hover:scale-105"
+        (click)="closeDialog()"
+        />
+    </div>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <!-- Mostrar el código de persona y el nombre -->
+  <div class="mt-4 text-center">
+    <p><strong class="text-md text-primary-600">{{ data.num_persona }}</strong></p>
+    <p><strong class="text-md text-primary-600">{{ data.nombre }}</strong></p>
+  </div>
+</div>

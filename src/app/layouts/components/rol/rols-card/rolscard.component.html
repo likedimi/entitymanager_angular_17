@@ -1,0 +1,79 @@
+<div class="card overflow-hidden">
+    <div
+      class="p-4 text-center hover:bg-hover transition duration-400 ease-out-swift cursor-pointer relative"
+      matRipple>
+      
+      <img [src]="getImageUrl(persona.foto)" (error)="setImageOnError($event)" class="avatar h-24 w-24 mx-auto" loading="lazy" />
+  
+      <h2 class="title mb-1 mt-1">{{ persona.aux1 | translate}} - {{ persona.num_persona }}</h2>
+      <h3 class="title mb-1 mt-1">{{ persona.nombre }}</h3>
+    </div> 
+  
+    <div class="bg-app-bar p-2 grid grid-cols-3 gap-4 items-stretch">
+
+      <div class="flex flex-col items-center">  
+        <span>{{ 'FECHA_ALTA' | translate }}</span>
+        <div class="mt-1 bg-green-200 px-3 py-1 rounded" *ngIf="persona.fecha_alta">{{ persona.fecha_alta }}</div> 
+        <button *ngIf="!persona.fecha_alta" 
+          class="w-8 h-8 mt-1 p-0 leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10" mat-icon-button type="button" disabled>
+          <mat-icon class="icon-sm" svgIcon="mat:block"></mat-icon>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center">
+        <span>{{ 'PERMITIR_ACCESO' | translate }}</span>
+
+        <div [matTooltip]="(persona.id_tipopersona == '6' && persona.is_admin == 1) ||
+                           ((_permissionService.hasPermission('e', 'd') | async) && persona.id_tipopersona == '1') ||
+                           ((_permissionService.hasPermission('e', 'd') | async) && persona.id_tipopersona == '2') ||
+                           ((_permissionService.hasPermission('e', 'd') | async) && persona.id_tipopersona == '3') ||
+                           ((_permissionService.hasPermission('s', 'd') | async) && persona.id_tipopersona == '4') ||
+                           ((_permissionService.hasPermission('a', 'd') | async) && persona.id_tipopersona == '5')
+                            ? ''  : ('SIN_PERMISOS' | translate)">
+          <mat-slide-toggle
+            class="mt-3"
+            [checked]="persona.access === '1'"
+            color="primary"
+            (change)="onSlideToggleChange($event, persona.aux1)"
+            [disabled]="(persona.persona_rol == 99) || 
+              (persona.id_tipopersona == '6' && !(persona.is_admin == 1)) ||
+              (!(_permissionService.hasPermission('e', 'd') | async) && persona.id_tipopersona == '1') ||
+              (!(_permissionService.hasPermission('e', 'd') | async) && persona.id_tipopersona == '2') ||
+              (!(_permissionService.hasPermission('e', 'd') | async) && persona.id_tipopersona == '3') ||
+              (!(_permissionService.hasPermission('s', 'd') | async) && persona.id_tipopersona == '4') ||
+              (!(_permissionService.hasPermission('a', 'd') | async) && persona.id_tipopersona == '5')"
+          ></mat-slide-toggle>
+        </div> 
+      </div> 
+
+      <div class="flex flex-col justify-between items-center">
+        <span>{{ 'ROL' | translate }}</span>
+
+        <div [matTooltip]="(persona.id_tipopersona == '6' && persona.is_admin == 1) ||
+                           ((_permissionService.hasPermission('e', 'w') | async) && persona.id_tipopersona == '1') ||
+                           ((_permissionService.hasPermission('e', 'w') | async) && persona.id_tipopersona == '2') ||
+                           ((_permissionService.hasPermission('e', 'w') | async) && persona.id_tipopersona == '3') ||
+                           ((_permissionService.hasPermission('s', 'w') | async) && persona.id_tipopersona == '4') ||
+                           ((_permissionService.hasPermission('a', 'w') | async) && persona.id_tipopersona == '5')
+                            ? ''  : ('SIN_PERMISOS' | translate)">
+          <button class="w-8 h-8 mt-1 p-0 leading-none flex items-center justify-center hover:bg-hover text-primary-600 bg-primary-600/10" 
+            [disabled]="
+              (persona.persona_rol != 99) ||
+              (persona.id_tipopersona == '6' && !(persona.is_admin == 1)) ||
+              (!(_permissionService.hasPermission('e', 'w') | async) && persona.id_tipopersona == '1') ||
+              (!(_permissionService.hasPermission('e', 'w') | async) && persona.id_tipopersona == '2') ||
+              (!(_permissionService.hasPermission('e', 'w') | async) && persona.id_tipopersona == '3') ||
+              (!(_permissionService.hasPermission('s', 'w') | async) && persona.id_tipopersona == '4') ||
+              (!(_permissionService.hasPermission('a', 'w') | async) && persona.id_tipopersona == '5')"
+            (click)="addToNewRole(persona.aux1)"
+            mat-icon-button 
+            type="button">
+            <mat-icon class="icon-sm" *ngIf="persona.persona_rol != 99" svgIcon="mat:check"></mat-icon>
+            <mat-icon class="icon-sm" *ngIf="persona.persona_rol == 99" svgIcon="mat:person_add"></mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+</div>
+  

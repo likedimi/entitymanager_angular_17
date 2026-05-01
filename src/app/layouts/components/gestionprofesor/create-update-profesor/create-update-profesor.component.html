@@ -1,0 +1,280 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'create'">
+      {{ "NUEVO_PROFESOR" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'update'">
+      {{ "MODIFICAR_PROFESOR" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "NUM_DOC" | translate }}</mat-label>
+        <input
+          formControlName="dni"
+          (blur)="onDniBlur()"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls.dni.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:document_scanner"></mat-icon>
+      </mat-form-field>
+
+      <mat-form-field class="sm:ms-6 flex-auto">
+        <mat-label>{{ "NOMBRE" | translate }}</mat-label>
+        <input formControlName="nombre" matInput autocomplete="off" required />
+        <mat-error *ngIf="form.controls.nombre.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:person"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "PRIMER_APELLIDO" | translate }}</mat-label>
+        <input
+          formControlName="apellido1"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls.apellido1.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:person"></mat-icon>
+      </mat-form-field>
+
+      <mat-form-field class="sm:ms-6 flex-auto">
+        <mat-label>{{ "SEGUNDO_APELLIDO" | translate }}</mat-label>
+        <input formControlName="apellido2" matInput autocomplete="off" />
+        <mat-icon matIconPrefix svgIcon="mat:person"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "DIRECCION" | translate }}</mat-label>
+        <input
+          formControlName="direccion"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls.direccion.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:edit_location"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "POBLACION" | translate }}</mat-label>
+        <input formControlName="pueblo" matInput autocomplete="off" required />
+        <mat-error *ngIf="form.controls.pueblo.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:location_city"></mat-icon>
+      </mat-form-field>
+
+      <mat-form-field class="sm:ms-6 flex-auto">
+        <mat-label>{{ "CODIGO_POSTAL" | translate }}</mat-label>
+        <input
+          formControlName="cod_post"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls.cod_post.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:my_location"></mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "PROVINCIA" | translate }}</mat-label>
+        <input
+          formControlName="provincia"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-error *ngIf="form.controls.provincia.hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+        <mat-icon matIconPrefix svgIcon="mat:location_city"></mat-icon>
+      </mat-form-field>
+
+      <mat-form-field class="sm:ms-6 flex-auto">
+        <mat-label>{{ "EMAIL" | translate }}</mat-label>
+        <input
+          formControlName="email"
+          matInput
+          autocomplete="off"
+          #emailInput
+          (blur)="onEmailBlur(emailInput.value)" />
+        <mat-icon matIconPrefix svgIcon="mat:email"></mat-icon>
+        <mat-error *ngIf="existsEmail && form.controls.email.hasError">
+          {{ "YA_EXISTE" | translate }}
+        </mat-error>
+        <mat-error *ngIf="!existsEmail && form.controls.email.hasError">
+          {{ "EMAIL_INVALIDO" | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <app-phone-input
+        class="flex-auto"
+        [label]="'TEL_1' | translate"
+        [required]="true"
+        formControlName="tel">
+      </app-phone-input>
+
+      <app-phone-input
+        class="sm:ms-6 flex-auto"
+        [label]="'TEL_2' | translate"
+        formControlName="tel2">
+      </app-phone-input>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "FECHA_NACIMIENTO" | translate }}</mat-label>
+        <input
+          [matDatepicker]="datepickerRef"
+          formControlName="fecha_nacimiento"
+          (dateChange)="transformDate($event.value._i)"
+          matInput
+          autocomplete="off"
+          required />
+        <mat-datepicker-toggle
+          [for]="datepickerRef"
+          matIconPrefix></mat-datepicker-toggle>
+        <mat-datepicker #datepickerRef></mat-datepicker>
+        <mat-error
+          *ngIf="form.controls.fecha_nacimiento.hasError('required')"
+          >{{ "CAMPO_OBLIGATORIO" | translate }}</mat-error
+        >
+      </mat-form-field>
+
+      <div class="flex-auto sm:ms-6 flex flex-col justify-center items-center">
+        <div class="flex items-center space-x-4">
+          <mat-radio-group
+            color="primary"
+            formControlName="sexo"
+            class="flex items-center">
+            <mat-radio-button value="h" class="flex items-center">
+              <mat-icon matIconPrefix svgIcon="mat:man"></mat-icon>
+            </mat-radio-button>
+            <mat-radio-button value="m" class="flex items-center">
+              <mat-icon matIconPrefix svgIcon="mat:woman"></mat-icon>
+            </mat-radio-button>
+          </mat-radio-group>
+        </div>
+        <div class="h-6 flex items-center justify-center mt-2">
+          <mat-error
+            *ngIf="sexoTouched && form.controls.sexo.hasError('required')"
+            class="text-xs">
+            {{ "CAMPO_OBLIGATORIO" | translate }}
+          </mat-error>
+        </div>
+      </div>
+    </div>
+
+    <mat-form-field class="custom-file-upload mt-4 w-100">
+      <mat-label>{{ "ADJUNTAR_ARCHIVO" | translate }}</mat-label>
+      <div
+        class="file-upload-container flex justify-between align-items-center bg-light p-3 rounded">
+        <input
+          matInput
+          [value]="file_name"
+          readonly
+          class="file-name-display flex-grow-1 me-3 fw-bold text-secondary" />
+        <a
+          (click)="fileInput.click()"
+          class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+          mat-icon-button>
+          <mat-icon class="icon-sm" svgIcon="mat:file_present"></mat-icon>
+        </a>
+        <a
+          (click)="reseedDoc()"
+          class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-warn-600 bg-warn-600/10"
+          mat-icon-button>
+          <mat-icon class="icon-sm" svgIcon="mat:delete_forever"></mat-icon>
+        </a>
+        <input
+          type="file"
+          hidden
+          (change)="onFileSelected($event)"
+          accept="image/*,.xls,.xlsx,.doc,.docx,.pdf"
+          #fileInput />
+      </div>
+    </mat-form-field>
+
+    <mat-form-field class="custom-file-upload mt-4 w-100">
+      <mat-label>{{ "IMAGEN_DE_PERFIL" | translate }}</mat-label>
+      <div
+        class="file-upload-container flex justify-between align-items-center bg-light p-3 rounded">
+        <input
+          matInput
+          [value]="image_name"
+          readonly
+          class="file-name-display flex-grow-1 me-3 fw-bold text-secondary" />
+        <a
+          (click)="imageInput.click()"
+          class="w-8 h-8 p-0 leading-none flex items-center justify-center s-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+          mat-icon-button>
+          <mat-icon class="icon-sm" svgIcon="mat:file_present"></mat-icon>
+        </a>
+        <a
+          (click)="reseedImage()"
+          class="w-8 h-8 p-0 leading-none flex items-center justify-center ms-1 hover:bg-hover text-warn-600 bg-warn-600/10"
+          mat-icon-button>
+          <mat-icon class="icon-sm" svgIcon="mat:delete_forever"></mat-icon>
+        </a>
+        <input
+          type="file"
+          hidden
+          (change)="onImageSelected($event)"
+          accept="image/*"
+          #imageInput />
+      </div>
+    </mat-form-field>
+
+    <mat-form-field class="flex-auto">
+      <mat-label>{{ "OBSERVACIONES" | translate }}</mat-label>
+      <textarea matInput formControlName="observaciones" rows="4"></textarea>
+      <mat-icon matPrefix svgIcon="mat:edit_note"></mat-icon>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <div
+      class="ms-2"
+      [matTooltip]="
+        (_permissionService.hasPermission('e', 'u') | async)
+          ? ''
+          : ('SIN_PERMISOS' | translate)
+      ">
+      <button
+        (click)="save()"
+        [disabled]="!(_permissionService.hasPermission('e', 'u') | async)"
+        color="primary"
+        mat-flat-button
+        type="button">
+        {{ "ACEPTAR" | translate }}
+      </button>
+    </div>
+  </mat-dialog-actions>
+</form>

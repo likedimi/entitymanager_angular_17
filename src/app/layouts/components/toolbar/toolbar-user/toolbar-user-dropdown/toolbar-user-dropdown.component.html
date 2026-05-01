@@ -1,0 +1,48 @@
+<div class="dropdown">
+  <div class="dropdown-header flex items-center justify-between">
+    <div class="flex items-center">
+      <div class="dropdown-heading-icon flex items-center justify-center">
+        <img
+          class="avatar align-middle"
+          src="{{this._configService.getConfigProperty('urlImageProfile')}}/{{foto}}" 
+        />
+      </div>
+      <div class="block">
+        <div class="dropdown-heading">{{nombre}}</div> 
+        <span>{{email}}</span>
+      </div>
+    </div>
+  </div> 
+ 
+  <div class="dropdown-content">
+    <a
+      (click)="closeDialog()"
+      *ngFor="let item of items; trackBy: trackById"
+      [routerLink]="item.route"
+      class="notification flex items-center"
+      matRipple>
+      <mat-icon
+        [ngClass]="item.colorClass"
+        [svgIcon]="item.icon"
+        class="notification-icon flex-none"></mat-icon>
+      <div class="flex-auto">
+        <div class="notification-label">{{ item.label }}</div>
+        <div class="notification-description">{{ item.description }}</div>
+      </div>
+      <mat-icon
+        class="notification-chevron flex-none"
+        svgIcon="mat:chevron_right"></mat-icon>
+    </a>
+  </div>
+
+  <div class="dropdown-footer flex items-center justify-end">
+    <a 
+      (click)="cerrarSesion()"
+      [routerLink]="['/']" 
+      color="primary" 
+      mat-button>
+      {{'CERRAR_SESION' | translate}}
+    </a
+    >
+  </div>
+</div>

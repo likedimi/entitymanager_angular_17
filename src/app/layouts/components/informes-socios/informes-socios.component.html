@@ -1,0 +1,381 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      class="w-full flex flex-col sm:flex-row justify-between items-center px-6">
+      <div>
+        <h1 class="title mt-0 mb-1">{{ "INFORMES_SOCIOS" | translate }}</h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+
+      <div class="w-full sm:w-80 mt-4 sm:mt-0">
+        <anyo-selector
+          [optionToExecute]="'getyears'"
+          [required]="true"
+          [anyoASeleccionar]="anyoActual"
+          (selected)="onAnyoSelected($event)">
+        </anyo-selector>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content class="-mt-6 px-6">
+    <!-- Mensaje cuando no hay año seleccionado -->
+    <div
+      *ngIf="!selectedAnyo"
+      class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center mb-6"
+      @fadeInUp>
+      <mat-icon
+        svgIcon="mat:info"
+        class="text-blue-500 !w-16 !h-16 mb-4"></mat-icon>
+      <h3 class="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">
+        {{ "SELECCIONE_ANYO" | translate }}
+      </h3>
+      <p class="text-gray-500 dark:text-gray-400">
+        {{ "SELECCIONE_ANYO_PARA_INFORMES" | translate }}
+      </p>
+    </div>
+
+    <!-- Contenedor de informes -->
+    <div *ngIf="selectedAnyo" class="m-8 p-8" @stagger>
+      <!-- ========== SECCIÓN: LISTADOS ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:list_alt"
+              class="text-blue-600 dark:text-blue-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 ltr:border-l-4 rtl:border-r-4 border-blue-500 ltr:pl-3 rtl:pr-3">
+              {{ "LISTADOS" | translate }}
+            </h2>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400 ltr:pl-3 rtl:pr-3">
+              {{ "LISTADOS_SOCIOS_DESC" | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ng-container *ngFor="let report of getReportsByCategory('listados')">
+            <div
+              class="group flex flex-col bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700"
+              [class.opacity-50]="!report.enabled"
+              [class.cursor-not-allowed]="!report.enabled">
+              <!-- Card Header -->
+              <div
+                class="p-5 pb-3 flex flex-col items-center text-center border-b border-gray-100 dark:border-gray-700">
+                <div
+                  class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+                  <mat-icon
+                    [svgIcon]="report.icon"
+                    class="text-blue-600 dark:text-blue-400 !w-7 !h-7"></mat-icon>
+                </div>
+                <h3
+                  class="font-semibold text-gray-800 dark:text-gray-100 text-sm leading-tight">
+                  {{ report.titleKey | translate }}
+                </h3>
+                <p
+                  class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                  {{ report.descriptionKey | translate }}
+                </p>
+              </div>
+
+              <!-- Card Actions -->
+              <div
+                class="mt-auto p-3 bg-gray-50 dark:bg-gray-900/50 flex justify-center gap-2">
+                <button
+                  *ngIf="report.hasPdf"
+                  mat-flat-button
+                  class="!bg-red-600 hover:!bg-red-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_PDF' | translate"
+                  (click)="generateReport(report, 'pdf')">
+                  <fa-icon
+                    [icon]="faFilePDF"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  PDF
+                </button>
+                <button
+                  *ngIf="report.hasExcel"
+                  mat-flat-button
+                  class="!bg-green-600 hover:!bg-green-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_EXCEL' | translate"
+                  (click)="generateReport(report, 'excel')">
+                  <fa-icon
+                    [icon]="faFileExcel"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  Excel
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- ========== SECCIÓN: ECONÓMICOS ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:payments"
+              class="text-emerald-600 dark:text-emerald-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 ltr:border-l-4 rtl:border-r-4 border-emerald-500 ltr:pl-3 rtl:pr-3">
+              {{ "ECONOMICOS" | translate }}
+            </h2>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400 ltr:pl-3 rtl:pr-3">
+              {{ "ECONOMICOS_SOCIOS_DESC" | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ng-container
+            *ngFor="let report of getReportsByCategory('economicos')">
+            <div
+              class="group relative flex flex-col bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700"
+              [class.opacity-50]="!report.enabled"
+              [class.cursor-not-allowed]="!report.enabled">
+              <!-- Card Header -->
+              <div
+                class="p-5 pb-3 flex flex-col items-center text-center border-b border-gray-100 dark:border-gray-700">
+                <div
+                  class="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-800/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+                  <mat-icon
+                    [svgIcon]="report.icon"
+                    class="text-emerald-600 dark:text-emerald-400 !w-7 !h-7"></mat-icon>
+                </div>
+                <h3
+                  class="font-semibold text-gray-800 dark:text-gray-100 text-sm leading-tight">
+                  {{ report.titleKey | translate }}
+                </h3>
+                <p
+                  class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                  {{ report.descriptionKey | translate }}
+                </p>
+              </div>
+
+              <!-- Socio Selector for reports that require it -->
+              <div
+                *ngIf="report.requiresSocio && report.enabled"
+                class="px-4 py-2 border-b border-gray-100 dark:border-gray-700">
+                <socio-selector
+                  [optionToExecute]="'allsocios'"
+                  (selected)="onSocioSelected($event)">
+                </socio-selector>
+              </div>
+
+              <!-- Card Actions -->
+              <div
+                class="mt-auto p-3 bg-gray-50 dark:bg-gray-900/50 flex justify-center gap-2">
+                <button
+                  *ngIf="report.hasPdf"
+                  mat-flat-button
+                  class="!bg-red-600 hover:!bg-red-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_PDF' | translate"
+                  (click)="generateReport(report, 'pdf')">
+                  <fa-icon
+                    [icon]="faFilePDF"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  PDF
+                </button>
+                <button
+                  *ngIf="report.hasExcel"
+                  mat-flat-button
+                  class="!bg-green-600 hover:!bg-green-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_EXCEL' | translate"
+                  (click)="generateReport(report, 'excel')">
+                  <fa-icon
+                    [icon]="faFileExcel"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  Excel
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- ========== SECCIÓN: ANALÍTICOS ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:analytics"
+              class="text-purple-600 dark:text-purple-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 ltr:border-l-4 rtl:border-r-4 border-purple-500 ltr:pl-3 rtl:pr-3">
+              {{ "ANALITICOS" | translate }}
+            </h2>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400 ltr:pl-3 rtl:pr-3">
+              {{ "ANALITICOS_SOCIOS_DESC" | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ng-container
+            *ngFor="let report of getReportsByCategory('analiticos')">
+            <div
+              class="group relative flex flex-col bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700"
+              [class.opacity-50]="!report.enabled"
+              [class.cursor-not-allowed]="!report.enabled">
+              <!-- Card Header -->
+              <div
+                class="p-5 pb-3 flex flex-col items-center text-center border-b border-gray-100 dark:border-gray-700">
+                <div
+                  class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+                  <mat-icon
+                    [svgIcon]="report.icon"
+                    class="text-purple-600 dark:text-purple-400 !w-7 !h-7"></mat-icon>
+                </div>
+                <h3
+                  class="font-semibold text-gray-800 dark:text-gray-100 text-sm leading-tight">
+                  {{ report.titleKey | translate }}
+                </h3>
+                <p
+                  class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                  {{ report.descriptionKey | translate }}
+                </p>
+              </div>
+
+              <!-- Card Actions -->
+              <div
+                class="mt-auto p-3 bg-gray-50 dark:bg-gray-900/50 flex justify-center gap-2">
+                <button
+                  *ngIf="report.hasPdf"
+                  mat-flat-button
+                  class="!bg-red-600 hover:!bg-red-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_PDF' | translate"
+                  (click)="generateReport(report, 'pdf')">
+                  <fa-icon
+                    [icon]="faFilePDF"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  PDF
+                </button>
+                <button
+                  *ngIf="report.hasExcel"
+                  mat-flat-button
+                  class="!bg-green-600 hover:!bg-green-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_EXCEL' | translate"
+                  (click)="generateReport(report, 'excel')">
+                  <fa-icon
+                    [icon]="faFileExcel"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  Excel
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- ========== SECCIÓN: INDIVIDUALES ========== -->
+      <div class="mb-8" @fadeInUp>
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+            <mat-icon
+              svgIcon="mat:person"
+              class="text-amber-600 dark:text-amber-400"></mat-icon>
+          </div>
+          <div>
+            <h2
+              class="text-lg font-bold text-gray-800 dark:text-gray-100 ltr:border-l-4 rtl:border-r-4 border-amber-500 ltr:pl-3 rtl:pr-3">
+              {{ "INDIVIDUALES" | translate }}
+            </h2>
+            <p
+              class="text-xs text-gray-500 dark:text-gray-400 ltr:pl-3 rtl:pr-3">
+              {{ "INDIVIDUALES_SOCIOS_DESC" | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <ng-container
+            *ngFor="let report of getReportsByCategory('individuales')">
+            <div
+              class="group relative flex flex-col bg-white dark:bg-gray-800 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700"
+              [class.opacity-50]="!report.enabled"
+              [class.cursor-not-allowed]="!report.enabled">
+              <!-- Card Header -->
+              <div
+                class="p-5 pb-3 flex flex-col items-center text-center border-b border-gray-100 dark:border-gray-700">
+                <div
+                  class="w-14 h-14 rounded-full bg-gradient-to-br from-amber-50 to-amber-100 dark:from-amber-900/30 dark:to-amber-800/30 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
+                  <mat-icon
+                    [svgIcon]="report.icon"
+                    class="text-amber-600 dark:text-amber-400 !w-7 !h-7"></mat-icon>
+                </div>
+                <h3
+                  class="font-semibold text-gray-800 dark:text-gray-100 text-sm leading-tight">
+                  {{ report.titleKey | translate }}
+                </h3>
+                <p
+                  class="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+                  {{ report.descriptionKey | translate }}
+                </p>
+              </div>
+
+              <!-- Socio Selector for individual reports -->
+              <div
+                *ngIf="report.requiresSocio && report.enabled"
+                class="px-4 py-2 border-b border-gray-100 dark:border-gray-700">
+                <socio-selector
+                  [optionToExecute]="'allsocios'"
+                  (selected)="onSocioSelected($event)">
+                </socio-selector>
+              </div>
+
+              <!-- Card Actions -->
+              <div
+                class="mt-auto p-3 bg-gray-50 dark:bg-gray-900/50 flex justify-center gap-2">
+                <button
+                  *ngIf="report.hasPdf"
+                  mat-flat-button
+                  class="!bg-red-600 hover:!bg-red-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_PDF' | translate"
+                  (click)="generateReport(report, 'pdf')">
+                  <fa-icon
+                    [icon]="faFilePDF"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  PDF
+                </button>
+                <button
+                  *ngIf="report.hasExcel"
+                  mat-flat-button
+                  class="!bg-green-600 hover:!bg-green-700 !text-white !min-w-0 !px-4"
+                  [disabled]="!report.enabled"
+                  [matTooltip]="'DESCARGAR_EXCEL' | translate"
+                  (click)="generateReport(report, 'excel')">
+                  <fa-icon
+                    [icon]="faFileExcel"
+                    class="ltr:mr-1 rtl:ml-1"></fa-icon>
+                  Excel
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

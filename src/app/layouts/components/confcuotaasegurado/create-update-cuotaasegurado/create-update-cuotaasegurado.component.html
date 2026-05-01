@@ -1,0 +1,204 @@
+<form (ngSubmit)="save()" [formGroup]="form">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'create'">
+      {{ "NUEVA_TARIFA" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode == 'update'">
+      {{ "MODIFICAR_TARIFA" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <div class="flex flex-col sm:flex-row gap-4">
+      <!-- Año selector (solo en modo crear) -->
+      <div class="flex-1" *ngIf="mode === 'create'">
+        <anyo-selector
+          class="flex-auto"
+          formControlName="anyo"
+          [required]="true"
+          optionToExecute="getyearsasegurado"
+          (selected)="onAnyoChange($event)">
+        </anyo-selector>
+      </div>
+
+      <!-- Año (solo lectura en modo actualizar) -->
+      <div class="flex-1" *ngIf="mode === 'update'">
+        <mat-form-field class="flex-auto opacity-60 pointer-events-none">
+          <mat-label>{{ "ANYO" | translate }}</mat-label>
+          <input
+            [value]="data?.anyo"
+            matInput
+            type="text"
+            autocomplete="off"
+            readonly
+            class="cursor-default" />
+          <mat-icon matIconPrefix svgIcon="mat:calendar_today"></mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Estado civil selector (solo en modo crear) -->
+      <div class="flex-1" *ngIf="mode === 'create'">
+        <estado-civil-selector
+          class="flex-auto"
+          formControlName="estado"
+          [required]="true"
+          (selected)="onEstadoChange($event)">
+        </estado-civil-selector>
+      </div>
+
+      <!-- Estado (solo lectura en modo actualizar) -->
+      <div class="flex-1" *ngIf="mode === 'update'">
+        <mat-form-field class="flex-auto opacity-60 pointer-events-none">
+          <mat-label>{{ "ESTADO" | translate }}</mat-label>
+          <input
+            [value]="data?.estado_str | translate"
+            matInput
+            type="text"
+            autocomplete="off"
+            readonly
+            class="cursor-default" />
+          <mat-icon matIconPrefix svgIcon="mat:person"></mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Edad Inicio y Edad Fin (solo si estado casado) -->
+    <div class="flex flex-col sm:flex-row gap-4">
+      <mat-form-field class="flex-1">
+        <mat-label>{{ "EDAD_INICIO" | translate }}</mat-label>
+        <input
+          formControlName="edad_ini"
+          matInput
+          type="number"
+          autocomplete="off"
+          [step]="0.01"
+          [min]="0" />
+        <mat-icon matIconPrefix svgIcon="mat:arrow_forward"></mat-icon>
+        <mat-error *ngIf="form.controls['edad_ini']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="flex-1">
+        <mat-label>{{ "EDAD_FIN" | translate }}</mat-label>
+        <input
+          formControlName="edad_fin"
+          matInput
+          type="number"
+          autocomplete="off"
+          [step]="0.01"
+          [min]="0" />
+        <mat-icon matIconPrefix svgIcon="mat:arrow_back"></mat-icon>
+        <mat-error *ngIf="form.controls['edad_fin']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Tarifa -->
+    <div class="flex flex-col sm:flex-row gap-4">
+      <div class="flex-1">
+        <mat-form-field class="flex-auto">
+          <mat-label
+            >{{ "TARIFA" | translate }} ({{ "" | currencySymbol }})</mat-label
+          >
+          <input
+            formControlName="qtt_tarifa"
+            matInput
+            type="number"
+            autocomplete="off"
+            required
+            [step]="0.01"
+            [min]="0" />
+          <mat-icon matIconPrefix svgIcon="mat:euro"></mat-icon>
+          <mat-error *ngIf="form.controls['qtt_tarifa']?.hasError('required')">
+            {{ "CAMPO_OBLIGATORIO" | translate }}
+          </mat-error>
+          <mat-error *ngIf="form.controls['qtt_tarifa']?.hasError('min')">
+            {{ "VALOR_MINIMO_CERO" | translate }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+      <!-- Beneficio -->
+      <div class="flex-1">
+        <mat-form-field class="flex-auto">
+          <mat-label
+            >{{ "BENEFICIO" | translate }} ({{
+              "" | currencySymbol
+            }})</mat-label
+          >
+          <input
+            formControlName="beneficio_seguro"
+            matInput
+            type="number"
+            autocomplete="off"
+            required
+            [step]="0.01"
+            [min]="0" />
+          <mat-icon matIconPrefix svgIcon="mat:savings"></mat-icon>
+          <mat-error
+            *ngIf="form.controls['beneficio_seguro']?.hasError('required')">
+            {{ "CAMPO_OBLIGATORIO" | translate }}
+          </mat-error>
+          <mat-error *ngIf="form.controls['beneficio_seguro']?.hasError('min')">
+            {{ "VALOR_MINIMO_CERO" | translate }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Entrada -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label
+          >{{ "ENTRADA" | translate }} ({{ "" | currencySymbol }})</mat-label
+        >
+        <input
+          formControlName="entrada"
+          matInput
+          type="number"
+          autocomplete="off"
+          required
+          [step]="0.01"
+          [min]="0" />
+        <mat-icon matIconPrefix svgIcon="mat:payments"></mat-icon>
+        <mat-error *ngIf="form.controls['entrada']?.hasError('required')">
+          {{ "CAMPO_OBLIGATORIO" | translate }}
+        </mat-error>
+        <mat-error *ngIf="form.controls['entrada']?.hasError('min')">
+          {{ "VALOR_MINIMO_CERO" | translate }}
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <!-- Tarifa Individual (solo si estado casado) -->
+    <div
+      class="flex flex-col sm:flex-row"
+      *ngIf="form.get('estado')?.value?.id == 0">
+      <div class="flex items-center gap-4 py-2">
+        <span class="text-secondary">{{
+          "TARIFA_INDIVIDUAL" | translate
+        }}</span>
+        <mat-slide-toggle
+          [checked]="form.get('tarifa_individualBool')?.value"
+          color="primary"
+          (change)="onTarifaIndividualChange($event)"
+          labelPosition="before">
+        </mat-slide-toggle>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button (click)="save()" color="primary" mat-flat-button type="button">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

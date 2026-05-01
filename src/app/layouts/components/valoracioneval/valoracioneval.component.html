@@ -1,0 +1,322 @@
+<vex-page-layout>
+  <vex-page-layout-header
+    class="pb-16 flex flex-col items-start justify-center">
+    <div
+      class="w-full flex flex-col sm:flex-row justify-between items-center container">
+      <div>
+        <h1 class="title mt-0 mb-1">
+          {{ "VALORACION_EVALUACION" | translate }}
+        </h1>
+        <vex-breadcrumbs [crumbs]="crumbs"></vex-breadcrumbs>
+      </div>
+    </div>
+  </vex-page-layout-header>
+
+  <vex-page-layout-content class="-mt-6 container">
+    <!-- Period Warning -->
+    <div
+      *ngIf="is_teacher && !opened_periode"
+      class="bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-lg p-4 mb-6 flex items-center gap-3">
+      <mat-icon
+        class="text-amber-600 dark:text-amber-400"
+        svgIcon="mat:warning"></mat-icon>
+      <div>
+        <h3 class="font-semibold text-amber-800 dark:text-amber-200">
+          {{ "AVISO" | translate }}
+        </h3>
+        <p class="text-amber-700 dark:text-amber-300 text-sm">
+          {{ "PERIODO_CALIF_CERRADO" | translate }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div [hidden]="!is_usr && !opened_periode">
+      <div class="card overflow-hidden -mt-16 mb-6">
+        <div class="bg-app-bar px-6 py-4 border-b flex items-center">
+          <mat-icon
+            class="text-secondary ltr:mr-3 rtl:ml-3"
+            svgIcon="mat:filter_list"></mat-icon>
+          <h2 class="title my-0 font-medium">{{ "FILTROS" | translate }}</h2>
+        </div>
+
+        <div class="p-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Curso Selector -->
+            <div class="flex flex-col">
+              <label class="text-secondary text-sm font-medium mb-2">{{
+                "CURSO" | translate
+              }}</label>
+              <curso-selector
+                #cursoSelector
+                [optionToExecute]="'onlyactivecourses'"
+                [required]="true"
+                (selected)="onCursoSelected($event)">
+              </curso-selector>
+            </div>
+
+            <!-- Evaluacion Selector -->
+            <div class="flex flex-col">
+              <label class="text-secondary text-sm font-medium mb-2">{{
+                "EVALUACION" | translate
+              }}</label>
+              <evaluacion-selector
+                #evaluacionSelector
+                [optionToExecute]="'getevalsbycourse'"
+                [data]="evaluacionData"
+                [required]="true"
+                [class.opacity-50]="evaluacionDisabled"
+                [class.pointer-events-none]="evaluacionDisabled"
+                (selected)="onEvaluacionSelected($event)">
+              </evaluacion-selector>
+            </div>
+
+            <!-- Clase Selector -->
+            <div class="flex flex-col">
+              <label class="text-secondary text-sm font-medium mb-2">{{
+                "CLASE" | translate
+              }}</label>
+              <clase-selector
+                #claseSelector
+                [optionToExecute]="'getclasesbyteacher'"
+                [data]="claseData"
+                [required]="true"
+                [class.opacity-50]="claseDisabled"
+                [class.pointer-events-none]="claseDisabled"
+                (selected)="onClaseSelected($event)">
+              </clase-selector>
+            </div>
+
+            <!-- Materia Selector -->
+            <div class="flex flex-col">
+              <label class="text-secondary text-sm font-medium mb-2">{{
+                "MATERIA" | translate
+              }}</label>
+              <materia-selector
+                #materiaSelector
+                [optionToExecute]="'getmateriasbyteacherandclass'"
+                [data]="materiaData"
+                [required]="true"
+                [class.opacity-50]="materiaDisabled"
+                [class.pointer-events-none]="materiaDisabled"
+                (selected)="onMateriaSelected($event)">
+              </materia-selector>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students Table -->
+      <div class="card overflow-auto" [hidden]="alumnos.length === 0">
+        <div
+          class="bg-app-bar px-6 h-16 border-b sticky left-0 flex items-center">
+          <mat-icon
+            class="text-secondary ltr:mr-3 rtl:ml-3"
+            svgIcon="mat:school"></mat-icon>
+          <h2
+            class="title my-0 font-medium ltr:pr-4 rtl:pl-4 ltr:mr-4 rtl:ml-4 ltr:border-r rtl:border-l">
+            {{ "ALUMNOS" | translate }}
+          </h2>
+          <span class="text-secondary text-sm">
+            {{ alumnos.length }} {{ "REGISTROS" | translate | lowercase }}
+          </span>
+        </div>
+
+        <table
+          @stagger
+          [dataSource]="dataSource"
+          class="w-full"
+          mat-table
+          matSort>
+          <!-- Space Column -->
+          <ng-container matColumnDef="espacio">
+            <th *matHeaderCellDef mat-header-cell></th>
+            <td *matCellDef="let row" class="w-4 min-w-4 p-0" mat-cell></td>
+          </ng-container>
+
+          <!-- Image Column -->
+          <ng-container matColumnDef="foto">
+            <th *matHeaderCellDef mat-header-cell class="text-center">
+              {{ "IMAGEN" | translate }}
+            </th>
+            <td
+              *matCellDef="let row"
+              class="w-16 min-w-16 py-2 text-center"
+              mat-cell>
+              <img
+                [src]="getImageUrl(row.foto)"
+                (error)="setImageOnError($event)"
+                (mouseenter)="
+                  openImageDialog(
+                    $event,
+                    getImageUrl(row.foto),
+                    row.num_alumno,
+                    row.nombre
+                  )
+                "
+                (mouseleave)="closeImageDialog()"
+                class="h-10 w-10 rounded-full object-cover cursor-pointer ring-2 ring-transparent hover:ring-primary-500 transition-all duration-200 inline-block"
+                loading="lazy"
+                alt="{{ row.nombre }}" />
+            </td>
+          </ng-container>
+
+          <!-- Nombre Column -->
+          <ng-container matColumnDef="nombre">
+            <th
+              *matHeaderCellDef
+              mat-header-cell
+              mat-sort-header
+              class="text-start">
+              {{ "NOMBRE" | translate }}
+            </th>
+            <td *matCellDef="let row" mat-cell class="font-medium text-start">
+              {{ row.nombre }}
+            </td>
+          </ng-container>
+
+          <!-- DNI Column -->
+          <ng-container matColumnDef="dni">
+            <th
+              *matHeaderCellDef
+              mat-header-cell
+              mat-sort-header
+              class="text-center">
+              {{ "NUM_DOC" | translate }}
+            </th>
+            <td
+              *matCellDef="let row"
+              mat-cell
+              class="text-secondary text-center">
+              {{ row.dni }}
+            </td>
+          </ng-container>
+
+          <!-- Código Column -->
+          <ng-container matColumnDef="num_alumno">
+            <th
+              *matHeaderCellDef
+              mat-header-cell
+              mat-sort-header
+              class="text-center">
+              {{ "CODIGO" | translate }}
+            </th>
+            <td
+              *matCellDef="let row"
+              mat-cell
+              class="font-mono text-sm text-center">
+              {{ row.num_alumno }}
+            </td>
+          </ng-container>
+
+          <!-- Actitud/Nota Column -->
+          <ng-container matColumnDef="actitud">
+            <th
+              *matHeaderCellDef
+              mat-header-cell
+              mat-sort-header
+              class="text-center">
+              {{ "SEGUIMIENTO" | translate }}
+            </th>
+            <td *matCellDef="let row" mat-cell class="text-center">
+              @if (row.actitud !== null && row.actitud !== undefined) {
+                <span
+                  class="inline-flex items-center justify-center px-3 py-1 rounded-full text-sm font-bold min-w-[3rem]"
+                  [ngClass]="{
+                    'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400':
+                      isGradeGood(row.actitud),
+                    'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400':
+                      !isGradeGood(row.actitud)
+                  }">
+                  {{ row.actitud | number: "1.2-2" }}
+                </span>
+              } @else {
+                <span class="text-gray-400 dark:text-gray-600 italic text-sm">{{
+                  "SIN_VALORAR" | translate
+                }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th *matHeaderCellDef mat-header-cell class="text-center">
+              {{ "ACCIONES" | translate }}
+            </th>
+            <td *matCellDef="let row" mat-cell class="text-center">
+              <span
+                [matTooltip]="
+                  canRead()
+                    ? row.id_valoracion_eval
+                      ? ('MODIFICAR_VALORACION' | translate)
+                      : ('VALORAR_ALUMNO' | translate)
+                    : ('SIN_PERMISOS' | translate)
+                ">
+                <button
+                  (click)="openEditDialog(row)"
+                  [disabled]="!canRead()"
+                  [class.opacity-50]="!canRead()"
+                  class="w-9 h-9 leading-none flex items-center justify-center rounded-full transition-colors duration-200"
+                  [ngClass]="{
+                    'bg-green-600/10 text-green-600 hover:bg-green-600/20':
+                      !row.id_valoracion_eval,
+                    'bg-amber-600/10 text-amber-600 hover:bg-amber-600/20':
+                      row.id_valoracion_eval
+                  }"
+                  mat-icon-button
+                  type="button">
+                  <mat-icon
+                    class="icon-sm"
+                    [svgIcon]="row.id_valoracion_eval ? 'mat:edit' : 'mat:add'">
+                  </mat-icon>
+                </button>
+              </span>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="displayedColumns" mat-header-row></tr>
+          <tr
+            *matRowDef="let row; columns: displayedColumns"
+            @fadeInUp
+            class="hover:bg-hover transition duration-400 ease-out-swift"
+            mat-row></tr>
+        </table>
+
+        <mat-paginator
+          [pageSizeOptions]="pageSizeOptions"
+          [pageSize]="pageSize"
+          showFirstLastButtons
+          class="sticky left-0">
+        </mat-paginator>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        [hidden]="!selectedMateria || alumnos.length > 0"
+        class="card p-12 text-center">
+        <mat-icon
+          class="text-gray-400 dark:text-gray-600 !w-16 !h-16 !text-6xl mb-4"
+          svgIcon="mat:school"></mat-icon>
+        <h3 class="text-lg font-medium text-secondary mb-2">
+          {{ "NO_ENCONTRADO_DATOS" | translate }}
+        </h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm">
+          {{ "SELECCIONE_FILTROS" | translate }}
+        </p>
+      </div>
+
+      <!-- Initial State -->
+      <div [hidden]="selectedMateria" class="card p-12 text-center -mt-16">
+        <mat-icon
+          class="text-gray-400 dark:text-gray-600 !w-16 !h-16 !text-6xl mb-4"
+          svgIcon="mat:filter_alt"></mat-icon>
+        <h3 class="text-lg font-medium text-secondary mb-2">
+          {{ "SELECCIONE_FILTROS" | translate }}
+        </h3>
+        <p class="text-gray-500 dark:text-gray-400 text-sm">
+          {{ "SELECCIONE_FILTROS_DESC" | translate }}
+        </p>
+      </div>
+    </div>
+  </vex-page-layout-content>
+</vex-page-layout>

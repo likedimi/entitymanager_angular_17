@@ -1,0 +1,23 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ name ? name : ("CURSO" | translate) }}</mat-label>
+  <input
+    matInput
+    [formControl]="cursoCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_CURSO' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayCurso">
+    <mat-option *ngFor="let curso of filteredCursos$ | async" [value]="curso">
+      <div class="flex items-center space-x-2">
+        <span>{{ curso.codigo }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="cursoCtrl.hasError('required') && cursoCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>

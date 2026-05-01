@@ -1,0 +1,70 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  class="flex flex-col max-h-[75vh]">
+  <div mat-dialog-title class="flex items-center gap-3">
+    <mat-icon svgIcon="mat:swap_horiz" class="text-primary-500"></mat-icon>
+    <h2 class="headline m-0 text-xl">
+      {{ "CAMBIAR_CLASE" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <mat-dialog-content class="flex-1 overflow-y-auto py-4 space-y-5">
+    <div
+      *ngIf="data.alumno"
+      class="bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 rounded-xl p-4 space-y-4">
+      <div class="flex items-center gap-4">
+        <img
+          [src]="data.alumno?.foto || defaultAvatar"
+          (error)="onImageError($event)"
+          class="w-16 h-16 rounded-full object-cover border border-white/40 shadow"
+          alt="Alumno" />
+        <div class="flex-1">
+          <p class="text-base font-semibold">
+            {{ data.alumno?.nombre || ("ALUMNO" | translate) }}
+          </p>
+          <p class="text-sm text-secondary">
+            {{ "CODIGO" | translate }}:
+            <span class="font-medium">{{ data.alumno?.num_alumno }}</span>
+          </p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-secondary">
+        <div class="flex items-center justify-between">
+          <span>{{ "NUM_DOC" | translate }}</span>
+          <span class="font-semibold">
+            {{ data.alumno?.dni || ("SIN_DATOS" | translate) }}
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>{{ "CLASE" | translate }}</span>
+          <span class="font-semibold">
+            {{ data.alumno?.claseActual || ("SIN_DATOS" | translate) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <clase-selector
+        formControlName="id_clase"
+        [required]="true"
+        [optionToExecute]="'onlyactiveclases'"
+        (selected)="onClaseSelected($event)">
+      </clase-selector>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider></mat-divider>
+
+  <mat-dialog-actions class="pt-4 flex flex-wrap gap-3 justify-between">
+    <button mat-flat-button mat-dialog-close color="warn" type="button">
+      {{ "VOLVER" | translate }}
+    </button>
+    <button mat-flat-button color="primary" type="submit" class="min-w-[120px]">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

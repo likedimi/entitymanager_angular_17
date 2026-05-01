@@ -1,0 +1,115 @@
+<vex-page-layout>
+    <!-- Header del perfil -->
+    <vex-page-layout-header class="flex flex-col sm:flex-row items-center justify-center bg-gradient-to-r text-primary-600 h-auto sm:h-60 py-4 sm:py-0">
+      <div class="flex flex-col sm:flex-row items-center">
+        <!-- Foto de perfil -->
+        <div class="w-32 h-32 rounded-full overflow-hidden shadow-lg border-4 border-white mb-4 sm:mb-0">
+          <img
+            src="https://via.placeholder.com/150"
+            alt="User Avatar"
+            class="w-full h-full object-cover" />
+        </div>
+        <!-- Información del usuario --> 
+        <div class="text-center sm:text-start sm:ms-8">
+          <h1 class="text-3xl font-bold">{{ usr?.nombre }}</h1>
+          <p class="text-xl">{{ usr?.email }}</p>
+          <p class="text-sm">{{ "DNI" | translate }}: {{ usr?.dni }}</p>
+        </div>
+      </div>
+    </vex-page-layout-header>
+  
+    <vex-page-layout-content class="flex justify-center py-12 px-4 sm:px-8 lg:px-16">
+      
+      <div class="w-full max-w-6xl bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden flex flex-col sm:flex-row">
+        
+        <div class="w-full sm:w-1/3 bg-gray-100 dark:bg-gray-900 p-6 order-2 sm:order-1">
+          
+          <h2 class="text-2xl font-bold mb-4 text-primary-600">{{'CAMBIO_DE_CONTRASENYA' | translate}}</h2>
+          
+          <form [formGroup]="changePasswordForm" (ngSubmit)="onSubmitChangePassword()">
+            
+            <mat-form-field class="w-full mb-4" appearance="outline">
+              <mat-label>{{'CONTRASENYA_ACTUAL' | translate}}</mat-label>
+              <input matInput type="password" formControlName="currentPassword" placeholder="{{'CONTRASENYA_ACTUAL'| translate}}"/>
+              <mat-error *ngIf="changePasswordForm.controls['currentPassword']?.hasError('required')">{{'CAMPO_OBLIGATORIO' | translate}}</mat-error>
+            </mat-form-field>
+    
+            <mat-form-field class="w-full mb-4" appearance="outline">
+              <mat-label>{{'NUEVA_CONTRASENYA' | translate}}</mat-label>
+              <input matInput type="password" formControlName="newPassword" placeholder="{{'NUEVA_CONTRASENYA' | translate}}"/>
+              <mat-error *ngIf="changePasswordForm.controls['newPassword']?.hasError('required')">{{'CAMPO_OBLIGATORIO' | translate}}</mat-error>
+            </mat-form-field>
+    
+            <mat-form-field class="w-full mb-4" appearance="outline">
+              <mat-label>{{'REPITA_LA_CONTRASENYA' | translate}}</mat-label>
+              <input matInput type="password" formControlName="confirmPassword" placeholder="{{'REPITA_LA_CONTRASENYA' | translate}}"/>
+              <mat-error *ngIf="changePasswordForm.controls['confirmPassword']?.hasError('required')">{{'CAMPO_OBLIGATORIO' | translate}}</mat-error>
+            </mat-form-field>
+
+            <mat-divider class="text-border"></mat-divider>                                     
+
+            <button mat-raised-button class="mt-4" color="primary" type="submit">
+                {{'GUARDAR' | translate}}
+            </button>
+    
+          </form>
+        </div>
+    
+        <div class="w-full sm:w-2/3 p-6 order-1 sm:order-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"DNI" | translate}}</mat-label>
+              <input matInput value="{{usr.dni}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"FECHA_NACIMIENTO" | translate}}</mat-label>
+              <input matInput value="{{usr.fecha_nacimiento}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"DIRECCION" | translate}}</mat-label>
+              <input matInput value="{{usr.direccion}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"CODIGO_POSTAL" | translate}}</mat-label>
+              <input matInput value="{{usr.cod_post}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"POBLACION" | translate}}</mat-label>
+              <input matInput value="{{usr.pueblo}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"PROVINCIA" | translate}}</mat-label>
+              <input matInput value="{{usr.provincia}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"TEL" | translate}}</mat-label>
+              <input matInput value="{{usr.tel}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full" appearance="outline">
+              <mat-label>{{"TEL_2" | translate}}</mat-label>
+              <input matInput value="{{usr.tel2}}" readonly />
+            </mat-form-field>
+    
+            <mat-form-field class="w-full sm:col-span-2" appearance="outline">
+              <mat-label>{{"EMAIL" | translate}}</mat-label>
+              <input matInput value="{{usr.email}}" readonly />
+            </mat-form-field>
+          </div>
+    
+          <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-700 rounded-lg text-blue-800 dark:text-blue-200">
+            <p class="text-sm">
+              <strong>{{"NOTA" | translate}}:</strong> Si observa algún dato incorrecto, póngase en contacto con su comunidad.
+            </p>
+          </div>
+        </div>
+      </div>
+    </vex-page-layout-content>
+  </vex-page-layout>
+  

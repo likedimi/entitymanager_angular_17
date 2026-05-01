@@ -1,0 +1,353 @@
+<div class="flex flex-col max-h-[80vh]">
+  <!-- Header -->
+  <div
+    class="flex items-center justify-between p-6 border-b dark:border-gray-700">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/50 flex items-center justify-center">
+        <mat-icon
+          class="text-rose-600 dark:text-rose-400"
+          svgIcon="mat:warning"></mat-icon>
+      </div>
+      <div>
+        <h2 class="text-lg font-semibold dark:text-white">
+          {{ "INCONSISTENCIAS" | translate }}
+        </h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+          {{ getTotalInconsistencies() }} {{ "REGISTROS" | translate }}
+        </p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="close()">
+      <mat-icon svgIcon="mat:close"></mat-icon>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="flex-1 overflow-y-auto p-6 space-y-6">
+    <!-- Empty State -->
+    <div
+      *ngIf="getTotalInconsistencies() === 0"
+      class="flex flex-col items-center justify-center py-12 text-center">
+      <div
+        class="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center mb-4">
+        <mat-icon
+          class="text-green-600 dark:text-green-400 !w-8 !h-8 !text-3xl"
+          svgIcon="mat:check_circle"></mat-icon>
+      </div>
+      <h3 class="text-lg font-medium dark:text-white">
+        {{ "TODO_EN_ORDEN" | translate }}
+      </h3>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        {{ "SIN_INCONSISTENCIAS_DETECTADAS" | translate }}
+      </p>
+    </div>
+
+    <!-- Alumnos sin tutor activo -->
+    <div
+      *ngIf="alumnosSinTutor.length > 0"
+      class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          {{ "ALUMNOS_SIN_TUTOR_ACTIVO" | translate }} ({{
+            alumnosSinTutor.length
+          }})
+        </h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 dark:bg-gray-800">
+            <tr>
+              <th
+                (click)="
+                  sortBy('alumnosSinTutor', 'nombre_alumno', alumnosSinTutor)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "ALUMNO" | translate }}
+                {{ getSortIcon("alumnosSinTutor", "nombre_alumno") }}
+              </th>
+              <th
+                (click)="
+                  sortBy('alumnosSinTutor', 'dni_alumno', alumnosSinTutor)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "DNI" | translate }}
+                {{ getSortIcon("alumnosSinTutor", "dni_alumno") }}
+              </th>
+              <th
+                (click)="
+                  sortBy('alumnosSinTutor', 'nombre_tutor', alumnosSinTutor)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "TUTOR" | translate }}
+                {{ getSortIcon("alumnosSinTutor", "nombre_tutor") }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tr
+              *ngFor="let item of alumnosSinTutor"
+              class="hover:bg-gray-50 dark:hover:bg-gray-800">
+              <td class="p-3 dark:text-white">{{ item.nombre_alumno }}</td>
+              <td class="p-3 dark:text-white">{{ item.dni_alumno }}</td>
+              <td class="p-3 dark:text-white">
+                {{ item.nombre_tutor || "-" }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Materias sin profesor asignado -->
+    <div
+      *ngIf="materiasSinProfesor.length > 0"
+      class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          {{ "MATERIAS_ACTIVAS_SIN_PROFESOR" | translate }} ({{
+            materiasSinProfesor.length
+          }})
+        </h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 dark:bg-gray-800">
+            <tr>
+              <th
+                (click)="
+                  sortBy('materiasSinProfesor', 'curso', materiasSinProfesor)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "CURSO" | translate }}
+                {{ getSortIcon("materiasSinProfesor", "curso") }}
+              </th>
+              <th
+                (click)="
+                  sortBy('materiasSinProfesor', 'clase', materiasSinProfesor)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "CLASE" | translate }}
+                {{ getSortIcon("materiasSinProfesor", "clase") }}
+              </th>
+              <th
+                (click)="
+                  sortBy('materiasSinProfesor', 'materia', materiasSinProfesor)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "MATERIA" | translate }}
+                {{ getSortIcon("materiasSinProfesor", "materia") }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tr
+              *ngFor="let item of materiasSinProfesor"
+              class="hover:bg-gray-50 dark:hover:bg-gray-800">
+              <td class="p-3 dark:text-white">{{ item.curso }}</td>
+              <td class="p-3 dark:text-white">{{ item.clase }}</td>
+              <td class="p-3 dark:text-white">{{ item.materia }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tarifas no configuradas -->
+    <div
+      *ngIf="tarifasNoConfiguradas.length > 0"
+      class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          {{ "TARIFAS_NO_CONFIGURADAS" | translate }} ({{
+            tarifasNoConfiguradas.length
+          }})
+        </h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 dark:bg-gray-800">
+            <tr>
+              <th
+                (click)="
+                  sortBy(
+                    'tarifasNoConfiguradas',
+                    'codigo',
+                    tarifasNoConfiguradas
+                  )
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "CURSO" | translate }}
+                {{ getSortIcon("tarifasNoConfiguradas", "codigo") }}
+              </th>
+              <th
+                (click)="
+                  sortBy(
+                    'tarifasNoConfiguradas',
+                    'num_hijos',
+                    tarifasNoConfiguradas
+                  )
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "HIJOS" | translate }}
+                {{ getSortIcon("tarifasNoConfiguradas", "num_hijos") }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tr
+              *ngFor="let item of tarifasNoConfiguradas"
+              class="hover:bg-gray-50 dark:hover:bg-gray-800">
+              <td class="p-3 dark:text-white">{{ item.codigo }}</td>
+              <td class="p-3 dark:text-white">{{ item.num_hijos }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Alumnos activos sin materias asignadas -->
+    <div
+      *ngIf="alumnosSinMaterias.length > 0"
+      class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          {{ "ALUMNOS_ACTIVOS_SIN_MATERIAS" | translate }} ({{
+            alumnosSinMaterias.length
+          }})
+        </h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 dark:bg-gray-800">
+            <tr>
+              <th
+                (click)="
+                  sortBy('alumnosSinMaterias', 'nombre', alumnosSinMaterias)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "NOMBRE" | translate }}
+                {{ getSortIcon("alumnosSinMaterias", "nombre") }}
+              </th>
+              <th
+                (click)="
+                  sortBy('alumnosSinMaterias', 'dni', alumnosSinMaterias)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "DNI" | translate }}
+                {{ getSortIcon("alumnosSinMaterias", "dni") }}
+              </th>
+              <th
+                (click)="
+                  sortBy('alumnosSinMaterias', 'num_alumno', alumnosSinMaterias)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "CODIGO" | translate }}
+                {{ getSortIcon("alumnosSinMaterias", "num_alumno") }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tr
+              *ngFor="let item of alumnosSinMaterias"
+              class="hover:bg-gray-50 dark:hover:bg-gray-800">
+              <td class="p-3 dark:text-white">{{ item.nombre }}</td>
+              <td class="p-3 dark:text-white">{{ item.dni }}</td>
+              <td class="p-3 dark:text-white">{{ item.num_alumno }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Asistencia pendiente de reportar -->
+    <div
+      *ngIf="asistenciaPendiente.length > 0"
+      class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+      <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+          {{ "ASISTENCIAS_PENDIENTES_REPORTAR" | translate }} ({{
+            asistenciaPendiente.length
+          }})
+        </h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 dark:bg-gray-800">
+            <tr>
+              <th
+                (click)="
+                  sortBy('asistenciaPendiente', 'fecha', asistenciaPendiente)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "FECHA" | translate }}
+                {{ getSortIcon("asistenciaPendiente", "fecha") }}
+              </th>
+              <th
+                (click)="
+                  sortBy(
+                    'asistenciaPendiente',
+                    'codigo_clase',
+                    asistenciaPendiente
+                  )
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "CLASE" | translate }}
+                {{ getSortIcon("asistenciaPendiente", "codigo_clase") }}
+              </th>
+              <th
+                (click)="
+                  sortBy(
+                    'asistenciaPendiente',
+                    'codigo_materia',
+                    asistenciaPendiente
+                  )
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "MATERIA" | translate }}
+                {{ getSortIcon("asistenciaPendiente", "codigo_materia") }}
+              </th>
+              <th
+                (click)="
+                  sortBy('asistenciaPendiente', 'profesor', asistenciaPendiente)
+                "
+                class="p-3 text-start font-semibold text-gray-600 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none">
+                {{ "PROFESOR" | translate }}
+                {{ getSortIcon("asistenciaPendiente", "profesor") }}
+              </th>
+              <th
+                class="p-3 text-center font-semibold text-gray-600 dark:text-gray-300">
+                {{ "ACCIONES" | translate }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+            <tr
+              *ngFor="let item of asistenciaPendiente"
+              class="hover:bg-gray-50 dark:hover:bg-gray-800">
+              <td class="p-3 dark:text-white">{{ item.fecha }}</td>
+              <td class="p-3 dark:text-white">{{ item.codigo_clase }}</td>
+              <td class="p-3 dark:text-white">{{ item.codigo_materia }}</td>
+              <td class="p-3 dark:text-white">{{ item.profesor }}</td>
+              <td class="p-3 text-center">
+                <button
+                  mat-icon-button
+                  (click)="archivarAsistencia(item)"
+                  class="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300">
+                  <mat-icon svgIcon="mat:archive"></mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="flex justify-end gap-3 p-6 border-t dark:border-gray-700">
+    <button mat-flat-button (click)="close()">
+      {{ "CERRAR" | translate }}
+    </button>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+<mat-form-field appearance="outline" class="w-full">
+  <mat-label>{{ "ASEGURADO" | translate }}</mat-label>
+  <input
+    matInput
+    [formControl]="aseguradoCtrl"
+    [matAutocomplete]="auto"
+    placeholder="{{ 'SELECCIONE_UN_ASEGURADO' | translate }}"
+    class="w-full"
+    autocomplete="off" />
+  <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayAsegurado">
+    <mat-option *ngFor="let asegurado of filteredAsegurados$ | async" [value]="asegurado">
+      <div class="flex items-center space-x-2">
+        <img
+          [src]="getImageUrl(asegurado.foto)"
+          (error)="setImageOnError($event)"
+          class="avatar w-8 h-8 align-middle"
+          loading="lazy" />
+        <span>{{ asegurado.nombre }}</span>
+      </div>
+    </mat-option>
+  </mat-autocomplete>
+
+  <mat-error
+    *ngIf="aseguradoCtrl.hasError('required') && aseguradoCtrl.touched"
+    class="text-sm text-red-600">
+    {{ "CAMPO_OBLIGATORIO" | translate }}
+  </mat-error>
+</mat-form-field>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

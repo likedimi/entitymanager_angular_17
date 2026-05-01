@@ -1,0 +1,10 @@
+.config-panel-toggle {
+  z-index: 100;
+  @apply fixed bottom-6 right-3;
+  max-width: 2.75rem;
+  max-height: 2.75rem;
+}
+
+::ng-deep [dir="rtl"] .config-panel-toggle {
+  @apply left-3 right-auto;
+}

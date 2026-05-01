@@ -1,0 +1,95 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div class="flex items-center" mat-dialog-title>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode === 'create'">
+      {{ "NUEVA_EVALUACION" | translate }}
+    </h2>
+    <h2 class="headline m-0 flex-auto" *ngIf="mode === 'update'">
+      {{ "MODIFICAR_EVALUACION" | translate }}
+    </h2>
+  </div>
+
+  <mat-divider class="text-border"></mat-divider>
+
+  <mat-dialog-content class="flex flex-col">
+    <!-- Curso Selector -->
+    <div class="flex flex-col sm:flex-row">
+      <curso-selector
+        class="flex-auto"
+        formControlName="curso"
+        [required]="true"
+        [optionToExecute]="'onlyactivecourses'"></curso-selector>
+    </div>
+
+    <!-- Código de Evaluación -->
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "CODIGO" | translate }}</mat-label>
+        <input formControlName="codigo" matInput required autocomplete="off" />
+        <mat-error *ngIf="form.controls['codigo'].hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+      </mat-form-field>
+
+      <!-- Peso de Evaluación -->
+      <mat-form-field class="flex-auto sm:ms-6">
+        <mat-label>{{ "PESO" | translate }} (%)</mat-label>
+        <input
+          formControlName="peso"
+          matInput
+          type="number"
+          min="0.00"
+          step="0.01"
+          required />
+        <mat-error *ngIf="form.controls['peso'].hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="flex flex-col sm:flex-row">
+      <mat-form-field class="flex-auto">
+        <mat-label>{{ "FECHA_INICIO" | translate }}</mat-label>
+        <input
+          formControlName="fecha_ini"
+          matInput
+          [matDatepicker]="datepickerInicio"
+          required />
+        <mat-datepicker-toggle
+          [for]="datepickerInicio"
+          matIconPrefix></mat-datepicker-toggle>
+        <mat-datepicker #datepickerInicio></mat-datepicker>
+        <mat-error *ngIf="form.controls['fecha_ini'].hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+      </mat-form-field>
+
+      <!-- Fecha de Fin -->
+      <mat-form-field class="flex-auto sm:ms-6">
+        <mat-label>{{ "FECHA_FIN" | translate }}</mat-label>
+        <input
+          formControlName="fecha_fin"
+          matInput
+          [matDatepicker]="datepickerFin"
+          required />
+        <mat-datepicker-toggle
+          [for]="datepickerFin"
+          matIconPrefix></mat-datepicker-toggle>
+        <mat-datepicker #datepickerFin></mat-datepicker>
+        <mat-error *ngIf="form.controls['fecha_fin'].hasError('required')">{{
+          "CAMPO_OBLIGATORIO" | translate
+        }}</mat-error>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-divider></mat-divider>
+
+  <mat-dialog-actions class="flex justify-between m-2">
+    <button mat-flat-button color="warn" mat-dialog-close>
+      {{ "VOLVER" | translate }}
+    </button>
+    <button mat-flat-button color="primary" type="submit">
+      {{ "ACEPTAR" | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

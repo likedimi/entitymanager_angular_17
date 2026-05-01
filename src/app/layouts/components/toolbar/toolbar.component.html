@@ -1,0 +1,113 @@
+<div
+  [class.container]="isVerticalLayout$ | async"
+  class="toolbar text-default w-full px-6 flex items-center">
+  <button
+    (click)="openSidenav()"
+    [class.hidden]="isDesktop$ | async"
+    mat-icon-button
+    type="button">
+    <mat-icon svgIcon="mat:menu"></mat-icon>
+  </button>
+
+  <a
+    *ngIf="isVerticalLayout$ | async"
+    class="ltr:mr-4 rtl:ml-4 flex items-center"
+    [routerLink]="_routerService.goHome()">
+    <img
+      [src]="'/assets/img/avatars/icon-48x48.png'"
+      alt="Logo"
+      class="w-8 select-none flex-none" />
+    <h1
+      [class.hidden]="isDesktop$ | async"
+      class="text-2xl font-bold tracking-wide ltr:pl-4 rtl:pr-4 m-0 select-none">
+      {{ title$ | async }}
+    </h1>
+  </a>
+
+  <div
+    *ngIf="(isVerticalLayout$ | async) && (isNavbarInToolbar$ | async)"
+    [class.hidden]="!(isDesktop$ | async)"
+    class="px-6 flex-none flex items-center">
+    <vex-navigation-item
+      *ngFor="let item of navigationItems$ | async"
+      [item]="item"></vex-navigation-item>
+  </div>
+
+  <span class="flex-1"></span>
+
+  <div class="-mx-1 flex items-center">
+    <div class="px-1">
+      <button
+        [matMenuTriggerFor]="languageMenu"
+        mat-icon-button
+        type="button"
+        class="w-8 h-8 p-1 leading-none flex items-center justify-center ml-1 hover:bg-hover text-primary-600 bg-primary-600/10">
+        <fa-icon [icon]="faEarthAsia" class="w-full h-full"></fa-icon>
+      </button>
+    </div>
+
+    <div class="px-1">
+      <button
+        mat-icon-button
+        type="button"
+        class="w-8 h-8 p-1 leading-none flex items-center justify-center ml-1 hover:bg-hover text-primary-600 bg-primary-600/10"
+        (click)="openConfigPanel()">
+        <fa-icon [icon]="faGear" class="w-full h-full"></fa-icon>
+      </button>
+    </div>
+
+    <div *ngIf="userVisible$ | async" class="px-1">
+      <vex-toolbar-user></vex-toolbar-user>
+    </div>
+
+    <mat-menu
+      #languageMenu="matMenu"
+      overlapTrigger="false"
+      xPosition="before"
+      yPosition="below">
+      <button mat-menu-item (click)="changeLanguageTo('en')">
+        <mat-icon svgIcon="flag:gb"></mat-icon>
+        <span>English</span>
+      </button>
+
+      <button mat-menu-item (click)="changeLanguageTo('fr')">
+        <mat-icon svgIcon="flag:fr"></mat-icon>
+        <span>Francés</span>
+      </button>
+
+      <button mat-menu-item (click)="changeLanguageTo('de')">
+        <mat-icon svgIcon="flag:de"></mat-icon>
+        <span>Germany</span>
+      </button>
+
+      <button mat-menu-item (click)="changeLanguageTo('nl')">
+        <mat-icon svgIcon="flag:nl"></mat-icon>
+        <span>Nederlands</span>
+      </button>
+
+      <button mat-menu-item (click)="changeLanguageTo('es')">
+        <mat-icon svgIcon="flag:es"></mat-icon>
+        <span>Español</span>
+      </button>
+
+      <button mat-menu-item (click)="changeLanguageTo('it')">
+        <mat-icon svgIcon="flag:it"></mat-icon>
+        <span>Italiano</span>
+      </button>
+
+      <button mat-menu-item (click)="changeLanguageTo('ca')">
+        <mat-icon svgIcon="flag:es-ct"></mat-icon>
+        <span>Català</span>
+      </button>
+
+      <button mat-menu-item (click)="changeLanguageTo('ar')">
+        <mat-icon svgIcon="flag:sa"></mat-icon>
+        <span>العربية</span>
+      </button>
+    </mat-menu>
+  </div>
+</div>
+
+<vex-navigation
+  *ngIf="(isVerticalLayout$ | async) && (isNavbarBelowToolbar$ | async)"
+  [class.hidden]="!(isDesktop$ | async)"></vex-navigation>
